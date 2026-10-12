@@ -14,3 +14,4 @@ Analysis :
 ### Design :
 
 1. Created an ER sketch, converted it to a database schema diagram (check docs/db-schema-diagram.png file).
+2. 

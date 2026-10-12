@@ -1,0 +1,103 @@
+Enum system_role {
+  admin
+  employee
+}
+
+Enum user_status {
+  active
+  deactivated
+}
+
+Enum event_outcome {
+  granted
+  denied
+}
+
+Table tenants {
+  id uuid [pk]
+  name varchar [not null]
+  created_at timestamptz [not null, default: `now()`]
+}
+
+Table users {
+  id uuid [pk]
+  tenant_id uuid [not null, ref: > tenants.id]
+  email varchar [not null, unique, note: 'Globally unique: one email belongs to one company']
+  password_hash varchar [not null]
+  first_name varchar [not null]
+  last_name varchar [not null]
+  system_role system_role [not null, default: 'employee']
+  status user_status [not null, default: 'active']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`, note: 'Refreshed by the application on every update']
+
+  indexes {
+    tenant_id
+  }
+}
+
+Table app_roles {
+  id uuid [pk]
+  tenant_id uuid [not null, ref: > tenants.id]
+  name varchar [not null]
+  description varchar [null]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (tenant_id, name) [unique]
+  }
+
+  Note: 'Defined per company; grants access to doors'
+}
+
+Table user_app_roles {
+  user_id uuid [not null, ref: > users.id]
+  app_role_id uuid [not null, ref: > app_roles.id]
+
+  indexes {
+    (user_id, app_role_id) [pk]
+  }
+}
+
+Table doors {
+  id uuid [pk]
+  tenant_id uuid [not null, ref: > tenants.id]
+  name varchar [not null]
+  lock_id varchar [null, unique, note: 'Identifier of the physical lock; null until a lock is installed']
+  deleted_at timestamptz [null, note: 'Soft delete: keeps event history valid']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`, note: 'Refreshed by the application on every update']
+
+  indexes {
+    tenant_id
+  }
+
+  Note: 'Partial unique index (in migration): UNIQUE (tenant_id, name) WHERE deleted_at IS NULL'
+}
+
+Table app_role_doors {
+  app_role_id uuid [not null, ref: > app_roles.id]
+  door_id uuid [not null, ref: > doors.id]
+
+  indexes {
+    (app_role_id, door_id) [pk]
+  }
+
+  Note: 'App role and door must belong to the same tenant (enforced in the application layer)'
+}
+
+Table events {
+  id uuid [not null]
+  occurred_at timestamptz [not null]
+  tenant_id uuid [not null, ref: > tenants.id]
+  door_id uuid [not null, ref: > doors.id]
+  user_id uuid [not null, ref: > users.id]
+  outcome event_outcome [not null]
+
+  indexes {
+    (id, occurred_at) [pk]
+    (tenant_id, occurred_at) [note: 'Main history query: newest events per company']
+  }
+
+  Note: 'Append-only (no updates). Range-partitioned by occurred_at (monthly); the PK includes occurred_at for that reason.'
+}
