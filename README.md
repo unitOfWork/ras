@@ -9,6 +9,9 @@ A back-end for remotely opening doors and viewing access history, built with sca
 
 ## Design
 
+### Architecture & decisions
+The main architecture choices and the reasons behind them (monolith vs microservices, multi-tenancy, roles, authentication, error handling, concurrency, testing, delivery) are described in [docs/architecture.md](docs/architecture.md)
+
 ### Database
 Multi-tenant schema with role-based door access and an append-only event history, ready for time-based partitioning.
 Source: [docs/db-schema-diagram.dbml](docs/db-schema-diagram.dbml)

@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="src/Ras.Api/Ras.Api.csproj" Id="31f95a0a-a142-4569-b665-9a9d49fdf8ea" />
+  <Project Path="src/Ras.Application/Ras.Application.csproj" />
+  <Project Path="src/Ras.Domain/Ras.Domain.csproj" />
+  <Project Path="src/Ras.Infrastructure/Ras.Infrastructure.csproj" Id="8c30e161-b24a-4d4d-8682-a7e7b14679d1" />
+  <Project Path="tests/Ras.IntegrationTests/Ras.IntegrationTests.csproj" Id="2ea99709-a024-4bbb-b338-90c688974978" />
+  <Project Path="tests/Ras.UnitTests/Ras.UnitTests.csproj" Id="5d9f8ef0-f1d8-4c78-8023-01a8079773dc" />
+</Solution>
