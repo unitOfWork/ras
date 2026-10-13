@@ -1,0 +1,63 @@
+# Architecture & Project Decisions
+
+## Overview
+- RAS is a .NET 10 API that uses PostgreSQL. 
+
+- The users authenticate with a JWT and can remotely open the doors their roles allow. 
+- Admins manage doors, roles and users, and audit the event history. 
+- Web and mobile clients consume the same REST API.
+## Architecture
+| Decision | Why |
+|---|---|
+| **Modular monolith, not microservices** | One bounded context and a small feature set. The layers' boundaries should allow splitting into services later if it's justified.. |
+| **Clean Architecture** (Domain ← Application ← Infrastructure / Api) | Business rules stay independent of frameworks and the database, and are easy to unit test. |
+| **Vertical slices in Application** | VSA : it helps each feature stand out alone. Each use case keeps its command, handler and validator together, so features are easy to find and change, but also for code maintanability.. |
+| **Ports & adapters** design | `ILockGateway` hides the lock hardware. A `SimulatedLockGateway` is used today; a real integration only needs a new adapter. |
+| **.NET 10** | Current LTS release: long-term support for a production service. |
+
+## Domain & data
+- **Multi-tenant**: every tenant-owned row has a `tenant_id`, and every query is scoped to the caller's tenant.
+- **Two kinds of roles**: a fixed *system role* (Admin / Employee) controls what a user can do in the system; *app roles*, defined per company, control which doors a user can open (RBAC). `user_app_roles` is used to define the role of the user, while  `app_role_doors` defines which doors a role can open.
+- **Explicit access**: admins get no implicit door access. If they want to get a role they should add it themselves (admins manage systems.)
+- **Events are append-only**, with three outcomes: `granted`, `denied` (no permission) and `failed` (allowed, but had an external issue, maybe battery issues, physical issues.). 
+- **PostgreSQL**: designed to partition `events` by month on `occurred_at`; `timestamptz` everywhere (instead of partionniong by tenant, imagine having 1000 tenants, that's 1000 partitions.)
+- **EF Core** for data access and migrations; read-only queries use `AsNoTracking` and projections. Partitioning is set up with raw SQL in a migration.
+- **UUIDs** as identifiers: not guessable, safe to generate across instances.
+
+## Security
+- **Own JWT login with ASP.NET Core `PasswordHasher`**, rather than full ASP.NET Core Identity: secure password hashing without Identity's extra tables and a third role concept.
+- **Short-lived access tokens** (~15 min, stateless JWT) and **persisted refresh tokens**, stored as hashes and rotated on every use.
+- Authorization is checked per use case: system role for management and history, app roles for doors.
+
+## Web & mobile clients
+Both clients consume the same REST API, so there is one back-end to build, test and secure.
+- **Stateless JWT bearer tokens** instead of cookies or server sessions: they work the same in a browser and a native app..
+- **API versioning** (`/api/v1/...`): mobile users don't always update their app, so older versions must keep working while the API evolves.
+- **Paginated, compact responses** (no overfetching is required here).
+- **CORS** configured for the web client's origins.
+- **Consistent ProblemDetails errors** and an **OpenAPI** contract, so both clients handle errors the same way and can generate typed API clients.
+
+## Cross-cutting concerns
+- **MediatR** (v12, last Apache 2.0 release) for command/query dispatch and pipeline behaviors.
+- **FluentValidation** in a validation pipeline behavior: input is validated before reaching the handler.
+- **AutoMapper** (v14, last MIT release) for mapping entities to response DTOs.
+- **Error handling**: a `Result` type for expected business outcomes (access denied, not found, validation); domain exceptions for broken domain invariants.. Both map to **ProblemDetails** responses. 
+- **Concurrency**: Optimistic concurrency using PostgreSQL's `xmin` column as concurrency token, the second mutation gets a **409 Conflict**.
+
+## Quality & delivery
+- **Testing**: xUnit unit tests for domain and handlers; integration tests with `WebApplicationFactory` and **Testcontainers** against a real PostgreSQL.
+- **Code quality**: `.editorconfig`, nullable reference types, warnings as errors, central package management.
+- **Docker Compose** runs the API and database with one command.
+- **GitHub Actions** builds, lints and tests every push and pull request, and builds the Docker image, ready for continuous delivery.
+
+## Assumptions
+##### Authentication :
+- An email belongs to one company (globally unique), which keeps login simple.
+- Tenants are created by seed data; tenant sign-up is out of scope.
+
+##### Events history :
+- Physical tag events are out of scope.
+- Event history is visible to admins system role only; a dedicated "Auditor" system role could be added later.
+
+##### Remote access :
+- Employees may remotely open any door their app roles allow, without approval.
