@@ -1,3 +1,4 @@
+```text
 ras/
 ├── src/
 │   ├── Ras.Domain/                       # entities, value objects, domain rules, domain exceptions
@@ -61,3 +62,4 @@ ras/
 ├── global.json                           # pins the .NET 10 SDK
 ├── Ras.slnx                              # solution file
 └── README.md
+```
