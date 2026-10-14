@@ -1,7 +1,6 @@
-﻿namespace Ras.Infrastructure
-{
-    public class Class1
-    {
+namespace Ras.Infrastructure;
 
-    }
+public class Class1
+{
+
 }

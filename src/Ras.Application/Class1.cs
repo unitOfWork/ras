@@ -1,7 +1,6 @@
-﻿namespace Ras.Application
-{
-    public class Class1
-    {
+namespace Ras.Application;
 
-    }
+public class Class1
+{
+
 }

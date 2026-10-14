@@ -1,7 +1,6 @@
-﻿namespace Ras.Domain
-{
-    public class Class1
-    {
+namespace Ras.Domain;
 
-    }
+public class Class1
+{
+
 }
