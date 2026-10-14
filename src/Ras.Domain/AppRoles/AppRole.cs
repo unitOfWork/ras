@@ -1,0 +1,63 @@
+using Ras.Domain.Common;
+using Ras.Domain.Doors;
+
+namespace Ras.Domain.AppRoles;
+
+/// <summary>
+/// A role defined per tenant that grants access to a set of doors.
+/// </summary>
+public sealed class AppRole : Entity
+{
+    private readonly List<Guid> _doorIds = [];
+
+    private AppRole() { }
+
+    public Guid TenantId { get; private set; }
+    public string Name { get; private set; } = string.Empty;
+    public string? Description { get; private set; }
+    public DateTimeOffset CreatedAt { get; private set; }
+    public IReadOnlyCollection<Guid> DoorIds => _doorIds.AsReadOnly();
+
+    public static AppRole Create(Guid tenantId, string name, string? description, DateTimeOffset createdAt)
+    {
+        if (tenantId == Guid.Empty)
+        {
+            throw new DomainException("App role tenant is required.");
+        }
+
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            throw new DomainException("App role name is required.");
+        }
+
+        return new AppRole
+        {
+            TenantId = tenantId,
+            Name = name.Trim(),
+            Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim(),
+            CreatedAt = createdAt,
+        };
+    }
+
+    public Result GrantDoor(Door door)
+    {
+        if (door.TenantId != TenantId)
+        {
+            return Result.Failure(AppRoleErrors.DoorInOtherTenant);
+        }
+
+        if (door.IsDeleted)
+        {
+            return Result.Failure(DoorErrors.Deleted);
+        }
+
+        if (!_doorIds.Contains(door.Id))
+        {
+            _doorIds.Add(door.Id);
+        }
+
+        return Result.Success();
+    }
+
+    public void RevokeDoor(Guid doorId) => _doorIds.Remove(doorId);
+}
