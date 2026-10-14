@@ -1,5 +1,7 @@
 # RAS – Remote Access System
 
+[![CI](https://github.com/amraze/salto-cloudworks-test-case/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/amraze/salto-cloudworks-test-case/actions/workflows/ci.yml)
+
 A back-end for remotely opening doors and viewing access history, built with scalability and production readiness in mind.
 
 ## Run
@@ -20,6 +22,21 @@ Notes:
 - PostgreSQL is reachable only from the API container (simulating real life env + not to get clashing with local databases).
 - The database credentials are for local development only (normally we use key valut to inject in runtime creds).
 - *(Optional)* To change the API port, credentials or environment, copy [deploy/.env.example](deploy/.env.example) to `deploy/.env` (git-ignored) and change the values.
+
+### Build & test locally
+Requires the .NET SDK pinned in [global.json](global.json). Tests run on Microsoft.Testing.Platform (opted in via `global.json`).
+
+```bash
+dotnet restore Ras.slnx
+dotnet format Ras.slnx --verify-no-changes --no-restore
+dotnet build Ras.slnx -c Release --no-restore
+dotnet test Ras.slnx -c Release --no-build
+```
+
+### CI
+[.github/workflows/ci.yml](.github/workflows/ci.yml) runs on every push and pull request to `master`:
+- **build:** restore, format check, Release build (warnings as errors, code style enforced) and tests.
+- **docker:** once `build` passes, builds [deploy/Dockerfile](deploy/Dockerfile) to check the image still builds (nothing is pushed).
 
 ## Analysis
 
