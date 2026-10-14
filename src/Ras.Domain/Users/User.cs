@@ -1,3 +1,4 @@
+using Ras.Domain.AppRoles;
 using Ras.Domain.Common;
 
 namespace Ras.Domain.Users;
@@ -76,17 +77,19 @@ public sealed class User : Entity
 
     public Result EnsureActive() => Status == UserStatus.Active ? Result.Success() : Result.Failure(UserErrors.Deactivated);
 
-    public void AssignRole(Guid roleId)
+    public Result AssignRole(AppRole role)
     {
-        if (roleId == Guid.Empty)
+        if (role.TenantId != TenantId)
         {
-            throw new DomainException("App role id is required.");
+            return Result.Failure(UserErrors.RoleNotFound);
         }
 
-        if (!_appRoleIds.Contains(roleId))
+        if (!_appRoleIds.Contains(role.Id))
         {
-            _appRoleIds.Add(roleId);
+            _appRoleIds.Add(role.Id);
         }
+
+        return Result.Success();
     }
 
     public void RemoveRole(Guid roleId) => _appRoleIds.Remove(roleId);
