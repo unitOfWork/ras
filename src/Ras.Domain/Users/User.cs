@@ -8,6 +8,7 @@ namespace Ras.Domain.Users;
 public sealed class User : Entity
 {
     private readonly List<Guid> _appRoleIds = [];
+
     private User() { }
 
     public Guid TenantId { get; private set; }
