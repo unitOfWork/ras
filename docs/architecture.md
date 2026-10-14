@@ -47,7 +47,8 @@ Both clients consume the same REST API, so there is one back-end to build, test 
 ## Quality & delivery
 - **Testing**: xUnit unit tests for domain and handlers; integration tests with `WebApplicationFactory` and **Testcontainers** against a real PostgreSQL.
 - **Code quality**: `.editorconfig`, nullable reference types, warnings as errors, central package management.
-- **Docker Compose** runs the API and database with one command.
+- **Docker Compose** runs the API and database with one command. Docker: multi-stage image, non-root user; Compose waits for a healthy database.
+- **API docs**: OpenAPI document, exposed in Development only.
 - **GitHub Actions** builds, lints and tests every push and pull request, and builds the Docker image, ready for continuous delivery.
 
 ## Assumptions

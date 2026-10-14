@@ -1,0 +1,15 @@
+# Keep the Docker build context small: only src/ and the root build settings are needed.
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+**/*.user
+**/.git
+**/.gitignore
+**/.github
+**/Dockerfile*
+**/docker-compose*
+docs/
+tests/
+README.md
+**/.env

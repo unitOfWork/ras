@@ -1,0 +1,37 @@
+name: ras
+
+services:
+  # Postgres db.
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ras}
+      POSTGRES_USER: ${POSTGRES_USER:-ras}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ras}
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # RAS Api
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: ras-api:local
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ConnectionStrings__Default: Host=db;Port=5432;Database=${POSTGRES_DB:-ras};Username=${POSTGRES_USER:-ras};Password=${POSTGRES_PASSWORD:-ras}
+    ports:
+      - "${API_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:

@@ -2,6 +2,25 @@
 
 A back-end for remotely opening doors and viewing access history, built with scalability and production readiness in mind.
 
+## Run
+
+### With Docker
+Requires Docker with Compose v2: [Docker Desktop](https://www.docker.com/products/docker-desktop/) on Windows/macOS, or Docker Engine with the Compose plugin on Linux.
+
+From the repo root:
+
+```bash
+docker compose -f deploy/docker-compose.yml up --build
+```
+
+- **API reference (Scalar):** http://localhost:8080/scalar/v1
+
+Notes:
+- The API runs in `Development` just so the OpenAPI document is accessible.
+- PostgreSQL is reachable only from the API container (simulating real life env + not to get clashing with local databases).
+- The database credentials are for local development only (normally we use key valut to inject in runtime creds).
+- *(Optional)* To change the API port, credentials or environment, copy [deploy/.env.example](deploy/.env.example) to `deploy/.env` (git-ignored) and change the values.
+
 ## Analysis
 
 - **Context diagram:** initial understanding of the problem: [docs/context-diagram.jpg](docs/context-diagram.jpg)

@@ -55,6 +55,7 @@ ras/
 │   ├── db-schema-diagram.dbml
 │   └── db-schema-diagram.png
 │
+├── .dockerignore                         # ignored files with running docker build
 ├── .editorconfig                         # shared code style
 ├── .gitignore
 ├── Directory.Build.props                 # nullable, warnings as errors, analyzers
