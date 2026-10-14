@@ -7,6 +7,8 @@ namespace Ras.Domain.Doors;
 /// </summary>
 public static class DoorErrors
 {
+    public static readonly Error NotFound = Error.NotFound("Door.NotFound", "The door does not exist in this tenant.");
+    public static readonly Error AccessNotGranted = Error.Forbidden("Door.AccessNotGranted", "None of the user's app roles grants access to this door.");
     public static readonly Error Deleted = Error.NotFound("Door.Deleted", "The door has been deleted.");
     public static readonly Error NoLockInstalled = Error.Conflict("Door.NoLockInstalled", "The door has no lock installed.");
 }
