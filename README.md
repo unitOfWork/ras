@@ -15,7 +15,7 @@ From the repo root:
 docker compose -f deploy/docker-compose.yml up --build
 ```
 
-- **API reference (Scalar):** http://localhost:8080/scalar/v1
+- **OpenAPI document:** http://localhost:8080/openapi/v1.json
 
 Notes:
 - The API runs in `Development` just so the OpenAPI document is accessible.
@@ -34,14 +34,13 @@ dotnet test Ras.slnx -c Release --no-build
 ```
 
 Line endings: [.editorconfig](.editorconfig) requires LF, and [.gitattributes](.gitattributes) makes git check files out with LF even when `core.autocrlf=true. 
+
 ### CI
 [.github/workflows/ci.yml](.github/workflows/ci.yml) runs on every push and pull request to `master`:
 - **build:** restore, format check, Release build (warnings as errors, code style enforced) and tests.
 - **docker:** once `build` passes, builds [deploy/Dockerfile](deploy/Dockerfile) to check the image still builds (nothing is pushed).
 
 A new push to the same branch or pull request cancels the run already in progress for it. Each job times out after 15 minutes.
-
-The base images in [deploy/Dockerfile](deploy/Dockerfile) are pinned to a digest so image builds are reproducible. The `10.0` tag stays next to each digest for readability, but the digest decides which image is used.
 
 ## Analysis
 

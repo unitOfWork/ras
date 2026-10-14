@@ -34,6 +34,7 @@ dotnet_separate_import_directive_groups = false
 csharp_using_directive_placement = outside_namespace:warning
 csharp_style_namespace_declarations = file_scoped:warning
 dotnet_diagnostic.IDE0005.severity = warning # remove unnecessary usings
+dotnet_diagnostic.CA1716.severity = none # VB keywords completely ignored
 
 #### Language preferences ####
 csharp_style_var_for_built_in_types = true:suggestion
