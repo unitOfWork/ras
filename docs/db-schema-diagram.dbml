@@ -11,6 +11,7 @@ Enum user_status {
 Enum event_outcome {
   granted
   denied
+  failed
 }
 
 Table tenants {
@@ -34,6 +35,22 @@ Table users {
   indexes {
     tenant_id
   }
+}
+
+Table refresh_tokens {
+  id uuid [pk]
+  user_id uuid [not null, ref: > users.id]
+  token_hash varchar [not null, unique, note: 'Only the hash is stored, never the token itself']
+  expires_at timestamptz [not null]
+  created_at timestamptz [not null, default: `now()`]
+  revoked_at timestamptz [null]
+  replaced_by_token_id uuid [null, ref: - refresh_tokens.id, note: 'Set when the token is rotated']
+
+  indexes {
+    user_id
+  }
+
+  Note: 'Active while revoked_at is null and expires_at is in the future'
 }
 
 Table app_roles {

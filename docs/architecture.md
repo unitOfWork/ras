@@ -22,7 +22,12 @@
 - **Events are append-only**, with three outcomes: `granted`, `denied` (no permission) and `failed` (allowed, but had an external issue, maybe battery issues, physical issues.). 
 - **PostgreSQL**: designed to partition `events` by month on `occurred_at`; `timestamptz` everywhere (instead of partionniong by tenant, imagine having 1000 tenants, that's 1000 partitions.)
 - **EF Core** for data access and migrations; read-only queries use `AsNoTracking` and projections. Partitioning is set up with raw SQL in a migration.
-- **UUIDs** as identifiers: not guessable, safe to generate across instances.
+- **UUIDs** as identifiers: not guessable, safe to generate across instances. Version 7 (time-ordered), so new rows go at the end of the index instead of being scattered across it.
+- **Tenant isolation in errors**: a door or role from another tenant is reported as `NotFound`, never `Forbidden`, so its existence is never confirmed.
+- **Access rule** in one place, `DoorAccessPolicy.CanOpen`, checked in this order: user is active → door is in the user's tenant → door can be opened (not deleted, lock installed) → one of the user's app roles grants the door. Only a missing permission (`AccessNotGranted`) is recorded as a `denied` event; a lock that doesn't respond is recorded as `failed`. Inactive users, unknown or deleted doors and doors without a lock are rejected without an event, since they aren't real attempts on an openable door. Attempts by deactivated users are logged as warnings (a security signal) rather than stored as events.
+- **Soft-deleted doors** can't be renamed, given a lock, granted to a role or opened; their event history is kept.
+- **Time is passed in**: the domain never reads the clock (`DateTime.Now`); timestamps are parameters, so rules are deterministic in tests.
+- **Emails are stored lowercase**, so global uniqueness doesn't depend on how an email was typed.
 
 ## Security
 - **Own JWT login with ASP.NET Core `PasswordHasher`**, rather than full ASP.NET Core Identity: secure password hashing without Identity's extra tables and a third role concept.
@@ -42,6 +47,8 @@ Both clients consume the same REST API, so there is one back-end to build, test 
 - **FluentValidation** in a validation pipeline behavior: input is validated before reaching the handler.
 - **AutoMapper** (v14, last MIT release) for mapping entities to response DTOs.
 - **Error handling**: a `Result` type for expected business outcomes (access denied, not found, validation); domain exceptions for broken domain invariants.. Both map to **ProblemDetails** responses. 
+  - Rule: if a user's request can cause the problem, return a failed `Result`; if only a bug can cause it, throw `DomainException` (→ 500).
+  - Each `Error` has an `ErrorType` that sets the HTTP status: `Validation` → 400, `NotFound` → 404, `Conflict` → 409, `Forbidden` → 403, `Unavailable` → 503.
 - **Concurrency**: Optimistic concurrency using PostgreSQL's `xmin` column as concurrency token, the second mutation gets a **409 Conflict**.
 
 ## Quality & delivery

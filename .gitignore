@@ -1,4 +1,7 @@
-.vs
-bin
-obj
+.vs/
+.idea/
+*.user
+bin/
+obj/
+TestResults/
 .env
