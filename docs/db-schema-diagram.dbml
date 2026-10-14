@@ -100,7 +100,7 @@ Table app_role_doors {
     (app_role_id, door_id) [pk]
   }
 
-  Note: 'App role and door must belong to the same tenant (enforced in the application layer)'
+  Note: 'App role and door must belong to the same tenant (enforced in the domain (AppRole.GrantDoor))'
 }
 
 Table events {
