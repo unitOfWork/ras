@@ -1,0 +1,92 @@
+using Ras.Domain.Common;
+
+namespace Ras.Domain.Users;
+
+/// <summary>
+/// A person who belongs to a tenant and opens doors through the app roles assigned to them.
+/// </summary>
+public sealed class User : Entity
+{
+    private readonly List<Guid> _appRoleIds = [];
+    private User() { }
+
+    public Guid TenantId { get; private set; }
+    public string Email { get; private set; } = string.Empty;
+    public string PasswordHash { get; private set; } = string.Empty;
+    public string FirstName { get; private set; } = string.Empty;
+    public string LastName { get; private set; } = string.Empty;
+    public SystemRole SystemRole { get; private set; }
+    public UserStatus Status { get; private set; }
+    public DateTimeOffset CreatedAt { get; private set; }
+    public DateTimeOffset UpdatedAt { get; private set; }
+    public IReadOnlyCollection<Guid> AppRoleIds => _appRoleIds.AsReadOnly();
+
+    public static User Create(Guid tenantId, string email, string passwordHash, string firstName, string lastName, SystemRole systemRole, DateTimeOffset createdAt)
+    {
+        if (tenantId == Guid.Empty)
+        {
+            throw new DomainException("User tenant is required.");
+        }
+
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            throw new DomainException("User email is required.");
+        }
+
+        if (string.IsNullOrWhiteSpace(passwordHash))
+        {
+            throw new DomainException("User password hash is required.");
+        }
+
+        if (string.IsNullOrWhiteSpace(firstName) || string.IsNullOrWhiteSpace(lastName))
+        {
+            throw new DomainException("User first and last name are required.");
+        }
+
+        if (!Enum.IsDefined(systemRole))
+        {
+            throw new DomainException($"Unknown system role '{systemRole}'.");
+        }
+
+        return new User
+        {
+            TenantId = tenantId,
+            Email = email.Trim().ToLowerInvariant(),
+            PasswordHash = passwordHash,
+            FirstName = firstName.Trim(),
+            LastName = lastName.Trim(),
+            SystemRole = systemRole,
+            Status = UserStatus.Active,
+            CreatedAt = createdAt,
+            UpdatedAt = createdAt,
+        };
+    }
+
+    public void Deactivate(DateTimeOffset now)
+    {
+        if (Status == UserStatus.Deactivated)
+        {
+            return;
+        }
+
+        Status = UserStatus.Deactivated;
+        UpdatedAt = now;
+    }
+
+    public Result EnsureActive() => Status == UserStatus.Active ? Result.Success() : Result.Failure(UserErrors.Deactivated);
+
+    public void AssignRole(Guid roleId)
+    {
+        if (roleId == Guid.Empty)
+        {
+            throw new DomainException("App role id is required.");
+        }
+
+        if (!_appRoleIds.Contains(roleId))
+        {
+            _appRoleIds.Add(roleId);
+        }
+    }
+
+    public void RemoveRole(Guid roleId) => _appRoleIds.Remove(roleId);
+}
