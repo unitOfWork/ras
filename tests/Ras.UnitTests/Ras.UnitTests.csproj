@@ -4,6 +4,7 @@
 		<ProjectReference Include="..\..\src\Ras.Domain\Ras.Domain.csproj" />
 		<ProjectReference Include="..\..\src\Ras.Application\Ras.Application.csproj" />
 		<ProjectReference Include="..\..\src\Ras.Infrastructure\Ras.Infrastructure.csproj" />
+		<ProjectReference Include="..\..\src\Ras.Api\Ras.Api.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

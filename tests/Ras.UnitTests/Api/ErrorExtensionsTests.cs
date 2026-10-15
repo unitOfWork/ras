@@ -1,0 +1,30 @@
+using Microsoft.AspNetCore.Http.HttpResults;
+using Ras.Api.Endpoints;
+using Ras.Domain.Common;
+using Xunit;
+
+namespace Ras.UnitTests.Api;
+
+public class ErrorExtensionsTests
+{
+    [Theory]
+    [InlineData(ErrorType.Validation, 400)]
+    [InlineData(ErrorType.NotFound, 404)]
+    [InlineData(ErrorType.Conflict, 409)]
+    [InlineData(ErrorType.Forbidden, 403)]
+    [InlineData(ErrorType.Unavailable, 503)]
+    public void ToProblem_ErrorType_MapsToStatusCodeAndDetail(ErrorType type, int expectedStatus)
+    {
+        var error = new Error("Test.Code", "Something went wrong.", type);
+
+        var problem = Assert.IsType<ProblemHttpResult>(error.ToProblem());
+
+        Assert.Equal(expectedStatus, problem.StatusCode);
+        Assert.Equal("Something went wrong.", problem.ProblemDetails.Detail);
+        Assert.Equal("Test.Code", problem.ProblemDetails.Extensions["code"]);
+    }
+
+    [Fact]
+    public void ToProblem_UnknownErrorType_Throws() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => new Error("X", "Y", (ErrorType)99).ToProblem());
+}

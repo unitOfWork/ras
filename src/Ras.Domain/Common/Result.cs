@@ -7,6 +7,12 @@ public class Result
 {
     protected Result(bool isSuccess, Error error)
     {
+        // A success carries Error.None and a failure carries a real error; anything else is a bug.
+        if (isSuccess == (error != Error.None))
+        {
+            throw new ArgumentException(isSuccess ? "A success cannot carry an error." : "A failure needs an error.", nameof(error));
+        }
+
         IsSuccess = isSuccess;
         Error = error;
     }
