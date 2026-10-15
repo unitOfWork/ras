@@ -24,6 +24,16 @@ Notes:
 - The database credentials are for local development only (normally we use key valut to inject in runtime creds).
 - *(Optional)* To change the API port, credentials or environment, copy [deploy/.env.example](deploy/.env.example) to `deploy/.env` (git-ignored) and change the values.
 
+### Demo data
+The Docker setup seeds a demo tenant ("Salto Demo Office"). All demo users share the password `Demo123!` (local only).
+
+| User | Role | Can open |
+|---|---|---|
+| admin@salto-demo.com | Admin | no doors (least privilege) |
+| manager@salto-demo.com | Employee, Management | Main entrance, Storage room, Server room (offline lock) |
+| employee@salto-demo.com | Employee, Staff | Main entrance |
+| former@salto-demo.com | Employee, Staff, **deactivated** | none |
+
 ### Build & test locally
 Requires the .NET SDK pinned in [global.json](global.json). Tests run on Microsoft.Testing.Platform (opted in via `global.json`).
 
