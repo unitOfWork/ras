@@ -51,6 +51,7 @@ Both clients consume the same REST API, so there is one back-end to build, test 
 - **AutoMapper** (v14, last MIT release) for mapping entities to response DTOs.
 - **Error handling**: a `Result` type for expected business outcomes (access denied, not found, validation); domain exceptions for broken domain invariants. Both map to **ProblemDetails** responses. 
   - Rule: if a user's request can cause the problem, return a failed `Result`; if only a bug can cause it, throw `DomainException` (→ 500).
+  - A global exception handler turns any unhandled exception into a 500 ProblemDetails with a `traceId`: the exception message only in Development, never a stack trace. A request aborted by the client is logged at Information and gets no response. Framework 404/405 also become ProblemDetails (`UseStatusCodePages`).
   - Each `Error` has an `ErrorType` that sets the HTTP status: `Validation` → 400, `NotFound` → 404, `Conflict` → 409, `Forbidden` → 403, `Unavailable` → 503.
 - **Concurrency**: Optimistic concurrency using PostgreSQL's `xmin` column as concurrency token, the second mutation gets a **409 Conflict**.
 
