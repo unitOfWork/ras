@@ -47,7 +47,7 @@ Both clients consume the same REST API, so there is one back-end to build, test 
 
 ## Cross-cutting concerns
 - **MediatR** (v12, last Apache 2.0 release) for command/query dispatch and pipeline behaviors.
-- **FluentValidation** in a validation pipeline behavior: input is validated before reaching the handler.
+- **FluentValidation** in a validation pipeline behavior: input is validated before reaching the handler. Invalid input is returned as a failed `Result` carrying a `ValidationError` (field → messages), never thrown, and becomes a 400 `ValidationProblem`.
 - **AutoMapper** (v14, last MIT release) for mapping entities to response DTOs.
 - **Error handling**: a `Result` type for expected business outcomes (access denied, not found, validation); domain exceptions for broken domain invariants. Both map to **ProblemDetails** responses. 
   - Rule: if a user's request can cause the problem, return a failed `Result`; if only a bug can cause it, throw `DomainException` (→ 500).

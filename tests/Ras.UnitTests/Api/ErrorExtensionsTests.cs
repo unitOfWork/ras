@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Ras.Api.Endpoints;
 using Ras.Domain.Common;
@@ -22,6 +23,19 @@ public class ErrorExtensionsTests
         Assert.Equal(expectedStatus, problem.StatusCode);
         Assert.Equal("Something went wrong.", problem.ProblemDetails.Detail);
         Assert.Equal("Test.Code", problem.ProblemDetails.Extensions["code"]);
+    }
+
+    [Fact]
+    public void ToProblem_ValidationError_Returns400WithFieldErrorsAndCode()
+    {
+        var error = new ValidationError(new Dictionary<string, string[]> { ["Name"] = ["'Name' must not be empty."] });
+
+        var problem = Assert.IsType<ProblemHttpResult>(error.ToProblem());
+        var details = Assert.IsType<HttpValidationProblemDetails>(problem.ProblemDetails);
+
+        Assert.Equal(400, problem.StatusCode);
+        Assert.Equal(["'Name' must not be empty."], details.Errors["Name"]);
+        Assert.Equal("Validation.Failed", details.Extensions["code"]);
     }
 
     [Fact]

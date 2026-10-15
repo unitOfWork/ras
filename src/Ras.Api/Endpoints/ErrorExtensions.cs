@@ -9,6 +9,14 @@ public static class ErrorExtensions
 {
     public static IResult ToProblem(this Error error)
     {
+        if (error is ValidationError validation)
+        {
+            return Results.ValidationProblem(
+                validation.Errors,
+                detail: error.Message,
+                extensions: new Dictionary<string, object?> { ["code"] = error.Code });
+        }
+
         var statusCode = error.Type switch
         {
             ErrorType.Validation => StatusCodes.Status400BadRequest,

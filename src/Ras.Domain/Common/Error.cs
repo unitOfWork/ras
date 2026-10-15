@@ -3,7 +3,7 @@ namespace Ras.Domain.Common;
 /// <summary>
 /// A failure a user's request can cause, identified by a stable code.
 /// </summary>
-public sealed record Error(string Code, string Message, ErrorType Type)
+public record Error(string Code, string Message, ErrorType Type)
 {
     public static readonly Error None = new(string.Empty, string.Empty, ErrorType.Validation);
 
