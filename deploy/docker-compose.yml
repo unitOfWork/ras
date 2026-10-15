@@ -4,6 +4,8 @@ name: ras
 x-app-env: &app-env
   ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
   ConnectionStrings__Default: Host=db;Port=5432;Database=${POSTGRES_DB:-ras};Username=${POSTGRES_USER:-ras};Password=${POSTGRES_PASSWORD:-ras}
+  Seeding__DemoData: "true"
+  Seeding__DemoPassword: ${DEMO_PASSWORD:-Demo123!}
 
 services:
   # No published port: only reachable from the other services, so it never clashes with a local PostgreSQL.
