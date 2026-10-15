@@ -49,3 +49,6 @@ jobs:
 
       - name: Build image
         run: docker build -f deploy/Dockerfile .
+
+      - name: Build migrate image
+        run: docker build --target migrate -f deploy/Dockerfile .

@@ -11,6 +11,21 @@ RUN dotnet restore src/Ras.Api/Ras.Api.csproj
 COPY src/ src/
 RUN dotnet publish src/Ras.Api/Ras.Api.csproj -c Release -o /app --no-restore /p:UseAppHost=false
 
+# EF migrations bundle: one executable that applies pending migrations, so the migrate image needs no SDK.
+FROM build AS bundle
+COPY dotnet-tools.json ./
+RUN dotnet tool restore
+RUN dotnet ef migrations bundle --project src/Ras.Infrastructure --startup-project src/Ras.Api --configuration Release -o /efbundle
+
+# ASP.NET runtime, not the plain .NET one: the bundle runs Ras.Api's startup code, which needs the ASP.NET Core framework.
+# The connection string comes from the environment at run time (ConnectionStrings__Default), so no secret is baked into the image.
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS migrate
+WORKDIR /migrate
+COPY --from=bundle /efbundle ./
+USER $APP_UID
+ENTRYPOINT ["./efbundle"]
+
+# Last stage, so a build without --target (the api service) produces the API image.
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 COPY --from=build /app ./

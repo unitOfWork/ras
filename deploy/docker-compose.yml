@@ -1,7 +1,12 @@
 name: ras
 
+# Shared by migrate and api, so both always point at the same database.
+x-app-env: &app-env
+  ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+  ConnectionStrings__Default: Host=db;Port=5432;Database=${POSTGRES_DB:-ras};Username=${POSTGRES_USER:-ras};Password=${POSTGRES_PASSWORD:-ras}
+
 services:
-  # Postgres db.
+  # No published port: only reachable from the other services, so it never clashes with a local PostgreSQL.
   db:
     image: postgres:18-alpine
     restart: unless-stopped
@@ -17,21 +22,34 @@ services:
       timeout: 3s
       retries: 10
 
-  # RAS Api
+  # One-shot job: applies pending EF migrations, then exits. Safe to rerun: applied migrations are skipped.
+  migrate:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: migrate
+    image: ras-migrate:local
+    restart: "no"
+    environment: *app-env
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Starts only after migrate succeeded, so it never runs against an outdated schema.
   api:
     build:
       context: ..
       dockerfile: deploy/Dockerfile
     image: ras-api:local
     restart: unless-stopped
-    environment:
-      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
-      ConnectionStrings__Default: Host=db;Port=5432;Database=${POSTGRES_DB:-ras};Username=${POSTGRES_USER:-ras};Password=${POSTGRES_PASSWORD:-ras}
+    environment: *app-env
     ports:
       - "${API_PORT:-8080}:8080"
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
 
 volumes:
   db-data:

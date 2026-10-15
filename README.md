@@ -19,6 +19,7 @@ docker compose -f deploy/docker-compose.yml up --build
 
 Notes:
 - The API runs in `Development` just so the OpenAPI document is accessible.
+- A one-shot `migrate` service applies the EF Core migrations (an EF migrations bundle) before the API starts; running `up` again only applies migrations that haven't run yet.
 - PostgreSQL is reachable only from the API container (simulating real life env + not to get clashing with local databases).
 - The database credentials are for local development only (normally we use key valut to inject in runtime creds).
 - *(Optional)* To change the API port, credentials or environment, copy [deploy/.env.example](deploy/.env.example) to `deploy/.env` (git-ignored) and change the values.
@@ -38,7 +39,7 @@ Line endings: [.editorconfig](.editorconfig) requires LF, and [.gitattributes](.
 ### CI
 [.github/workflows/ci.yml](.github/workflows/ci.yml) runs on every push and pull request to `master`:
 - **build:** restore, format check, Release build (warnings as errors, code style enforced) and tests.
-- **docker:** once `build` passes, builds [deploy/Dockerfile](deploy/Dockerfile) to check the image still builds (nothing is pushed).
+- **docker:** once `build` passes, builds [deploy/Dockerfile](deploy/Dockerfile) to check the API image and the `migrate` image (EF migrations bundle) still build (nothing is pushed).
 
 A new push to the same branch or pull request cancels the run already in progress for it. Each job times out after 15 minutes.
 
