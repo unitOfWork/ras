@@ -108,3 +108,7 @@ dotnet_diagnostic.CA1062.severity = none    # null checks: covered by nullable r
 # Test projects: allow underscores in test method names (Method_State_Result)
 [tests/**.cs]
 dotnet_diagnostic.CA1707.severity = none
+
+# EF Core migrations are generated code: style and analyzer rules don't apply.
+[src/Ras.Infrastructure/Persistence/Migrations/**.cs]
+generated_code = true
