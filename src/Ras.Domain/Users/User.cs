@@ -8,7 +8,7 @@ namespace Ras.Domain.Users;
 /// </summary>
 public sealed class User : Entity
 {
-    private readonly List<Guid> _appRoleIds = [];
+    private readonly List<UserAppRole> _appRoles = [];
 
     private User() { }
 
@@ -21,7 +21,7 @@ public sealed class User : Entity
     public UserStatus Status { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
-    public IReadOnlyCollection<Guid> AppRoleIds => _appRoleIds.AsReadOnly();
+    public IReadOnlyCollection<Guid> AppRoleIds => [.. _appRoles.Select(appRole => appRole.AppRoleId)];
 
     public static User Create(Guid tenantId, string email, string passwordHash, string firstName, string lastName, SystemRole systemRole, DateTimeOffset createdAt)
     {
@@ -84,13 +84,13 @@ public sealed class User : Entity
             return Result.Failure(UserErrors.RoleNotFound);
         }
 
-        if (!_appRoleIds.Contains(role.Id))
+        if (!_appRoles.Any(appRole => appRole.AppRoleId == role.Id))
         {
-            _appRoleIds.Add(role.Id);
+            _appRoles.Add(new UserAppRole(Id, role.Id));
         }
 
         return Result.Success();
     }
 
-    public void RemoveRole(Guid roleId) => _appRoleIds.Remove(roleId);
+    public void RemoveRole(Guid roleId) => _appRoles.RemoveAll(appRole => appRole.AppRoleId == roleId);
 }

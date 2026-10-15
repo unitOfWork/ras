@@ -8,7 +8,7 @@ namespace Ras.Domain.AppRoles;
 /// </summary>
 public sealed class AppRole : Entity
 {
-    private readonly List<Guid> _doorIds = [];
+    private readonly List<AppRoleDoor> _doors = [];
 
     private AppRole() { }
 
@@ -16,7 +16,7 @@ public sealed class AppRole : Entity
     public string Name { get; private set; } = string.Empty;
     public string? Description { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
-    public IReadOnlyCollection<Guid> DoorIds => _doorIds.AsReadOnly();
+    public IReadOnlyCollection<Guid> DoorIds => [.. _doors.Select(appRoleDoor => appRoleDoor.DoorId)];
 
     public static AppRole Create(Guid tenantId, string name, string? description, DateTimeOffset createdAt)
     {
@@ -51,13 +51,13 @@ public sealed class AppRole : Entity
             return Result.Failure(DoorErrors.Deleted);
         }
 
-        if (!_doorIds.Contains(door.Id))
+        if (!_doors.Any(appRoleDoor => appRoleDoor.DoorId == door.Id))
         {
-            _doorIds.Add(door.Id);
+            _doors.Add(new AppRoleDoor(Id, door.Id));
         }
 
         return Result.Success();
     }
 
-    public void RevokeDoor(Guid doorId) => _doorIds.Remove(doorId);
+    public void RevokeDoor(Guid doorId) => _doors.RemoveAll(appRoleDoor => appRoleDoor.DoorId == doorId);
 }
