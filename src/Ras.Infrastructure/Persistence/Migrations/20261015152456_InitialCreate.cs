@@ -1,5 +1,6 @@
 ﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
+using Ras.Infrastructure.Persistence.Partitioning;
 
 #nullable disable
 
@@ -153,7 +154,7 @@ namespace Ras.Infrastructure.Persistence.Migrations
                         principalTable: "users",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
-                });
+                }).PartitionByRange(migrationBuilder, x => x.occurred_at);
 
             migrationBuilder.CreateTable(
                 name: "user_app_roles",
