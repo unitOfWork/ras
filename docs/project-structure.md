@@ -23,7 +23,7 @@ ras/
 │   │   ├── Events/
 │   │   │   └── GetEventHistory/
 │   │   └── Common/
-│   │       ├── Abstractions/             # ports: ILockGateway, ICurrentUser, ITokenService, IAppDbContext
+│   │       ├── Abstractions/             # ports: ILockGateway, ICurrentUser, ITokenService, repositories, IUnitOfWork
 │   │       └── Behaviors/                # MediatR pipeline behaviors (validation)
 │   │
 │   ├── Ras.Infrastructure/               # adapters
@@ -57,9 +57,11 @@ ras/
 │
 ├── .dockerignore                         # ignored files with running docker build
 ├── .editorconfig                         # shared code style
+├── .gitattributes                        # LF line endings on checkout
 ├── .gitignore
 ├── Directory.Build.props                 # nullable, warnings as errors, analyzers
 ├── Directory.Packages.props              # central package versions
+├── dotnet-tools.json                     # local tools (dotnet-ef), restored with `dotnet tool restore`
 ├── global.json                           # pins the .NET 10 SDK
 ├── Ras.slnx                              # solution file
 └── README.md

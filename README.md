@@ -33,7 +33,7 @@ dotnet build Ras.slnx -c Release --no-restore
 dotnet test Ras.slnx -c Release --no-build
 ```
 
-Line endings: [.editorconfig](.editorconfig) requires LF, and [.gitattributes](.gitattributes) makes git check files out with LF even when `core.autocrlf=true. 
+Line endings: [.editorconfig](.editorconfig) requires LF, and [.gitattributes](.gitattributes) makes git check files out with LF even when `core.autocrlf=true`.
 
 ### CI
 [.github/workflows/ci.yml](.github/workflows/ci.yml) runs on every push and pull request to `master`:

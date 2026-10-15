@@ -9,9 +9,9 @@
 ## Architecture
 | Decision | Why |
 |---|---|
-| **Modular monolith, not microservices** | One bounded context and a small feature set. The layers' boundaries should allow splitting into services later if it's justified.. |
+| **Modular monolith, not microservices** | One bounded context and a small feature set. The layers' boundaries should allow splitting into services later if it's justified. |
 | **Clean Architecture** (Domain ← Application ← Infrastructure / Api) | Business rules stay independent of frameworks and the database, and are easy to unit test. |
-| **Vertical slices in Application** | VSA : it helps each feature stand out alone. Each use case keeps its command, handler and validator together, so features are easy to find and change, but also for code maintanability.. |
+| **Vertical slices in Application** | VSA : it helps each feature stand out alone. Each use case keeps its command, handler and validator together, so features are easy to find and change, but also for code maintainability. |
 | **Ports & adapters** design | `ILockGateway` hides the lock hardware. A `SimulatedLockGateway` is used today; a real integration only needs a new adapter. |
 | **.NET 10** | Current LTS release: long-term support for a production service. |
 
@@ -20,8 +20,11 @@
 - **Two kinds of roles**: a fixed *system role* (Admin / Employee) controls what a user can do in the system; *app roles*, defined per company, control which doors a user can open (RBAC). `user_app_roles` is used to define the role of the user, while  `app_role_doors` defines which doors a role can open.
 - **Explicit access**: admins get no implicit door access. If they want to get a role they should add it themselves (admins manage systems.)
 - **Events are append-only**, with three outcomes: `granted`, `denied` (no permission) and `failed` (allowed, but had an external issue, maybe battery issues, physical issues.). 
-- **PostgreSQL**: designed to partition `events` by month on `occurred_at`; `timestamptz` everywhere (instead of partionniong by tenant, imagine having 1000 tenants, that's 1000 partitions.)
-- **EF Core** for data access and migrations; read-only queries use `AsNoTracking` and projections. Partitioning is set up with raw SQL in a migration.
+- **PostgreSQL**: designed to partition `events` by month on `occurred_at`; `timestamptz` everywhere (instead of partitioning by tenant, imagine having 1000 tenants, that's 1000 partitions.)
+- **EF Core** for data access and migrations; read-only queries use `AsNoTracking` and projections.
+- **Repositories**: one specific repository per aggregate plus a unit of work, defined in Application with domain types only, so Application has no dependency on EF Core or PostgreSQL. No generic repository and no `IQueryable` leaking out of Infrastructure.
+- **Migrations** are not applied by the API: locally with `dotnet ef database update`, in Docker by a one-shot `migrate` service running an EF migration bundle before the API starts, and in production as a CD step. This avoids several instances migrating at once.
+- **Partitioning**: `events` is range-partitioned by month through a migration extension (foreign keys kept, UTC boundaries, idempotent `CREATE TABLE IF NOT EXISTS`), with a DEFAULT partition as a safety net. A background worker keeps upcoming months created ahead of time.
 - **UUIDs** as identifiers: not guessable, safe to generate across instances. Version 7 (time-ordered), so new rows go at the end of the index instead of being scattered across it.
 - **Tenant isolation in errors**: a door or role from another tenant is reported as `NotFound`, never `Forbidden`, so its existence is never confirmed.
 - **Access rule** in one place, `DoorAccessPolicy.CanOpen`, checked in this order: user is active → door is in the user's tenant → door can be opened (not deleted, lock installed) → one of the user's app roles grants the door. Only a missing permission (`AccessNotGranted`) is recorded as a `denied` event; a lock that doesn't respond is recorded as `failed`. Inactive users, unknown or deleted doors and doors without a lock are rejected without an event, since they aren't real attempts on an openable door. Attempts by deactivated users are logged as warnings (a security signal) rather than stored as events.
@@ -36,7 +39,7 @@
 
 ## Web & mobile clients
 Both clients consume the same REST API, so there is one back-end to build, test and secure.
-- **Stateless JWT bearer tokens** instead of cookies or server sessions: they work the same in a browser and a native app..
+- **Stateless JWT bearer tokens** instead of cookies or server sessions: they work the same in a browser and a native app.
 - **API versioning** (`/api/v1/...`): mobile users don't always update their app, so older versions must keep working while the API evolves.
 - **Paginated, compact responses** (no overfetching is required here).
 - **CORS** configured for the web client's origins.
@@ -46,13 +49,13 @@ Both clients consume the same REST API, so there is one back-end to build, test 
 - **MediatR** (v12, last Apache 2.0 release) for command/query dispatch and pipeline behaviors.
 - **FluentValidation** in a validation pipeline behavior: input is validated before reaching the handler.
 - **AutoMapper** (v14, last MIT release) for mapping entities to response DTOs.
-- **Error handling**: a `Result` type for expected business outcomes (access denied, not found, validation); domain exceptions for broken domain invariants.. Both map to **ProblemDetails** responses. 
+- **Error handling**: a `Result` type for expected business outcomes (access denied, not found, validation); domain exceptions for broken domain invariants. Both map to **ProblemDetails** responses. 
   - Rule: if a user's request can cause the problem, return a failed `Result`; if only a bug can cause it, throw `DomainException` (→ 500).
   - Each `Error` has an `ErrorType` that sets the HTTP status: `Validation` → 400, `NotFound` → 404, `Conflict` → 409, `Forbidden` → 403, `Unavailable` → 503.
 - **Concurrency**: Optimistic concurrency using PostgreSQL's `xmin` column as concurrency token, the second mutation gets a **409 Conflict**.
 
 ## Quality & delivery
-- **Testing**: xUnit unit tests for domain and handlers; integration tests with `WebApplicationFactory` and **Testcontainers** against a real PostgreSQL.
+- **Testing**: unit tests for the domain, validators and handlers (with fake repositories and a fake lock gateway); integration tests through the API with `WebApplicationFactory` and **Testcontainers** against a real PostgreSQL, covering EF mappings, queries and migrations.
 - **Code quality**: `.editorconfig`, nullable reference types, warnings as errors, central package management.
 - **Docker Compose** runs the API and database with one command. Docker: multi-stage image, non-root user; Compose waits for a healthy database.
 - **API docs**: OpenAPI document, exposed in Development only.
