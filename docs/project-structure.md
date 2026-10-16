@@ -1,7 +1,7 @@
 ```text
 ras/
 ├── src/
-│   ├── Ras.Domain/                       # entities, value objects, domain rules, domain exceptions
+│   ├── Ras.Domain/                       # entities, domain rules, domain exceptions
 │   │   ├── Tenants/
 │   │   ├── Users/                        # User, SystemRole, UserStatus
 │   │   │   └── Repositories/             # IUserRepository: one interface per aggregate, next to it
@@ -26,6 +26,7 @@ ras/
 │   │   │   │   │   └── DeleteDoor/
 │   │   │   │   ├── Queries/
 │   │   │   │   │   └── GetMyDoors/
+│   │   │   │   ├── Mappings/             # AutoMapper profiles of this feature (entity → DTO)
 │   │   │   │   └── Ports/                # ports only this feature uses: ILockGateway
 │   │   │   ├── AppRoles/
 │   │   │   ├── Users/
@@ -37,7 +38,7 @@ ras/
 │   │       └── Behaviors/                # MediatR pipeline behaviors (validation)
 │   │
 │   ├── Ras.Infrastructure/               # adapters
-│   │   ├── Persistence/                  # DbContext, EF Core configurations, migrations, repository implementations
+│   │   ├── Persistence/                  # DbContext, EF Core configurations, migrations, Partitioning (monthly partitions), Seeding (demo data), repository implementations
 │   │   ├── Locks/                        # SimulatedLockGateway
 │   │   └── Identity/                     # ASP.NET Core Identity user store (UserCredentials)
 │   │
@@ -47,7 +48,7 @@ ras/
 │       └── Program.cs
 │
 ├── tests/
-│   ├── Ras.UnitTests/                    # domain + handlers
+│   ├── Ras.UnitTests/                    # domain rules, Result, error mapping, exception handler, validation behavior, partition SQL
 │   └── Ras.IntegrationTests/             # WebApplicationFactory + Testcontainers (PostgreSQL)
 │
 ├── deploy/

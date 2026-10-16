@@ -21,7 +21,7 @@ Notes:
 - The API runs in `Development` just so the OpenAPI document is accessible.
 - A one-shot `migrate` service applies the EF Core migrations (an EF migrations bundle) before the API starts; running `up` again only applies migrations that haven't run yet.
 - PostgreSQL is reachable only from the API container (simulating real life env + not to get clashing with local databases).
-- The database credentials are for local development only (normally we use key valut to inject in runtime creds).
+- The database credentials are for local development only (normally we use key vault to inject in runtime creds).
 - *(Optional)* To change the API port, credentials or environment, copy [deploy/.env.example](deploy/.env.example) to `deploy/.env` (git-ignored) and change the values.
 
 ### Demo data
@@ -65,9 +65,7 @@ The main architecture choices and the reasons behind them (monolith vs microserv
 
 ### Database
 Multi-tenant schema with role-based door access and an append-only event history, ready for time-based partitioning.
-Source: [docs/db-schema-diagram.dbml](docs/db-schema-diagram.dbml)
-
-<img src="docs/db-schema-diagram.png" alt="Database schema diagram" width="500">
+Diagram: [docs/db-schema-diagram.md](docs/db-schema-diagram.md)
 
 ### Project structure
 Clean Architecture, with vertical slices in the Application layer and ports & adapters for external dependencies (e.g. the lock).

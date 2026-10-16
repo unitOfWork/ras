@@ -22,7 +22,7 @@
 - **Events are append-only**, with three outcomes: `granted`, `denied` (no permission) and `failed` (allowed, but had an external issue, maybe battery issues, physical issues.). 
 - **PostgreSQL**: designed to partition `events` by month on `occurred_at`; `timestamptz` everywhere (instead of partitioning by tenant, imagine having 1000 tenants, that's 1000 partitions.)
 - **EF Core** for data access and migrations; read-only queries use `AsNoTracking` and projections.
-- **Repositories**: one specific repository per aggregate plus a unit of work, defined in Application with domain types only, so Application has no dependency on EF Core or PostgreSQL. No generic repository and no `IQueryable` leaking out of Infrastructure.
+- **Repositories**: one specific repository per aggregate plus a unit of work, defined in the Domain, next to their aggregate, with domain types only, so Application has no dependency on EF Core or PostgreSQL. No generic repository and no `IQueryable` leaking out of Infrastructure.
 - **Migrations** are not applied by the API: locally with `dotnet ef database update`, in Docker by a one-shot `migrate` service running an EF migration bundle before the API starts, and in production as a CD step. This avoids several instances migrating at once.
 - **Partitioning**: `events` is range-partitioned by month through a migration extension (foreign keys kept, UTC boundaries, idempotent `CREATE TABLE IF NOT EXISTS`), with a DEFAULT partition as a safety net. A background worker keeps upcoming months created ahead of time.
 - **UUIDs** as identifiers: not guessable, safe to generate across instances. Version 7 (time-ordered), so new rows go at the end of the index instead of being scattered across it.
@@ -48,7 +48,7 @@ Both clients consume the same REST API, so there is one back-end to build, test 
 ## Cross-cutting concerns
 - **MediatR** (v12, last Apache 2.0 release) for command/query dispatch and pipeline behaviors.
 - **FluentValidation** in a validation pipeline behavior: input is validated before reaching the handler. Invalid input is returned as a failed `Result` carrying a `ValidationError` (field → messages), never thrown, and becomes a 400 `ValidationProblem`.
-- **AutoMapper** (v14, last MIT release) for mapping entities to response DTOs.
+- **AutoMapper** (v14, last MIT release) for mapping entities to response DTOs: entity → DTO only; entities are always created through domain factories.
 - **Error handling**: a `Result` type for expected business outcomes (access denied, not found, validation); domain exceptions for broken domain invariants. Both map to **ProblemDetails** responses. 
   - Rule: if a user's request can cause the problem, return a failed `Result`; if only a bug can cause it, throw `DomainException` (→ 500).
   - A global exception handler turns any unhandled exception into a 500 ProblemDetails with a `traceId`: the exception message only in Development, never a stack trace. A request aborted by the client is logged at Information and gets no response. Framework 404/405 also become ProblemDetails (`UseStatusCodePages`).

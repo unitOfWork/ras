@@ -11,6 +11,7 @@ erDiagram
     doors ||--o{ app_role_doors : "is granted by"
     doors ||--o{ events : "is opened in"
     users ||--o{ events : "opens"
+    users ||--|| user_credentials : "logs in with"
 
     tenants {
         uuid id PK
