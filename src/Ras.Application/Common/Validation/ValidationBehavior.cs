@@ -4,7 +4,7 @@ using FluentValidation.Results;
 using MediatR;
 using Ras.Domain.Common;
 
-namespace Ras.Application.Common.Behaviors;
+namespace Ras.Application.Common.Validation;
 
 /// <summary>
 /// Runs every validator of the request before its handler. Invalid input is returned as a failed result carrying a

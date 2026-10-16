@@ -1,6 +1,6 @@
 using Ras.Domain.Common;
 
-namespace Ras.Application.Features.Identity;
+namespace Ras.Application.Features.Identity.Models;
 
 /// <summary>
 /// Errors a request can cause in the Identity feature.

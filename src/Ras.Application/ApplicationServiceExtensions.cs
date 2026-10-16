@@ -1,6 +1,6 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
-using Ras.Application.Common.Behaviors;
+using Ras.Application.Common.Validation;
 
 namespace Ras.Application;
 

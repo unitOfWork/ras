@@ -1,15 +1,21 @@
 ```text
 ras/
 ├── src/
-│   ├── Ras.Domain/                       # entities, domain rules, domain exceptions
+│   ├── Ras.Domain/                       # entities, domain rules, domain exceptions; per feature: Models/ (+ Enums.cs), Repositories/, Policies/
 │   │   ├── Tenants/
-│   │   ├── Users/                        # User, SystemRole, UserStatus
+│   │   │   └── Models/                   # Tenant
+│   │   ├── Users/
+│   │   │   ├── Models/                   # User, UserAppRole, UserErrors, Enums.cs (SystemRole, UserStatus)
 │   │   │   └── Repositories/             # IUserRepository: one interface per aggregate, next to it
 │   │   ├── AppRoles/
+│   │   │   ├── Models/                   # AppRole, AppRoleDoor, AppRoleErrors
 │   │   │   └── Repositories/             # IAppRoleRepository
 │   │   ├── Doors/
+│   │   │   ├── Models/                   # Door, DoorErrors
+│   │   │   ├── Policies/                 # DoorAccessPolicy
 │   │   │   └── Repositories/             # IDoorRepository
-│   │   ├── Events/                       # AccessEvent, EventOutcome
+│   │   ├── Events/
+│   │   │   ├── Models/                   # AccessEvent, Enums.cs (EventOutcome)
 │   │   │   └── Repositories/             # IAccessEventRepository
 │   │   └── Common/                       # base Entity, Result, Error
 │   │
@@ -35,7 +41,7 @@ ras/
 │   │   │           └── GetEventHistory/
 │   │   └── Common/                       # shared by every feature
 │   │       ├── Ports/                    # IUnitOfWork, ICurrentUser (repositories are in the Domain)
-│   │       └── Behaviors/                # MediatR pipeline behaviors (validation)
+│   │       └── Validation/               # validation pipeline behavior (MediatR) and its error keys
 │   │
 │   ├── Ras.Infrastructure/               # adapters
 │   │   ├── Persistence/                  # DbContext, EF Core configurations, migrations, Partitioning (monthly partitions), Seeding (demo data), repository implementations

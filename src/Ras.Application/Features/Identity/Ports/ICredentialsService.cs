@@ -1,3 +1,4 @@
+using Ras.Application.Features.Identity.Models;
 using Ras.Domain.Common;
 
 namespace Ras.Application.Features.Identity.Ports;
