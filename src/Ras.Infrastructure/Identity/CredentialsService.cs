@@ -1,0 +1,53 @@
+using Microsoft.AspNetCore.Identity;
+using Ras.Application.Features.Identity;
+using Ras.Application.Features.Identity.Ports;
+using Ras.Domain.Common;
+
+namespace Ras.Infrastructure.Identity;
+
+/// <summary>
+/// ASP.NET Core Identity behind <see cref="ICredentialsService"/>: UserManager checks the credentials, SignInManager issues
+/// the bearer tokens.
+/// </summary>
+internal sealed class CredentialsService(SignInManager<UserCredentials> signInManager, IPasswordHasher<UserCredentials> passwordHasher) : ICredentialsService
+{
+    private UserManager<UserCredentials> UserManager => signInManager.UserManager;
+
+    // Every failure returns the same error, so a caller cannot learn whether an email exists or is locked out.
+    // UserManager has no CancellationToken overloads; it uses its own (none).
+    public async Task<Result<Guid>> ValidateCredentialsAsync(string email, string password, CancellationToken ct)
+    {
+        var credentials = await UserManager.FindByEmailAsync(email);
+        if (credentials is null)
+        {
+            // Hash anyway, so an unknown email takes as long to answer as a wrong password.
+            passwordHasher.HashPassword(new UserCredentials(), password);
+            return Result.Failure<Guid>(IdentityErrors.InvalidCredentials);
+        }
+
+        if (await UserManager.IsLockedOutAsync(credentials))
+        {
+            return Result.Failure<Guid>(IdentityErrors.InvalidCredentials);
+        }
+
+        if (!await UserManager.CheckPasswordAsync(credentials, password))
+        {
+            // Counts the failure and locks the account once MaxFailedAccessAttempts is reached.
+            await UserManager.AccessFailedAsync(credentials);
+            return Result.Failure<Guid>(IdentityErrors.InvalidCredentials);
+        }
+
+        await UserManager.ResetAccessFailedCountAsync(credentials);
+        return Result.Success(credentials.Id);
+    }
+
+    public async Task IssueTokensAsync(Guid userId, CancellationToken ct)
+    {
+        // Already loaded by ValidateCredentialsAsync in this request, so EF returns it without a new query.
+        var credentials = await UserManager.FindByIdAsync(userId.ToString()) ?? throw new InvalidOperationException($"Credentials {userId} disappeared during login.");
+
+        // Builds the claims (RasClaimsPrincipalFactory); the bearer handler then writes { accessToken, expiresIn, refreshToken }.
+        signInManager.AuthenticationScheme = IdentityConstants.BearerScheme;
+        await signInManager.SignInAsync(credentials, isPersistent: false);
+    }
+}

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Ras.Api.Endpoints;
 using Ras.Api.Middleware;
 using Ras.Application;
 using Ras.Infrastructure;
@@ -10,7 +11,7 @@ builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
-builder.Services.AddIdentityInfrastructure().AddSignInManager();
+builder.Services.AddIdentityInfrastructure();
 
 builder.Services.AddAuthentication(IdentityConstants.BearerScheme)
     .AddBearerToken(IdentityConstants.BearerScheme, options =>
@@ -28,6 +29,8 @@ app.UseStatusCodePages();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapIdentityEndpoints();
 
 if (app.Environment.IsDevelopment())
 {

@@ -2,7 +2,6 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using Ras.Application.Security;
 using Ras.Domain.Users;
 using Ras.Infrastructure.Persistence;
 
@@ -12,10 +11,7 @@ namespace Ras.Infrastructure.Identity;
 /// Adds the domain User's tenant and system role to the claims Identity puts in the token.
 /// App roles are not included: door access is checked against the database when a door is opened.
 /// </summary>
-internal sealed class RasClaimsPrincipalFactory(
-    UserManager<UserCredentials> userManager,
-    IOptions<IdentityOptions> optionsAccessor,
-    AppDbContext dbContext)
+internal sealed class RasClaimsPrincipalFactory(UserManager<UserCredentials> userManager, IOptions<IdentityOptions> optionsAccessor, AppDbContext dbContext)
     : UserClaimsPrincipalFactory<UserCredentials>(userManager, optionsAccessor)
 {
     protected override async Task<ClaimsIdentity> GenerateClaimsAsync(UserCredentials user)
@@ -34,4 +30,10 @@ internal sealed class RasClaimsPrincipalFactory(
 
         return identity;
     }
+}
+
+internal sealed class RasClaims
+{
+    public const string TenantId = "tenant_id";
+    public const string SystemRole = "system_role";
 }

@@ -1,0 +1,31 @@
+using MediatR;
+using Microsoft.AspNetCore.Authentication.BearerToken;
+using Ras.Api.Models;
+using Ras.Application.Features.Identity.Commands.Login;
+
+namespace Ras.Api.Endpoints;
+
+internal static class IdentityEndpoints
+{
+    internal static void MapIdentityEndpoints(this IEndpointRouteBuilder app)
+    {
+        var group = app.MapGroup("/api/v1/identity").WithTags("Identity");
+
+        group.MapPost("/login", async (LoginRequest request, ISender sender, CancellationToken ct) =>
+        {
+            var result = await sender.Send(new LoginCommand(request.Email, request.Password), ct);
+            return result.IsFailure ? result.Error.ToProblem() : TypedResults.Empty;
+        })
+        .AllowAnonymous()
+        .WithName("Login")
+        .WithSummary("Log in with email and password")
+        .WithDescription(
+            "Returns a bearer access token (15 minutes) and a refresh token (7 days). " +
+            "An unknown email, a wrong password and a locked-out account all return the same 401. " +
+            "A deactivated user gets 403, but only with the right password.")
+        .Produces<AccessTokenResponse>(StatusCodes.Status200OK)
+        .ProducesValidationProblem()
+        .ProducesProblem(StatusCodes.Status401Unauthorized)
+        .ProducesProblem(StatusCodes.Status403Forbidden);
+    }
+}
