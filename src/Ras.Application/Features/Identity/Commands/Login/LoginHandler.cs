@@ -1,5 +1,4 @@
 using MediatR;
-using Ras.Application.Features.Identity.Models;
 using Ras.Application.Features.Identity.Ports;
 using Ras.Domain.Common;
 using Ras.Domain.Users.Repositories;
@@ -18,9 +17,10 @@ internal sealed class LoginHandler(ICredentialsService credentialsService, IUser
 
         var user = await users.GetByCredentialsIdAsync(credentials.Value, ct) ?? throw new InvalidOperationException($"Credentials {credentials.Value} have no matching user.");
 
-        if (user.EnsureActive().IsFailure)
+        var active = user.EnsureActive();
+        if (active.IsFailure)
         {
-            return Result.Failure<Guid>(IdentityErrors.InvalidCredentials);
+            return Result.Failure<Guid>(active.Error);
         }
 
         await credentialsService.IssueTokensAsync(user.Id, ct);
