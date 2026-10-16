@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -43,9 +44,10 @@ public static class InfrastructureServiceExtensions
         return services;
     }
 
-    public static IServiceCollection AddIdentityInfrastructure(this IServiceCollection services)
+    // Returns the IdentityBuilder so the API can add the web parts (SignInManager) without Infrastructure depending on ASP.NET Core.
+    public static IdentityBuilder AddIdentityInfrastructure(this IServiceCollection services)
     {
-        services.AddIdentityCore<UserCredentials>(options =>
+        var identityBuilder = services.AddIdentityCore<UserCredentials>(options =>
         {
             options.User.RequireUniqueEmail = true;
             options.Lockout.MaxFailedAccessAttempts = 5;
@@ -53,10 +55,11 @@ public static class InfrastructureServiceExtensions
             options.Lockout.AllowedForNewUsers = true;
             options.Password.RequiredLength = 8;
         })
-        .AddEntityFrameworkStores<AppDbContext>();
+        .AddEntityFrameworkStores<AppDbContext>()
+        .AddClaimsPrincipalFactory<RasClaimsPrincipalFactory>();
 
         services.AddDataProtection().PersistKeysToDbContext<AppDbContext>().SetApplicationName("ras");
 
-        return services;
+        return identityBuilder;
     }
 }

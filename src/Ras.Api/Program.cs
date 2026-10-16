@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using Ras.Api.Middleware;
 using Ras.Application;
 using Ras.Infrastructure;
@@ -9,13 +10,24 @@ builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
-builder.Services.AddIdentityInfrastructure();
+builder.Services.AddIdentityInfrastructure().AddSignInManager();
+
+builder.Services.AddAuthentication(IdentityConstants.BearerScheme)
+    .AddBearerToken(IdentityConstants.BearerScheme, options =>
+    {
+        options.BearerTokenExpiration = TimeSpan.FromMinutes(15);
+        options.RefreshTokenExpiration = TimeSpan.FromDays(7);
+    });
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
 // First in the pipeline: unhandled exceptions and bare framework status codes (404, 405) both become ProblemDetails.
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 if (app.Environment.IsDevelopment())
 {
