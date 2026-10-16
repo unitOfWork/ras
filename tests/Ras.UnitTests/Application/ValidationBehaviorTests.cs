@@ -1,6 +1,6 @@
 using FluentValidation;
 using MediatR;
-using Ras.Application.Common.Behaviors;
+using Ras.Application.Common.Validation;
 using Ras.Domain.Common;
 using Xunit;
 

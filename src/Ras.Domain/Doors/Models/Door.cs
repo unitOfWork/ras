@@ -1,6 +1,6 @@
 using Ras.Domain.Common;
 
-namespace Ras.Domain.Doors;
+namespace Ras.Domain.Doors.Models;
 
 /// <summary>
 /// A door of a tenant, opened remotely through the lock installed on it.

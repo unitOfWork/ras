@@ -1,4 +1,4 @@
-namespace Ras.Domain.Users;
+namespace Ras.Domain.Users.Models;
 
 /// <summary>
 /// Links a <see cref="User"/> to one of their app roles; created and removed only through the user.

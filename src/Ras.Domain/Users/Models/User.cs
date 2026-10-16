@@ -1,7 +1,7 @@
-using Ras.Domain.AppRoles;
+using Ras.Domain.AppRoles.Models;
 using Ras.Domain.Common;
 
-namespace Ras.Domain.Users;
+namespace Ras.Domain.Users.Models;
 
 /// <summary>
 /// Who the person is in the business: tenant, name, status and roles. How they log in (email, password) is in UserCredentials.

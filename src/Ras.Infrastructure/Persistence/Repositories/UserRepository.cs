@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using Ras.Domain.Users;
+using Ras.Domain.Users.Models;
 using Ras.Domain.Users.Repositories;
 
 namespace Ras.Infrastructure.Persistence.Repositories;

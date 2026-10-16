@@ -126,7 +126,7 @@ namespace Ras.Infrastructure.Persistence.Migrations
                     b.ToTable("user_credential_tokens", (string)null);
                 });
 
-            modelBuilder.Entity("Ras.Domain.AppRoles.AppRole", b =>
+            modelBuilder.Entity("Ras.Domain.AppRoles.Models.AppRole", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -167,7 +167,7 @@ namespace Ras.Infrastructure.Persistence.Migrations
                     b.ToTable("app_roles", (string)null);
                 });
 
-            modelBuilder.Entity("Ras.Domain.AppRoles.AppRoleDoor", b =>
+            modelBuilder.Entity("Ras.Domain.AppRoles.Models.AppRoleDoor", b =>
                 {
                     b.Property<Guid>("AppRoleId")
                         .HasColumnType("uuid")
@@ -186,7 +186,7 @@ namespace Ras.Infrastructure.Persistence.Migrations
                     b.ToTable("app_role_doors", (string)null);
                 });
 
-            modelBuilder.Entity("Ras.Domain.Doors.Door", b =>
+            modelBuilder.Entity("Ras.Domain.Doors.Models.Door", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -243,7 +243,7 @@ namespace Ras.Infrastructure.Persistence.Migrations
                     b.ToTable("doors", (string)null);
                 });
 
-            modelBuilder.Entity("Ras.Domain.Events.AccessEvent", b =>
+            modelBuilder.Entity("Ras.Domain.Events.Models.AccessEvent", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -286,7 +286,7 @@ namespace Ras.Infrastructure.Persistence.Migrations
                     b.ToTable("events", (string)null);
                 });
 
-            modelBuilder.Entity("Ras.Domain.Tenants.Tenant", b =>
+            modelBuilder.Entity("Ras.Domain.Tenants.Models.Tenant", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -308,7 +308,7 @@ namespace Ras.Infrastructure.Persistence.Migrations
                     b.ToTable("tenants", (string)null);
                 });
 
-            modelBuilder.Entity("Ras.Domain.Users.User", b =>
+            modelBuilder.Entity("Ras.Domain.Users.Models.User", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -365,7 +365,7 @@ namespace Ras.Infrastructure.Persistence.Migrations
                     b.ToTable("users", (string)null);
                 });
 
-            modelBuilder.Entity("Ras.Domain.Users.UserAppRole", b =>
+            modelBuilder.Entity("Ras.Domain.Users.Models.UserAppRole", b =>
                 {
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid")
@@ -495,9 +495,9 @@ namespace Ras.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_user_credential_tokens_user_credentials_user_id");
                 });
 
-            modelBuilder.Entity("Ras.Domain.AppRoles.AppRole", b =>
+            modelBuilder.Entity("Ras.Domain.AppRoles.Models.AppRole", b =>
                 {
-                    b.HasOne("Ras.Domain.Tenants.Tenant", null)
+                    b.HasOne("Ras.Domain.Tenants.Models.Tenant", null)
                         .WithMany()
                         .HasForeignKey("TenantId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -505,16 +505,16 @@ namespace Ras.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_app_roles_tenants_tenant_id");
                 });
 
-            modelBuilder.Entity("Ras.Domain.AppRoles.AppRoleDoor", b =>
+            modelBuilder.Entity("Ras.Domain.AppRoles.Models.AppRoleDoor", b =>
                 {
-                    b.HasOne("Ras.Domain.AppRoles.AppRole", null)
-                        .WithMany("_doors")
+                    b.HasOne("Ras.Domain.AppRoles.Models.AppRole", null)
+                        .WithMany("Doors")
                         .HasForeignKey("AppRoleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_app_role_doors_app_roles_app_role_id");
 
-                    b.HasOne("Ras.Domain.Doors.Door", null)
+                    b.HasOne("Ras.Domain.Doors.Models.Door", null)
                         .WithMany()
                         .HasForeignKey("DoorId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -522,9 +522,9 @@ namespace Ras.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_app_role_doors_doors_door_id");
                 });
 
-            modelBuilder.Entity("Ras.Domain.Doors.Door", b =>
+            modelBuilder.Entity("Ras.Domain.Doors.Models.Door", b =>
                 {
-                    b.HasOne("Ras.Domain.Tenants.Tenant", null)
+                    b.HasOne("Ras.Domain.Tenants.Models.Tenant", null)
                         .WithMany()
                         .HasForeignKey("TenantId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -532,23 +532,23 @@ namespace Ras.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_doors_tenants_tenant_id");
                 });
 
-            modelBuilder.Entity("Ras.Domain.Events.AccessEvent", b =>
+            modelBuilder.Entity("Ras.Domain.Events.Models.AccessEvent", b =>
                 {
-                    b.HasOne("Ras.Domain.Doors.Door", null)
+                    b.HasOne("Ras.Domain.Doors.Models.Door", null)
                         .WithMany()
                         .HasForeignKey("DoorId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_events_doors_door_id");
 
-                    b.HasOne("Ras.Domain.Tenants.Tenant", null)
+                    b.HasOne("Ras.Domain.Tenants.Models.Tenant", null)
                         .WithMany()
                         .HasForeignKey("TenantId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_events_tenants_tenant_id");
 
-                    b.HasOne("Ras.Domain.Users.User", null)
+                    b.HasOne("Ras.Domain.Users.Models.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -556,9 +556,9 @@ namespace Ras.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_events_users_user_id");
                 });
 
-            modelBuilder.Entity("Ras.Domain.Users.User", b =>
+            modelBuilder.Entity("Ras.Domain.Users.Models.User", b =>
                 {
-                    b.HasOne("Ras.Domain.Tenants.Tenant", null)
+                    b.HasOne("Ras.Domain.Tenants.Models.Tenant", null)
                         .WithMany()
                         .HasForeignKey("TenantId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -566,17 +566,17 @@ namespace Ras.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_users_tenants_tenant_id");
                 });
 
-            modelBuilder.Entity("Ras.Domain.Users.UserAppRole", b =>
+            modelBuilder.Entity("Ras.Domain.Users.Models.UserAppRole", b =>
                 {
-                    b.HasOne("Ras.Domain.AppRoles.AppRole", null)
+                    b.HasOne("Ras.Domain.AppRoles.Models.AppRole", null)
                         .WithMany()
                         .HasForeignKey("AppRoleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_user_app_roles_app_roles_app_role_id");
 
-                    b.HasOne("Ras.Domain.Users.User", null)
-                        .WithMany("_appRoles")
+                    b.HasOne("Ras.Domain.Users.Models.User", null)
+                        .WithMany("AppRoles")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
@@ -585,7 +585,7 @@ namespace Ras.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Ras.Infrastructure.Identity.UserCredentials", b =>
                 {
-                    b.HasOne("Ras.Domain.Users.User", null)
+                    b.HasOne("Ras.Domain.Users.Models.User", null)
                         .WithOne()
                         .HasForeignKey("Ras.Infrastructure.Identity.UserCredentials", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -593,14 +593,14 @@ namespace Ras.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_user_credentials_users_id");
                 });
 
-            modelBuilder.Entity("Ras.Domain.AppRoles.AppRole", b =>
+            modelBuilder.Entity("Ras.Domain.AppRoles.Models.AppRole", b =>
                 {
-                    b.Navigation("_doors");
+                    b.Navigation("Doors");
                 });
 
-            modelBuilder.Entity("Ras.Domain.Users.User", b =>
+            modelBuilder.Entity("Ras.Domain.Users.Models.User", b =>
                 {
-                    b.Navigation("_appRoles");
+                    b.Navigation("AppRoles");
                 });
 #pragma warning restore 612, 618
         }

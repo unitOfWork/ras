@@ -2,10 +2,10 @@ using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Ras.Application.Common.Ports;
-using Ras.Domain.AppRoles;
-using Ras.Domain.Doors;
-using Ras.Domain.Events;
-using Ras.Domain.Tenants;
+using Ras.Domain.AppRoles.Models;
+using Ras.Domain.Doors.Models;
+using Ras.Domain.Events.Models;
+using Ras.Domain.Tenants.Models;
 using Ras.Infrastructure.Identity;
 
 namespace Ras.Infrastructure.Persistence;

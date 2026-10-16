@@ -1,6 +1,6 @@
 using Ras.Domain.Common;
 
-namespace Ras.Domain.Tenants;
+namespace Ras.Domain.Tenants.Models;
 
 /// <summary>
 /// A company using the system; every other entity belongs to exactly one tenant.

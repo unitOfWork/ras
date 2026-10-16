@@ -1,5 +1,5 @@
-using Ras.Domain.AppRoles;
-using Ras.Domain.Doors;
+using Ras.Domain.AppRoles.Models;
+using Ras.Domain.Doors.Models;
 using Xunit;
 
 namespace Ras.UnitTests.Domain.AppRoles;

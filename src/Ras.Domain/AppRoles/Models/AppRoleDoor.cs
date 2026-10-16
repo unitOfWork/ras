@@ -1,4 +1,4 @@
-namespace Ras.Domain.AppRoles;
+namespace Ras.Domain.AppRoles.Models;
 
 /// <summary>
 /// Links an <see cref="AppRole"/> to a door it grants; created and removed only through the role.

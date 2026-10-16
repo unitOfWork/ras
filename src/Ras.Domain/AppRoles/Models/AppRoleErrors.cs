@@ -1,6 +1,6 @@
 using Ras.Domain.Common;
 
-namespace Ras.Domain.AppRoles;
+namespace Ras.Domain.AppRoles.Models;
 
 /// <summary>
 /// Errors a request can cause on an <see cref="AppRole"/>.

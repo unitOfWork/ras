@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Ras.Domain.AppRoles;
-using Ras.Domain.Users;
+using Ras.Domain.AppRoles.Models;
+using Ras.Domain.Users.Models;
 
 namespace Ras.Infrastructure.Persistence.Configurations;
 

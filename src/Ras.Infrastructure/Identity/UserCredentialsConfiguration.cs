@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Ras.Domain.Users;
+using Ras.Domain.Users.Models;
 
 namespace Ras.Infrastructure.Identity;
 

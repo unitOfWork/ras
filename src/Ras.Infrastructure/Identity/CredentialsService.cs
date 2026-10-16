@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Identity;
-using Ras.Application.Features.Identity;
+using Ras.Application.Features.Identity.Models;
 using Ras.Application.Features.Identity.Ports;
 using Ras.Domain.Common;
 

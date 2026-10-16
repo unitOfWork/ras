@@ -1,4 +1,4 @@
-using Ras.Application.Common.Behaviors;
+using Ras.Application.Common.Validation;
 using Xunit;
 
 namespace Ras.UnitTests.Application;

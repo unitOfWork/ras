@@ -1,8 +1,8 @@
-using Ras.Application.Features.Identity;
 using Ras.Application.Features.Identity.Commands.Login;
+using Ras.Application.Features.Identity.Models;
 using Ras.Application.Features.Identity.Ports;
 using Ras.Domain.Common;
-using Ras.Domain.Users;
+using Ras.Domain.Users.Models;
 using Ras.Domain.Users.Repositories;
 using Xunit;
 

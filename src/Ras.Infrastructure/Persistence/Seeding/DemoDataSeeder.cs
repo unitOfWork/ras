@@ -1,11 +1,11 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Ras.Domain.AppRoles;
+using Ras.Domain.AppRoles.Models;
 using Ras.Domain.Common;
-using Ras.Domain.Doors;
-using Ras.Domain.Events;
-using Ras.Domain.Tenants;
-using Ras.Domain.Users;
+using Ras.Domain.Doors.Models;
+using Ras.Domain.Events.Models;
+using Ras.Domain.Tenants.Models;
+using Ras.Domain.Users.Models;
 using Ras.Infrastructure.Identity;
 
 namespace Ras.Infrastructure.Persistence.Seeding;

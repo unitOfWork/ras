@@ -1,3 +1,5 @@
+using Ras.Domain.Users.Models;
+
 namespace Ras.Domain.Users.Repositories;
 
 /// <summary>

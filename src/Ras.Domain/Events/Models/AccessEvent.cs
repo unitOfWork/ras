@@ -1,6 +1,6 @@
 using Ras.Domain.Common;
 
-namespace Ras.Domain.Events;
+namespace Ras.Domain.Events.Models;
 
 /// <summary>
 /// An append-only record of one attempt by a user to open a door; it never changes after creation.

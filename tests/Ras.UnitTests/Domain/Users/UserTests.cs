@@ -1,5 +1,5 @@
-using Ras.Domain.AppRoles;
-using Ras.Domain.Users;
+using Ras.Domain.AppRoles.Models;
+using Ras.Domain.Users.Models;
 using Xunit;
 
 namespace Ras.UnitTests.Domain.Users;

@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Ras.Domain.Doors;
-using Ras.Domain.Events;
-using Ras.Domain.Tenants;
-using Ras.Domain.Users;
+using Ras.Domain.Doors.Models;
+using Ras.Domain.Events.Models;
+using Ras.Domain.Tenants.Models;
+using Ras.Domain.Users.Models;
 
 namespace Ras.Infrastructure.Persistence.Configurations;
 

@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Ras.Domain.Tenants;
+using Ras.Domain.Tenants.Models;
 
 namespace Ras.Infrastructure.Persistence.Configurations;
 

@@ -1,8 +1,9 @@
-using Ras.Domain.AppRoles;
+using Ras.Domain.AppRoles.Models;
 using Ras.Domain.Common;
-using Ras.Domain.Users;
+using Ras.Domain.Doors.Models;
+using Ras.Domain.Users.Models;
 
-namespace Ras.Domain.Doors;
+namespace Ras.Domain.Doors.Policies;
 
 /// <summary>
 /// Decides whether a user may open a door: the user is active, the door is in their tenant and can be opened,

@@ -1,6 +1,6 @@
 using Ras.Domain.Common;
 
-namespace Ras.Domain.Users;
+namespace Ras.Domain.Users.Models;
 
 /// <summary>
 /// Errors a request can cause on a <see cref="User"/>.

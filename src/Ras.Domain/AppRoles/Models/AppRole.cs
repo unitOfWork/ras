@@ -1,7 +1,7 @@
 using Ras.Domain.Common;
-using Ras.Domain.Doors;
+using Ras.Domain.Doors.Models;
 
-namespace Ras.Domain.AppRoles;
+namespace Ras.Domain.AppRoles.Models;
 
 /// <summary>
 /// A role defined per tenant that grants access to a set of doors.

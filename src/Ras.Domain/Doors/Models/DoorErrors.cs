@@ -1,6 +1,6 @@
 using Ras.Domain.Common;
 
-namespace Ras.Domain.Doors;
+namespace Ras.Domain.Doors.Models;
 
 /// <summary>
 /// Errors a request can cause on a <see cref="Door"/>.
