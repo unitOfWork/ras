@@ -4,9 +4,13 @@ ras/
 │   ├── Ras.Domain/                       # entities, value objects, domain rules, domain exceptions
 │   │   ├── Tenants/
 │   │   ├── Users/                        # User, SystemRole, UserStatus
+│   │   │   └── Repositories/             # IUserRepository: one interface per aggregate, next to it
 │   │   ├── AppRoles/
+│   │   │   └── Repositories/             # IAppRoleRepository
 │   │   ├── Doors/
+│   │   │   └── Repositories/             # IDoorRepository
 │   │   ├── Events/                       # AccessEvent, EventOutcome
+│   │   │   └── Repositories/             # IAccessEventRepository
 │   │   └── Common/                       # base Entity, Result, Error
 │   │
 │   ├── Ras.Application/                  # use cases, grouped by feature (vertical slices)
@@ -23,13 +27,13 @@ ras/
 │   │   ├── Events/
 │   │   │   └── GetEventHistory/
 │   │   └── Common/
-│   │       ├── Abstractions/             # ports: ILockGateway, ICurrentUser, ITokenService, repositories, IUnitOfWork
+│   │       ├── Ports/                    # ports: ILockGateway, ICurrentUser, IUnitOfWork (repositories are in the Domain)
 │   │       └── Behaviors/                # MediatR pipeline behaviors (validation)
 │   │
 │   ├── Ras.Infrastructure/               # adapters
-│   │   ├── Persistence/                  # DbContext, EF Core configurations, migrations
+│   │   ├── Persistence/                  # DbContext, EF Core configurations, migrations, repository implementations
 │   │   ├── Locks/                        # SimulatedLockGateway
-│   │   └── Auth/                         # JwtTokenService, password hashing
+│   │   └── Auth/                         # ASP.NET Core Identity user store
 │   │
 │   └── Ras.Api/                          # Minimal API endpoints, auth, ProblemDetails, OpenAPI
 │       ├── Endpoints/

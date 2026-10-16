@@ -10,7 +10,7 @@ namespace Ras.Application.Common.Behaviors;
 /// Runs every validator of the request before its handler. Invalid input is returned as a failed result carrying a
 /// <see cref="ValidationError"/>, never thrown, and the handler is not called.
 /// </summary>
-public sealed class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidator<TRequest>> validators)
+internal sealed class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidator<TRequest>> validators)
     : IPipelineBehavior<TRequest, TResponse>
     where TRequest : notnull
     where TResponse : Result

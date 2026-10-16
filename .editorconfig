@@ -33,6 +33,8 @@ dotnet_sort_system_directives_first = true
 dotnet_separate_import_directive_groups = false
 csharp_using_directive_placement = outside_namespace:warning
 csharp_style_namespace_declarations = file_scoped:warning
+dotnet_style_namespace_match_folder = true
+dotnet_diagnostic.IDE0130.severity = warning # namespace must match folder
 dotnet_diagnostic.IDE0005.severity = warning # remove unnecessary usings
 dotnet_diagnostic.CA1716.severity = none # VB keywords completely ignored
 
