@@ -74,7 +74,7 @@ Clean Architecture, with vertical slices in the Application layer and ports & ad
 |---|---|
 | `Ras.Domain` | Entities and business rules |
 | `Ras.Application` | Use cases, grouped by feature |
-| `Ras.Infrastructure` | EF Core, JWT, simulated lock |
+| `Ras.Infrastructure` | EF Core, ASP.NET Core Identity, simulated lock |
 | `Ras.Api` | Minimal API host |
 | `Ras.UnitTests` | Domain and handler tests |
 | `Ras.IntegrationTests` | API tests against a real PostgreSQL |

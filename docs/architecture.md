@@ -3,7 +3,7 @@
 ## Overview
 - RAS is a .NET 10 API that uses PostgreSQL. 
 
-- The users authenticate with a JWT and can remotely open the doors their roles allow. 
+- Users log in with email and password and get a bearer token (ASP.NET Core Identity), and can remotely open the doors their roles allow.
 - Admins manage doors, roles and users, and audit the event history. 
 - Web and mobile clients consume the same REST API.
 ## Architecture
@@ -30,16 +30,17 @@
 - **Access rule** in one place, `DoorAccessPolicy.CanOpen`, checked in this order: user is active → door is in the user's tenant → door can be opened (not deleted, lock installed) → one of the user's app roles grants the door. Only a missing permission (`AccessNotGranted`) is recorded as a `denied` event; a lock that doesn't respond is recorded as `failed`. Inactive users, unknown or deleted doors and doors without a lock are rejected without an event, since they aren't real attempts on an openable door. Attempts by deactivated users are logged as warnings (a security signal) rather than stored as events.
 - **Soft-deleted doors** can't be renamed, given a lock, granted to a role or opened; their event history is kept.
 - **Time is passed in**: the domain never reads the clock (`DateTime.Now`); timestamps are parameters, so rules are deterministic in tests.
-- **Emails are stored lowercase**, so global uniqueness doesn't depend on how an email was typed.
 
 ## Security
-- **Own JWT login with ASP.NET Core `PasswordHasher`**, rather than full ASP.NET Core Identity: secure password hashing without Identity's extra tables and a third role concept.
-- **Short-lived access tokens** (~15 min, stateless JWT) and **persisted refresh tokens**, stored as hashes and rotated on every use.
+- **ASP.NET Core Identity for credentials**: password hashing, lockout (5 attempts, 5 min) and a security stamp. Two tables, 1:1 by id: `users` (who the person is) and `user_credentials` (how they log in).
+- **Identity bearer tokens**: access 15 min, refresh 7 days, opaque and encrypted with Data Protection; the keys are stored in PostgreSQL so every instance shares them.
+- **Login checks the password first, then the status**: the same 401 for an unknown email, a wrong password or a locked account; 403 only for a deactivated user with the right password.
+- **Refresh tokens are stateless**: revocation is per user via the security stamp (deactivation, password change); there is no per-token rotation, which would need a token store.
 - Authorization is checked per use case: system role for management and history, app roles for doors.
 
 ## Web & mobile clients
 Both clients consume the same REST API, so there is one back-end to build, test and secure.
-- **Stateless JWT bearer tokens** instead of cookies or server sessions: they work the same in a browser and a native app.
+- **Bearer tokens** instead of cookies or server sessions: they work the same in a browser and a native app.
 - **API versioning** (`/api/v1/...`): mobile users don't always update their app, so older versions must keep working while the API evolves.
 - **Paginated, compact responses** (no overfetching is required here).
 - **CORS** configured for the web client's origins.

@@ -6,7 +6,7 @@ ras/
 │   │   │   └── Models/                   # Tenant
 │   │   ├── Users/
 │   │   │   ├── Models/                   # User, UserAppRole, UserErrors, Enums.cs (SystemRole, UserStatus)
-│   │   │   └── Repositories/             # IUserRepository (GetByCredentialsIdAsync: not tenant-scoped, login/refresh only)
+│   │   │   └── Repositories/             # IUserRepository (GetByIdAsync: tenant-scoped; GetByCredentialsIdAsync: not, login/refresh only)
 │   │   ├── AppRoles/
 │   │   │   ├── Models/                   # AppRole, AppRoleDoor, AppRoleErrors
 │   │   │   └── Repositories/             # IAppRoleRepository
@@ -23,8 +23,12 @@ ras/
 │   │   ├── Features/
 │   │   │   ├── Identity/
 │   │   │   │   ├── Commands/
-│   │   │   │   │   └── Login/            # LoginCommand, LoginHandler, LoginValidator
-│   │   │   │   ├── Models/               # IdentityErrors
+│   │   │   │   │   ├── Login/            # LoginCommand, LoginHandler, LoginValidator
+│   │   │   │   │   └── Refresh/          # RefreshCommand, RefreshHandler, RefreshValidator
+│   │   │   │   ├── Queries/
+│   │   │   │   │   └── GetMe/            # GetMeQuery, GetMeHandler
+│   │   │   │   ├── Models/               # IdentityErrors, MeDto
+│   │   │   │   ├── Mappings/             # IdentityMappingProfile (User → MeDto)
 │   │   │   │   └── Ports/                # ICredentialsService
 │   │   │   ├── Doors/
 │   │   │   │   ├── Commands/
@@ -42,7 +46,7 @@ ras/
 │   │   │       └── Queries/
 │   │   │           └── GetEventHistory/
 │   │   ├── Common/                       # shared by every feature
-│   │   │   ├── Ports/                    # IUnitOfWork, ICurrentUser (repositories are in the Domain)
+│   │   │   ├── Ports/                    # IUnitOfWork, IIdentityProvider (repositories are in the Domain)
 │   │   │   └── Validation/               # ValidationBehavior (MediatR pipeline), ValidationKeys
 │   │   └── Security/                     # RasClaims: custom claim names in the token
 │   │
@@ -53,7 +57,9 @@ ras/
 │   │
 │   └── Ras.Api/                          # Minimal API endpoints, auth, ProblemDetails, OpenAPI
 │       ├── Endpoints/
+│       ├── Identity/                     # ClaimsIdentityProvider: IIdentityProvider read from the token's claims
 │       ├── Middleware/                   # exception handler → ProblemDetails
+│       ├── ApiServiceExtensions.cs       # AddApi (services) and UseApi (pipeline, endpoints)
 │       └── Program.cs
 │
 ├── tests/
