@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using Ras.Application.Security;
 using Ras.Domain.Users.Models;
 using Ras.Infrastructure.Persistence;
 
@@ -30,10 +31,4 @@ internal sealed class RasClaimsPrincipalFactory(UserManager<UserCredentials> use
 
         return identity;
     }
-}
-
-internal sealed class RasClaims
-{
-    public const string TenantId = "tenant_id";
-    public const string SystemRole = "system_role";
 }

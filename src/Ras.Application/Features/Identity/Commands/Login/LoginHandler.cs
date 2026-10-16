@@ -15,7 +15,7 @@ internal sealed class LoginHandler(ICredentialsService credentialsService, IUser
             return credentials;
         }
 
-        var user = await users.GetByIdAsync(credentials.Value, ct) ?? throw new InvalidOperationException($"Credentials {credentials.Value} have no matching user.");
+        var user = await users.GetByCredentialsIdAsync(credentials.Value, ct) ?? throw new InvalidOperationException($"Credentials {credentials.Value} have no matching user.");
 
         var active = user.EnsureActive();
         if (active.IsFailure)

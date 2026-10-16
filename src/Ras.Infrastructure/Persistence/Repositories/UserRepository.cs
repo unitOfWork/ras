@@ -6,7 +6,7 @@ namespace Ras.Infrastructure.Persistence.Repositories;
 
 internal sealed class UserRepository(AppDbContext dbContext) : IUserRepository
 {
-    // The whole aggregate, app role assignments included, so a later change and save works on complete data.
-    public Task<User?> GetByIdAsync(Guid id, CancellationToken cancellationToken) =>
-        dbContext.Set<User>().Include(u => u.AppRoles).SingleOrDefaultAsync(user => user.Id == id, cancellationToken);
+    // Read-only: login only checks the user's status, so nothing is tracked and app roles are not loaded.
+    public Task<User?> GetByCredentialsIdAsync(Guid credentialsId, CancellationToken ct) =>
+        dbContext.Set<User>().AsNoTracking().SingleOrDefaultAsync(user => user.Id == credentialsId, ct);
 }

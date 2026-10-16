@@ -1,12 +1,12 @@
 ```text
 ras/
 ├── src/
-│   ├── Ras.Domain/                       # entities, domain rules, domain exceptions; per feature: Models/ (+ Enums.cs), Repositories/, Policies/
+│   ├── Ras.Domain/                       # per aggregate: Models/ (entities, errors, Enums.cs), Repositories/, Policies/
 │   │   ├── Tenants/
 │   │   │   └── Models/                   # Tenant
 │   │   ├── Users/
 │   │   │   ├── Models/                   # User, UserAppRole, UserErrors, Enums.cs (SystemRole, UserStatus)
-│   │   │   └── Repositories/             # IUserRepository: one interface per aggregate, next to it
+│   │   │   └── Repositories/             # IUserRepository (GetByCredentialsIdAsync: not tenant-scoped, login/refresh only)
 │   │   ├── AppRoles/
 │   │   │   ├── Models/                   # AppRole, AppRoleDoor, AppRoleErrors
 │   │   │   └── Repositories/             # IAppRoleRepository
@@ -22,8 +22,10 @@ ras/
 │   ├── Ras.Application/                  # use cases, grouped by feature (vertical slices, AirLake layout)
 │   │   ├── Features/
 │   │   │   ├── Identity/
-│   │   │   │   └── Commands/
-│   │   │   │       └── Login/            # LoginCommand, LoginHandler, LoginValidator
+│   │   │   │   ├── Commands/
+│   │   │   │   │   └── Login/            # LoginCommand, LoginHandler, LoginValidator
+│   │   │   │   ├── Models/               # IdentityErrors
+│   │   │   │   └── Ports/                # ICredentialsService
 │   │   │   ├── Doors/
 │   │   │   │   ├── Commands/
 │   │   │   │   │   ├── OpenDoor/
@@ -39,14 +41,15 @@ ras/
 │   │   │   └── Events/
 │   │   │       └── Queries/
 │   │   │           └── GetEventHistory/
-│   │   └── Common/                       # shared by every feature
-│   │       ├── Ports/                    # IUnitOfWork, ICurrentUser (repositories are in the Domain)
-│   │       └── Validation/               # validation pipeline behavior (MediatR) and its error keys
+│   │   ├── Common/                       # shared by every feature
+│   │   │   ├── Ports/                    # IUnitOfWork, ICurrentUser (repositories are in the Domain)
+│   │   │   └── Validation/               # ValidationBehavior (MediatR pipeline), ValidationKeys
+│   │   └── Security/                     # RasClaims: custom claim names in the token
 │   │
 │   ├── Ras.Infrastructure/               # adapters
 │   │   ├── Persistence/                  # DbContext, EF Core configurations, migrations, Partitioning (monthly partitions), Seeding (demo data), repository implementations
 │   │   ├── Locks/                        # SimulatedLockGateway
-│   │   └── Identity/                     # ASP.NET Core Identity user store (UserCredentials)
+│   │   └── Identity/                     # ASP.NET Core Identity: UserCredentials, CredentialsService, RasClaimsPrincipalFactory
 │   │
 │   └── Ras.Api/                          # Minimal API endpoints, auth, ProblemDetails, OpenAPI
 │       ├── Endpoints/

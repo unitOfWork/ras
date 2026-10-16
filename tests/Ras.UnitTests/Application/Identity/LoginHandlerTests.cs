@@ -84,7 +84,7 @@ public class LoginHandlerTests
 
         public void Add(User user) => _users[user.Id] = user;
 
-        public Task<User?> GetByIdAsync(Guid id, CancellationToken cancellationToken) =>
-            Task.FromResult(_users.GetValueOrDefault(id));
+        public Task<User?> GetByCredentialsIdAsync(Guid credentialsId, CancellationToken ct) =>
+            Task.FromResult(_users.GetValueOrDefault(credentialsId));
     }
 }
