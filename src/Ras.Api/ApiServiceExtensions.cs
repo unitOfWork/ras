@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Ras.Api.Endpoints;
 using Ras.Api.Middleware;
@@ -22,7 +23,8 @@ public static class ApiServiceExtensions
                 options.BearerTokenExpiration = TimeSpan.FromMinutes(15);
                 options.RefreshTokenExpiration = TimeSpan.FromDays(7);
             });
-        services.AddAuthorization();
+        services.AddAuthorization(options => options.FallbackPolicy = new AuthorizationPolicyBuilder()
+            .RequireAuthenticatedUser().Build());
 
         return services;
     }
@@ -39,7 +41,7 @@ public static class ApiServiceExtensions
 
         if (app.Environment.IsDevelopment())
         {
-            app.MapOpenApi();
+            app.MapOpenApi().AllowAnonymous();
         }
 
         return app;

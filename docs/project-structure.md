@@ -46,8 +46,10 @@ ras/
 │   │   │       └── Queries/
 │   │   │           └── GetEventHistory/
 │   │   ├── Common/                       # shared by every feature
-│   │   │   ├── Ports/                    # IUnitOfWork, IIdentityProvider (repositories are in the Domain)
-│   │   │   └── Validation/               # ValidationBehavior (MediatR pipeline), ValidationKeys
+│   │   │   ├── Behaviors/                # MediatR pipeline: SystemRoleBehavior, then ValidationBehavior
+│   │   │   ├── Helpers/                  # ResultFailure (builds a failed Result<T>), ValidationKeys (camelCase error keys)
+│   │   │   ├── Models/                   # AuthorizationErrors
+│   │   │   └── Ports/                    # IUnitOfWork, IIdentityProvider (repositories are in the Domain)
 │   │   └── Security/                     # RasClaims: custom claim names in the token
 │   │
 │   ├── Ras.Infrastructure/               # adapters

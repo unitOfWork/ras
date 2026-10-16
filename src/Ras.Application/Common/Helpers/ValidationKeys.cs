@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace Ras.Application.Common.Validation;
+namespace Ras.Application.Common.Helpers;
 
 /// <summary>
 /// Turns a FluentValidation property path into the camelCase key clients see, matching their JSON field names.

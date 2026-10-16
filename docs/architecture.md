@@ -36,7 +36,8 @@
 - **Identity bearer tokens**: access 15 min, refresh 7 days, opaque and encrypted with Data Protection; the keys are stored in PostgreSQL so every instance shares them.
 - **Login checks the password first, then the status**: the same 401 for an unknown email, a wrong password or a locked account; 403 only for a deactivated user with the right password.
 - **Refresh tokens are stateless**: revocation is per user via the security stamp (deactivation, password change); there is no per-token rotation, which would need a token store.
-- Authorization is checked per use case: system role for management and history, app roles for doors.
+- **Secure by default**: a fallback policy requires an authenticated user on every endpoint; only login, refresh and the OpenAPI document opt out with `AllowAnonymous`.
+- **Authorization is checked per use case**: system role for management and history, app roles for doors. A request that needs a system role implements `IRequiresSystemRole`; a pipeline behavior returns 403 before the handler runs, and before validation, so an unauthorized caller learns nothing from validation messages.
 
 ## Web & mobile clients
 Both clients consume the same REST API, so there is one back-end to build, test and secure.

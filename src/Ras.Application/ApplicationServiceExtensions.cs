@@ -1,7 +1,7 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
+using Ras.Application.Common.Behaviors;
 using Ras.Application.Common.Ports;
-using Ras.Application.Common.Validation;
 
 namespace Ras.Application;
 
@@ -18,6 +18,8 @@ public static class ApplicationServiceExtensions
         services.AddMediatR(configuration =>
         {
             configuration.RegisterServicesFromAssembly(assembly);
+            // Behaviors : Middlewares for MediatR requests.
+            configuration.AddOpenBehavior(typeof(SystemRoleBehavior<,>));
             configuration.AddOpenBehavior(typeof(ValidationBehavior<,>));
         });
 

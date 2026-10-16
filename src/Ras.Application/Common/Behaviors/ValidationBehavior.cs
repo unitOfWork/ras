@@ -1,10 +1,10 @@
-using System.Reflection;
 using FluentValidation;
 using FluentValidation.Results;
 using MediatR;
+using Ras.Application.Common.Helpers;
 using Ras.Domain.Common;
 
-namespace Ras.Application.Common.Validation;
+namespace Ras.Application.Common.Behaviors;
 
 /// <summary>
 /// Runs every validator of the request before its handler. Invalid input is returned as a failed result carrying a
@@ -15,9 +15,6 @@ internal sealed class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValid
     where TRequest : notnull
     where TResponse : Result
 {
-    // Built once per response type: the generic Result.Failure<T> can only be reached through reflection here.
-    private static readonly Func<Error, TResponse> _failure = CreateFailure();
-
     public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
         if (!validators.Any())
@@ -37,25 +34,6 @@ internal sealed class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValid
             .GroupBy(failure => ValidationKeys.ToCamelCase(failure.PropertyName))
             .ToDictionary(group => group.Key, group => group.Select(failure => failure.ErrorMessage).ToArray());
 
-        return errors.Count == 0 ? await next(cancellationToken) : _failure(new ValidationError(errors));
-    }
-
-    private static Func<Error, TResponse> CreateFailure()
-    {
-        if (typeof(TResponse) == typeof(Result))
-        {
-            return error => (TResponse)Result.Failure(error);
-        }
-
-        if (typeof(TResponse).IsGenericType && typeof(TResponse).GetGenericTypeDefinition() == typeof(Result<>))
-        {
-            return typeof(Result)
-                .GetMethods(BindingFlags.Public | BindingFlags.Static)
-                .Single(method => method.Name == nameof(Result.Failure) && method.IsGenericMethodDefinition)
-                .MakeGenericMethod(typeof(TResponse).GetGenericArguments()[0])
-                .CreateDelegate<Func<Error, TResponse>>();
-        }
-
-        throw new InvalidOperationException($"ValidationBehavior supports Result and Result<T>, not {typeof(TResponse).Name}.");
+        return errors.Count == 0 ? await next(cancellationToken) : ResultFailure<TResponse>.Create(new ValidationError(errors));
     }
 }

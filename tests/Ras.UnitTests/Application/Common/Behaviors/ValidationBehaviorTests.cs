@@ -1,10 +1,10 @@
 using FluentValidation;
 using MediatR;
-using Ras.Application.Common.Validation;
+using Ras.Application.Common.Behaviors;
 using Ras.Domain.Common;
 using Xunit;
 
-namespace Ras.UnitTests.Application.Common.Validation;
+namespace Ras.UnitTests.Application.Common.Behaviors;
 
 public class ValidationBehaviorTests
 {
