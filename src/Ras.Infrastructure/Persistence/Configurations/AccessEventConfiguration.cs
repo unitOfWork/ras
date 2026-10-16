@@ -26,8 +26,9 @@ internal sealed class AccessEventConfiguration : IEntityTypeConfiguration<Access
 
         builder.HasOne<Tenant>().WithMany().HasForeignKey(accessEvent => accessEvent.TenantId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Door>().WithMany().HasForeignKey(accessEvent => accessEvent.DoorId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne<User>().WithMany().HasForeignKey(accessEvent => accessEvent.UserId).OnDelete(DeleteBehavior.Restrict);
 
-        // No concurrency token: events are append-only and never updated.
+        // Added constraint name because User has no DbSet
+        builder.HasOne<User>().WithMany().HasForeignKey(accessEvent => accessEvent.UserId).OnDelete(DeleteBehavior.Restrict)
+            .HasConstraintName("fk_events_users_user_id");
     }
 }
