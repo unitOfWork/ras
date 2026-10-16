@@ -19,6 +19,7 @@ public sealed class User : Entity
     public UserStatus Status { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
+    public IReadOnlyCollection<UserAppRole> AppRoles => _appRoles.AsReadOnly();
     public IReadOnlyCollection<Guid> AppRoleIds => [.. _appRoles.Select(appRole => appRole.AppRoleId)];
 
     public static User Create(Guid tenantId, string firstName, string lastName, SystemRole systemRole, DateTimeOffset createdAt)

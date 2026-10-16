@@ -27,9 +27,11 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         // PostgreSQL's xmin system column changes on every row update, so it works as a free concurrency token.
         builder.Property<uint>("Version").HasColumnName("xmin").IsRowVersion();
 
-        // AppRoleIds is computed from the private _appRoles field, which EF maps instead.
+        // AppRoles is read-only; EF writes through its backing field _appRoles. AppRoleIds is computed from it.
         builder.Ignore(user => user.AppRoleIds);
-        builder.HasMany<UserAppRole>("_appRoles").WithOne().HasForeignKey(userAppRole => userAppRole.UserId).OnDelete(DeleteBehavior.Cascade);
-        builder.Navigation("_appRoles").UsePropertyAccessMode(PropertyAccessMode.Field);
+        // Name pinned: User has no DbSet, so the convention would derive fk_user_app_roles_user_user_id.
+        builder.HasMany(user => user.AppRoles).WithOne().HasForeignKey(userAppRole => userAppRole.UserId).OnDelete(DeleteBehavior.Cascade)
+            .HasConstraintName("fk_user_app_roles_users_user_id");
+        builder.Navigation(user => user.AppRoles).UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }

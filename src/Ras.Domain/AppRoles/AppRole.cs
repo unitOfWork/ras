@@ -16,6 +16,7 @@ public sealed class AppRole : Entity
     public string Name { get; private set; } = string.Empty;
     public string? Description { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
+    public IReadOnlyCollection<AppRoleDoor> Doors => _doors.AsReadOnly();
     public IReadOnlyCollection<Guid> DoorIds => [.. _doors.Select(appRoleDoor => appRoleDoor.DoorId)];
 
     public static AppRole Create(Guid tenantId, string name, string? description, DateTimeOffset createdAt)

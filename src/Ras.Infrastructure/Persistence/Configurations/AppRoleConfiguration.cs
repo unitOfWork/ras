@@ -23,9 +23,9 @@ internal sealed class AppRoleConfiguration : IEntityTypeConfiguration<AppRole>
 
         builder.Property<uint>("Version").HasColumnName("xmin").IsRowVersion();
 
-        // DoorIds is computed from the private _doors field, which EF maps instead.
+        // Doors is read-only; EF writes through its backing field _doors. DoorIds is computed from it.
         builder.Ignore(role => role.DoorIds);
-        builder.HasMany<AppRoleDoor>("_doors").WithOne().HasForeignKey(appRoleDoor => appRoleDoor.AppRoleId).OnDelete(DeleteBehavior.Cascade);
-        builder.Navigation("_doors").UsePropertyAccessMode(PropertyAccessMode.Field);
+        builder.HasMany(role => role.Doors).WithOne().HasForeignKey(appRoleDoor => appRoleDoor.AppRoleId).OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(role => role.Doors).UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }
