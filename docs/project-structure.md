@@ -13,21 +13,27 @@ ras/
 │   │   │   └── Repositories/             # IAccessEventRepository
 │   │   └── Common/                       # base Entity, Result, Error
 │   │
-│   ├── Ras.Application/                  # use cases, grouped by feature (vertical slices)
-│   │   ├── Auth/
-│   │   │   └── Login/                    # command, handler, validator
-│   │   ├── Doors/
-│   │   │   ├── OpenDoor/
-│   │   │   ├── CreateDoor/
-│   │   │   ├── UpdateDoor/
-│   │   │   ├── DeleteDoor/
-│   │   │   └── GetMyDoors/
-│   │   ├── AppRoles/
-│   │   ├── Users/
-│   │   ├── Events/
-│   │   │   └── GetEventHistory/
-│   │   └── Common/
-│   │       ├── Ports/                    # ports: ILockGateway, ICurrentUser, IUnitOfWork (repositories are in the Domain)
+│   ├── Ras.Application/                  # use cases, grouped by feature (vertical slices, AirLake layout)
+│   │   ├── Features/
+│   │   │   ├── Auth/
+│   │   │   │   └── Commands/
+│   │   │   │       └── Login/            # LoginCommand, LoginHandler, LoginValidator
+│   │   │   ├── Doors/
+│   │   │   │   ├── Commands/
+│   │   │   │   │   ├── OpenDoor/
+│   │   │   │   │   ├── CreateDoor/
+│   │   │   │   │   ├── UpdateDoor/
+│   │   │   │   │   └── DeleteDoor/
+│   │   │   │   ├── Queries/
+│   │   │   │   │   └── GetMyDoors/
+│   │   │   │   └── Ports/                # ports only this feature uses: ILockGateway
+│   │   │   ├── AppRoles/
+│   │   │   ├── Users/
+│   │   │   └── Events/
+│   │   │       └── Queries/
+│   │   │           └── GetEventHistory/
+│   │   └── Common/                       # shared by every feature
+│   │       ├── Ports/                    # IUnitOfWork, ICurrentUser (repositories are in the Domain)
 │   │       └── Behaviors/                # MediatR pipeline behaviors (validation)
 │   │
 │   ├── Ras.Infrastructure/               # adapters
