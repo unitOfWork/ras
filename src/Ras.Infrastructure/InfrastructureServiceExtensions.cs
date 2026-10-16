@@ -1,7 +1,9 @@
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Ras.Application.Common.Ports;
+using Ras.Infrastructure.Identity;
 using Ras.Infrastructure.Persistence;
 using Ras.Infrastructure.Persistence.Seeding;
 
@@ -35,6 +37,25 @@ public static class InfrastructureServiceExtensions
 
         // Same scoped instance as AppDbContext, so a save commits everything tracked in the request.
         services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<AppDbContext>());
+
+        services.AddSingleton(TimeProvider.System);
+
+        return services;
+    }
+
+    public static IServiceCollection AddIdentityInfrastructure(this IServiceCollection services)
+    {
+        services.AddIdentityCore<UserCredentials>(options =>
+        {
+            options.User.RequireUniqueEmail = true;
+            options.Lockout.MaxFailedAccessAttempts = 5;
+            options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+            options.Lockout.AllowedForNewUsers = true;
+            options.Password.RequiredLength = 8;
+        })
+        .AddEntityFrameworkStores<AppDbContext>();
+
+        services.AddDataProtection().PersistKeysToDbContext<AppDbContext>().SetApplicationName("ras");
 
         return services;
     }
