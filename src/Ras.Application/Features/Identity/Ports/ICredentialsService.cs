@@ -14,6 +14,12 @@ public interface ICredentialsService
     Task<Result<Guid>> ValidateCredentialsAsync(string email, string password, CancellationToken ct);
 
     /// <summary>
+    /// Returns the user's id if the refresh token is genuine, unexpired and not revoked (security stamp unchanged),
+    /// otherwise <see cref="IdentityErrors.InvalidRefreshToken"/>.
+    /// </summary>
+    Task<Result<Guid>> ValidateRefreshTokenAsync(string refreshToken, CancellationToken ct);
+
+    /// <summary>
     /// Issues the access and refresh tokens for a user who passed every login check; they are written to the response.
     /// </summary>
     Task IssueTokensAsync(Guid userId, CancellationToken ct);

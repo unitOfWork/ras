@@ -2,6 +2,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authentication.BearerToken;
 using Ras.Api.Models;
 using Ras.Application.Features.Identity.Commands.Login;
+using Ras.Application.Features.Identity.Commands.Refresh;
 
 namespace Ras.Api.Endpoints;
 
@@ -27,5 +28,20 @@ internal static class IdentityEndpoints
         .ProducesValidationProblem()
         .ProducesProblem(StatusCodes.Status401Unauthorized)
         .ProducesProblem(StatusCodes.Status403Forbidden);
+
+        group.MapPost("/refresh", async (RefreshRequest request, ISender sender, CancellationToken ct) =>
+        {
+            var result = await sender.Send(new RefreshCommand(request.RefreshToken), ct);
+            return result.IsFailure ? result.Error.ToProblem() : TypedResults.Empty;
+        })
+        .AllowAnonymous()
+        .WithName("Refresh")
+        .WithSummary("Exchange a refresh token for new tokens")
+        .WithDescription(
+            "Exchanges a refresh token for new tokens. " +
+            "Any invalid, expired or revoked token, or a deactivated user, returns the same 401.")
+        .Produces<AccessTokenResponse>(StatusCodes.Status200OK)
+        .ProducesValidationProblem()
+        .ProducesProblem(StatusCodes.Status401Unauthorized);
     }
 }

@@ -8,4 +8,5 @@ namespace Ras.Application.Features.Identity.Models;
 public static class IdentityErrors
 {
     public static readonly Error InvalidCredentials = Error.Unauthorized("Identity.InvalidCredentials", "Invalid email or password.");
+    public static readonly Error InvalidRefreshToken = Error.Unauthorized("Identity.InvalidRefreshToken", "The refresh token is invalid or expired.");
 }
