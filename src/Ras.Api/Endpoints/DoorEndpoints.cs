@@ -1,6 +1,7 @@
 using MediatR;
 using Ras.Application.Features.Doors.Commands.OpenDoor;
 using Ras.Application.Features.Doors.Models;
+using Ras.Application.Features.Doors.Queries.GetMyDoors;
 
 namespace Ras.Api.Endpoints;
 
@@ -9,6 +10,20 @@ internal static class DoorEndpoints
     internal static void MapDoorEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/v1/doors").WithTags("Doors");
+
+        group.MapGet("/mine", async (ISender sender, CancellationToken ct) =>
+        {
+            var result = await sender.Send(new GetMyDoorsQuery(), ct);
+            return result.IsFailure ? result.Error.ToProblem() : TypedResults.Ok(result.Value);
+        })
+        .WithName("GetMyDoors")
+        .WithSummary("List the doors I can open")
+        .WithDescription(
+            "The caller's tenant doors, not deleted, granted by at least one of their app roles, ordered by name. " +
+            "HasLock is false for a door that can't be opened yet. Deactivated users get 403.")
+        .Produces<IReadOnlyList<MyDoorDto>>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status401Unauthorized)
+        .ProducesProblem(StatusCodes.Status403Forbidden);
 
         group.MapPost("/{doorId:guid}/open", async (Guid doorId, ISender sender, CancellationToken ct) =>
         {

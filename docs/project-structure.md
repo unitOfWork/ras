@@ -13,7 +13,7 @@ ras/
 │   │   ├── Doors/
 │   │   │   ├── Models/                   # Door, DoorErrors
 │   │   │   ├── Policies/                 # DoorAccessPolicy
-│   │   │   └── Repositories/             # IDoorRepository
+│   │   │   └── Repositories/             # IDoorReadOnlyRepository (queries, AsNoTracking), IDoorRepository : IDoorReadOnlyRepository
 │   │   ├── Events/
 │   │   │   ├── Models/                   # AccessEvent, Enums.cs (EventOutcome)
 │   │   │   └── Repositories/             # IAccessEventRepository
@@ -37,9 +37,9 @@ ras/
 │   │   │   │   │   ├── UpdateDoor/
 │   │   │   │   │   └── DeleteDoor/
 │   │   │   │   ├── Queries/
-│   │   │   │   │   └── GetMyDoors/
-│   │   │   │   ├── Models/               # LockErrors, OpenDoorResponse
-│   │   │   │   ├── Mappings/             # DoorsMappingProfile (AccessEvent → OpenDoorResponse)
+│   │   │   │   │   └── GetMyDoors/       # GetMyDoorsQuery, GetMyDoorsHandler
+│   │   │   │   ├── Models/               # LockErrors, OpenDoorResponse, MyDoorDto
+│   │   │   │   ├── Mappings/             # DoorsMappingProfile (AccessEvent → OpenDoorResponse, Door → MyDoorDto)
 │   │   │   │   └── Ports/                # ports only this feature uses: ILockGateway
 │   │   │   ├── AppRoles/
 │   │   │   ├── Users/

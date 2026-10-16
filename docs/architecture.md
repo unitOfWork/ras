@@ -23,6 +23,7 @@
 - **PostgreSQL**: designed to partition `events` by month on `occurred_at`; `timestamptz` everywhere (instead of partitioning by tenant, imagine having 1000 tenants, that's 1000 partitions.)
 - **EF Core** for data access and migrations; read-only queries use `AsNoTracking` and projections.
 - **Repositories**: one specific repository per aggregate plus a unit of work, defined in the Domain, next to their aggregate, with domain types only, so Application has no dependency on EF Core or PostgreSQL. No generic repository and no `IQueryable` leaking out of Infrastructure.
+  Queries go through a read-only repository (e.g. `IDoorReadOnlyRepository`, `AsNoTracking`, nothing can be saved through it); the write repository extends it (`IDoorRepository : IDoorReadOnlyRepository`) and both are registered against `DoorRepository` (AirLake style).
 - **Migrations** are not applied by the API: locally with `dotnet ef database update`, in Docker by a one-shot `migrate` service running an EF migration bundle before the API starts, and in production as a CD step. This avoids several instances migrating at once.
 - **Partitioning**: `events` is range-partitioned by month through a migration extension (foreign keys kept, UTC boundaries, idempotent `CREATE TABLE IF NOT EXISTS`), with a DEFAULT partition as a safety net. A background worker keeps upcoming months created ahead of time.
 - **UUIDs** as identifiers: not guessable, safe to generate across instances. Version 7 (time-ordered), so new rows go at the end of the index instead of being scattered across it.

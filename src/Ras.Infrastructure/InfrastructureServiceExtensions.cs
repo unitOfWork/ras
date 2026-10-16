@@ -48,6 +48,7 @@ public static class InfrastructureServiceExtensions
         services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<AppDbContext>());
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IDoorRepository, DoorRepository>();
+        services.AddScoped<IDoorReadOnlyRepository, DoorRepository>();
         services.AddScoped<IAppRoleRepository, AppRoleRepository>();
         services.AddScoped<IAccessEventRepository, AccessEventRepository>();
 

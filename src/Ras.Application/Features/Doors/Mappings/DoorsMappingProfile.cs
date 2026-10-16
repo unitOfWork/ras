@@ -1,5 +1,6 @@
 using AutoMapper;
 using Ras.Application.Features.Doors.Models;
+using Ras.Domain.Doors.Models;
 using Ras.Domain.Events.Models;
 
 namespace Ras.Application.Features.Doors.Mappings;
@@ -9,5 +10,9 @@ namespace Ras.Application.Features.Doors.Mappings;
 /// </summary>
 internal sealed class DoorsMappingProfile : Profile
 {
-    public DoorsMappingProfile() => CreateMap<AccessEvent, OpenDoorResponse>();
+    public DoorsMappingProfile()
+    {
+        CreateMap<AccessEvent, OpenDoorResponse>();
+        CreateMap<Door, MyDoorDto>().ForCtorParam(nameof(MyDoorDto.HasLock), options => options.MapFrom(door => door.LockId != null));
+    }
 }
