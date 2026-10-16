@@ -12,7 +12,7 @@
 | **Modular monolith, not microservices** | One bounded context and a small feature set. The layers' boundaries should allow splitting into services later if it's justified. |
 | **Clean Architecture** (Domain ← Application ← Infrastructure / Api) | Business rules stay independent of frameworks and the database, and are easy to unit test. |
 | **Vertical slices in Application** | VSA : it helps each feature stand out alone. Each use case keeps its command, handler and validator together, so features are easy to find and change, but also for code maintainability. |
-| **Ports & adapters** design | `ILockGateway` hides the lock hardware. A `SimulatedLockGateway` is used today; a real integration only needs a new adapter. |
+| **Ports & adapters** design | `ILockGateway` hides the lock hardware. A `SimulatedLockGateway` is used today; a real integration only needs a new adapter. One attempt per open with a timeout (an unanswered lock → 503 `Lock.Unreachable`), never an automatic retry: the first command may have opened the door and only the answer was lost. |
 | **.NET 10** | Current LTS release: long-term support for a production service. |
 
 ## Domain & data
