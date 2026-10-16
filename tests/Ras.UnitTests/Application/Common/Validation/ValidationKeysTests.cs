@@ -1,7 +1,7 @@
 using Ras.Application.Common.Validation;
 using Xunit;
 
-namespace Ras.UnitTests.Application;
+namespace Ras.UnitTests.Application.Common.Validation;
 
 public class ValidationKeysTests
 {

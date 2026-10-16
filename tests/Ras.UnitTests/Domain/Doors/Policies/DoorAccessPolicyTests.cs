@@ -4,7 +4,7 @@ using Ras.Domain.Doors.Policies;
 using Ras.Domain.Users.Models;
 using Xunit;
 
-namespace Ras.UnitTests.Domain.Doors;
+namespace Ras.UnitTests.Domain.Doors.Policies;
 
 public class DoorAccessPolicyTests
 {

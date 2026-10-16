@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 using Ras.Api.Middleware;
 using Xunit;
 
-namespace Ras.UnitTests.Api;
+namespace Ras.UnitTests.Api.Middleware;
 
 public class GlobalExceptionHandlerTests
 {

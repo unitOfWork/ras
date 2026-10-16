@@ -4,7 +4,7 @@ using Ras.Api.Endpoints;
 using Ras.Domain.Common;
 using Xunit;
 
-namespace Ras.UnitTests.Api;
+namespace Ras.UnitTests.Api.Endpoints;
 
 public class ErrorExtensionsTests
 {

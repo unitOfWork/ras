@@ -4,7 +4,7 @@ using Ras.Application.Common.Validation;
 using Ras.Domain.Common;
 using Xunit;
 
-namespace Ras.UnitTests.Application;
+namespace Ras.UnitTests.Application.Common.Validation;
 
 public class ValidationBehaviorTests
 {

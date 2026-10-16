@@ -2,7 +2,7 @@ using Ras.Domain.AppRoles.Models;
 using Ras.Domain.Doors.Models;
 using Xunit;
 
-namespace Ras.UnitTests.Domain.AppRoles;
+namespace Ras.UnitTests.Domain.AppRoles.Models;
 
 public class AppRoleTests
 {
