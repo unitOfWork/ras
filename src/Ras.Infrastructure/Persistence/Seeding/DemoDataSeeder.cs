@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Ras.Domain.AppRoles;
 using Ras.Domain.Common;
@@ -5,11 +6,12 @@ using Ras.Domain.Doors;
 using Ras.Domain.Events;
 using Ras.Domain.Tenants;
 using Ras.Domain.Users;
+using Ras.Infrastructure.Identity;
 
 namespace Ras.Infrastructure.Persistence.Seeding;
 
 /// <summary>
-/// Demo tenant with doors, roles, users and a few events, built through the domain factories.
+/// Demo tenant with doors, roles, users (with their login credentials) and a few events, built through the domain factories.
 /// Runs from EF Core's seeding hook (after migrations) and is idempotent: it does nothing if the demo tenant exists.
 /// </summary>
 internal sealed class DemoDataSeeder(string demoPassword)
@@ -40,9 +42,6 @@ internal sealed class DemoDataSeeder(string demoPassword)
 
     private void AddDemoData(DbContext context)
     {
-        // TODO B4: hash demoPassword into each demo user's UserCredentials; until then it is unused.
-        _ = demoPassword;
-
         var now = TimeProvider.System.GetUtcNow();
         var tenant = Tenant.Create(TenantName, now);
 
@@ -58,14 +57,22 @@ internal sealed class DemoDataSeeder(string demoPassword)
         Ensure(management.GrantDoor(storageRoom));
         Ensure(management.GrantDoor(serverRoom));
 
-        var admin = CreateUser(tenant, "admin@salto-demo.com", "Ada", "Admin", SystemRole.Admin, now);
-        var manager = CreateUser(tenant, "manager@salto-demo.com", "Mia", "Manager", SystemRole.Employee, now);
+        var admin = User.Create(tenant.Id, "Ada", "Admin", SystemRole.Admin, now);
+        var manager = User.Create(tenant.Id, "Mia", "Manager", SystemRole.Employee, now);
         Ensure(manager.AssignRole(management));
-        var employee = CreateUser(tenant, "employee@salto-demo.com", "Eli", "Employee", SystemRole.Employee, now);
+        var employee = User.Create(tenant.Id, "Eli", "Employee", SystemRole.Employee, now);
         Ensure(employee.AssignRole(staff));
-        var former = CreateUser(tenant, "former@salto-demo.com", "Finn", "Former", SystemRole.Employee, now);
+        var former = User.Create(tenant.Id, "Finn", "Former", SystemRole.Employee, now);
         Ensure(former.AssignRole(staff));
         former.Deactivate(now);
+
+        UserCredentials[] credentials =
+        [
+            CreateCredentials(admin, "admin@salto-demo.com"),
+            CreateCredentials(manager, "manager@salto-demo.com"),
+            CreateCredentials(employee, "employee@salto-demo.com"),
+            CreateCredentials(former, "former@salto-demo.com"),
+        ];
 
         // Spread over the last days, but never before the 1st, so every event lands in the current month's partition.
         var monthStart = new DateTimeOffset(now.Year, now.Month, 1, 0, 0, 0, TimeSpan.Zero);
@@ -83,6 +90,7 @@ internal sealed class DemoDataSeeder(string demoPassword)
         ];
 
         context.AddRange(tenant, mainEntrance, storageRoom, serverRoom, staff, management, admin, manager, employee, former);
+        context.AddRange(credentials);
         context.AddRange(events);
     }
 
@@ -93,9 +101,23 @@ internal sealed class DemoDataSeeder(string demoPassword)
         return door;
     }
 
-    // TODO B4: the email goes into the user's UserCredentials.
-    private static User CreateUser(Tenant tenant, string email, string firstName, string lastName, SystemRole role, DateTimeOffset now) =>
-        User.Create(tenant.Id, firstName, lastName, role, now);
+    private UserCredentials CreateCredentials(User user, string email)
+    {
+        var credentials = new UserCredentials
+        {
+            Id = user.Id,
+            UserName = email,
+            NormalizedUserName = email.ToUpperInvariant(),
+            Email = email,
+            NormalizedEmail = email.ToUpperInvariant(),
+            EmailConfirmed = true,
+            LockoutEnabled = true,
+            SecurityStamp = Guid.NewGuid().ToString(),
+            ConcurrencyStamp = Guid.NewGuid().ToString(),
+        };
+        credentials.PasswordHash = new PasswordHasher<UserCredentials>().HashPassword(credentials, demoPassword);
+        return credentials;
+    }
 
     // A failed domain rule must stop the seed rather than leave incomplete demo data.
     private static void Ensure(Result result)
