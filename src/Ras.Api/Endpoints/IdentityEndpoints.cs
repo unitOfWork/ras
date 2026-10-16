@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Authentication.BearerToken;
 using Ras.Api.Models;
 using Ras.Application.Features.Identity.Commands.Login;
 using Ras.Application.Features.Identity.Commands.Refresh;
+using Ras.Application.Features.Identity.Models;
+using Ras.Application.Features.Identity.Queries.GetMe;
 
 namespace Ras.Api.Endpoints;
 
@@ -43,5 +45,18 @@ internal static class IdentityEndpoints
         .Produces<AccessTokenResponse>(StatusCodes.Status200OK)
         .ProducesValidationProblem()
         .ProducesProblem(StatusCodes.Status401Unauthorized);
+
+        group.MapGet("/me", async (ISender sender, CancellationToken ct) =>
+        {
+            var result = await sender.Send(new GetMeQuery(), ct);
+            return result.IsFailure ? result.Error.ToProblem() : TypedResults.Ok(result.Value);
+        })
+        .RequireAuthorization()
+        .WithName("GetMe")
+        .WithSummary("Get the caller's own profile")
+        .WithDescription("Returns the profile of the user the access token belongs to. Without a valid token, 401.")
+        .Produces<MeDto>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status401Unauthorized)
+        .ProducesProblem(StatusCodes.Status404NotFound);
     }
 }

@@ -71,5 +71,7 @@ public class LoginHandlerTests
     private sealed class FakeUserRepository(User user) : IUserRepository
     {
         public Task<User?> GetByCredentialsIdAsync(Guid credentialsId, CancellationToken ct) => Task.FromResult<User?>(user);
+
+        public Task<User?> GetByIdAsync(Guid tenantId, Guid id, CancellationToken ct) => throw new NotSupportedException();
     }
 }

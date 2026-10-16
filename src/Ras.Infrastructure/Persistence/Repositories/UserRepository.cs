@@ -9,4 +9,7 @@ internal sealed class UserRepository(AppDbContext dbContext) : IUserRepository
     // Read-only: login only checks the user's status, so nothing is tracked and app roles are not loaded.
     public Task<User?> GetByCredentialsIdAsync(Guid credentialsId, CancellationToken ct) =>
         dbContext.Set<User>().AsNoTracking().SingleOrDefaultAsync(user => user.Id == credentialsId, ct);
+
+    public Task<User?> GetByIdAsync(Guid tenantId, Guid id, CancellationToken ct) =>
+        dbContext.Set<User>().AsNoTracking().Where(user => user.TenantId == tenantId && user.Id == id).SingleOrDefaultAsync(ct);
 }

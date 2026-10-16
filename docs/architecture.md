@@ -46,9 +46,9 @@ Both clients consume the same REST API, so there is one back-end to build, test 
 - **Consistent ProblemDetails errors** and an **OpenAPI** contract, so both clients handle errors the same way and can generate typed API clients.
 
 ## Cross-cutting concerns
-- **MediatR** (v12, last Apache 2.0 release) for command/query dispatch and pipeline behaviors.
+- **MediatR** (v14, commercial license) for command/query dispatch and pipeline behaviors.
 - **FluentValidation** in a validation pipeline behavior: input is validated before reaching the handler. Invalid input is returned as a failed `Result` carrying a `ValidationError` (field → messages), never thrown, and becomes a 400 `ValidationProblem`.
-- **AutoMapper** (v14, last MIT release) for mapping entities to response DTOs: entity → DTO only; entities are always created through domain factories.
+- **AutoMapper** (v16, commercial license; the last MIT release, v14, has a high-severity DoS advisory) for mapping entities to response DTOs: entity → DTO only; entities are always created through domain factories.
 - **Error handling**: a `Result` type for expected business outcomes (access denied, not found, validation); domain exceptions for broken domain invariants. Both map to **ProblemDetails** responses. 
   - Rule: if a user's request can cause the problem, return a failed `Result`; if only a bug can cause it, throw `DomainException` (→ 500).
   - A global exception handler turns any unhandled exception into a 500 ProblemDetails with a `traceId`: the exception message only in Development, never a stack trace. A request aborted by the client is logged at Information and gets no response. Framework 404/405 also become ProblemDetails (`UseStatusCodePages`).
