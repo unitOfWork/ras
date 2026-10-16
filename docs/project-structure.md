@@ -32,13 +32,14 @@ ras/
 │   │   │   │   └── Ports/                # ICredentialsService
 │   │   │   ├── Doors/
 │   │   │   │   ├── Commands/
-│   │   │   │   │   ├── OpenDoor/
+│   │   │   │   │   ├── OpenDoor/         # OpenDoorCommand, OpenDoorHandler, OpenDoorValidator
 │   │   │   │   │   ├── CreateDoor/
 │   │   │   │   │   ├── UpdateDoor/
 │   │   │   │   │   └── DeleteDoor/
 │   │   │   │   ├── Queries/
 │   │   │   │   │   └── GetMyDoors/
-│   │   │   │   ├── Mappings/             # AutoMapper profiles of this feature (entity → DTO)
+│   │   │   │   ├── Models/               # LockErrors, OpenDoorResponse
+│   │   │   │   ├── Mappings/             # DoorsMappingProfile (AccessEvent → OpenDoorResponse)
 │   │   │   │   └── Ports/                # ports only this feature uses: ILockGateway
 │   │   │   ├── AppRoles/
 │   │   │   ├── Users/

@@ -1,0 +1,16 @@
+using Microsoft.EntityFrameworkCore;
+using Ras.Domain.AppRoles.Models;
+using Ras.Domain.AppRoles.Repositories;
+
+namespace Ras.Infrastructure.Persistence.Repositories;
+
+internal sealed class AppRoleRepository(AppDbContext dbContext) : IAppRoleRepository
+{
+    // Read-only: access checks only read the roles' doors.
+    public async Task<IReadOnlyList<AppRole>> GetByIdsAsync(Guid tenantId, IReadOnlyCollection<Guid> ids, CancellationToken ct) =>
+        await dbContext.AppRoles
+            .AsNoTracking()
+            .Include(role => role.Doors)
+            .Where(role => role.TenantId == tenantId && ids.Contains(role.Id))
+            .ToListAsync(ct);
+}

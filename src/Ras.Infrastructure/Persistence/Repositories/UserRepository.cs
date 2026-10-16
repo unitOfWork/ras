@@ -10,6 +10,7 @@ internal sealed class UserRepository(AppDbContext dbContext) : IUserRepository
     public Task<User?> GetByCredentialsIdAsync(Guid credentialsId, CancellationToken ct) =>
         dbContext.Set<User>().AsNoTracking().SingleOrDefaultAsync(user => user.Id == credentialsId, ct);
 
+    // The whole aggregate, tracked, so a command can change and save it.
     public Task<User?> GetByIdAsync(Guid tenantId, Guid id, CancellationToken ct) =>
-        dbContext.Set<User>().AsNoTracking().Where(user => user.TenantId == tenantId && user.Id == id).SingleOrDefaultAsync(ct);
+        dbContext.Set<User>().Include(user => user.AppRoles).SingleOrDefaultAsync(user => user.TenantId == tenantId && user.Id == id, ct);
 }

@@ -1,0 +1,13 @@
+using AutoMapper;
+using Ras.Application.Features.Doors.Models;
+using Ras.Domain.Events.Models;
+
+namespace Ras.Application.Features.Doors.Mappings;
+
+/// <summary>
+/// Entity → DTO mappings of the Doors feature.
+/// </summary>
+internal sealed class DoorsMappingProfile : Profile
+{
+    public DoorsMappingProfile() => CreateMap<AccessEvent, OpenDoorResponse>();
+}

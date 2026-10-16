@@ -6,6 +6,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Ras.Application.Common.Ports;
 using Ras.Application.Features.Doors.Ports;
 using Ras.Application.Features.Identity.Ports;
+using Ras.Domain.AppRoles.Repositories;
+using Ras.Domain.Doors.Repositories;
+using Ras.Domain.Events.Repositories;
 using Ras.Domain.Users.Repositories;
 using Ras.Infrastructure.Identity;
 using Ras.Infrastructure.Locks;
@@ -44,6 +47,9 @@ public static class InfrastructureServiceExtensions
         // Same scoped instance as AppDbContext, so a save commits everything tracked in the request.
         services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<AppDbContext>());
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IDoorRepository, DoorRepository>();
+        services.AddScoped<IAppRoleRepository, AppRoleRepository>();
+        services.AddScoped<IAccessEventRepository, AccessEventRepository>();
 
         services.Configure<LockOptions>(configuration.GetSection(LockOptions.SectionName));
         services.AddSingleton<ILockGateway, SimulatedLockGateway>();
