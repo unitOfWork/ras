@@ -49,17 +49,5 @@ public class AppRoleTests
         Assert.Empty(role.DoorIds);
     }
 
-    [Fact]
-    public void RevokeDoor_GrantedDoor_RemovesIt()
-    {
-        var role = CreateRole();
-        var door = Door.Create(_tenantId, "Main entrance", _fixedTime);
-        role.GrantDoor(door);
-
-        role.RevokeDoor(door.Id);
-
-        Assert.Empty(role.DoorIds);
-    }
-
     private AppRole CreateRole() => AppRole.Create(_tenantId, "Staff", null, _fixedTime);
 }

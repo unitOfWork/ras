@@ -14,10 +14,6 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.HasKey(user => user.Id);
         builder.Property(user => user.Id).ValueGeneratedNever();
 
-        builder.Property(user => user.Email).HasMaxLength(320).IsRequired();
-        builder.HasIndex(user => user.Email).IsUnique();
-
-        builder.Property(user => user.PasswordHash).IsRequired();
         builder.Property(user => user.FirstName).HasMaxLength(200).IsRequired();
         builder.Property(user => user.LastName).HasMaxLength(200).IsRequired();
         builder.Property(user => user.SystemRole).HasConversion<string>().HasMaxLength(32);

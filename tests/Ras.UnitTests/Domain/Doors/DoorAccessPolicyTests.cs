@@ -113,7 +113,7 @@ public class DoorAccessPolicyTests
 
     private User CreateUserWith(params AppRole[] roles)
     {
-        var user = User.Create(_tenantId, "jane@example.com", "hash", "Jane", "Doe", SystemRole.Employee, _fixedTime);
+        var user = User.Create(_tenantId, "Jane", "Doe", SystemRole.Employee, _fixedTime);
         foreach (var role in roles)
         {
             Assert.True(user.AssignRole(role).IsSuccess);

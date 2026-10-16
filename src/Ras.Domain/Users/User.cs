@@ -4,7 +4,7 @@ using Ras.Domain.Common;
 namespace Ras.Domain.Users;
 
 /// <summary>
-/// A person who belongs to a tenant and opens doors through the app roles assigned to them.
+/// Who the person is in the business: tenant, name, status and roles. How they log in (email, password) is in UserCredentials.
 /// </summary>
 public sealed class User : Entity
 {
@@ -13,8 +13,6 @@ public sealed class User : Entity
     private User() { }
 
     public Guid TenantId { get; private set; }
-    public string Email { get; private set; } = string.Empty;
-    public string PasswordHash { get; private set; } = string.Empty;
     public string FirstName { get; private set; } = string.Empty;
     public string LastName { get; private set; } = string.Empty;
     public SystemRole SystemRole { get; private set; }
@@ -23,21 +21,11 @@ public sealed class User : Entity
     public DateTimeOffset UpdatedAt { get; private set; }
     public IReadOnlyCollection<Guid> AppRoleIds => [.. _appRoles.Select(appRole => appRole.AppRoleId)];
 
-    public static User Create(Guid tenantId, string email, string passwordHash, string firstName, string lastName, SystemRole systemRole, DateTimeOffset createdAt)
+    public static User Create(Guid tenantId, string firstName, string lastName, SystemRole systemRole, DateTimeOffset createdAt)
     {
         if (tenantId == Guid.Empty)
         {
             throw new DomainException("User tenant is required.");
-        }
-
-        if (string.IsNullOrWhiteSpace(email))
-        {
-            throw new DomainException("User email is required.");
-        }
-
-        if (string.IsNullOrWhiteSpace(passwordHash))
-        {
-            throw new DomainException("User password hash is required.");
         }
 
         if (string.IsNullOrWhiteSpace(firstName) || string.IsNullOrWhiteSpace(lastName))
@@ -53,8 +41,6 @@ public sealed class User : Entity
         return new User
         {
             TenantId = tenantId,
-            Email = email.Trim().ToLowerInvariant(),
-            PasswordHash = passwordHash,
             FirstName = firstName.Trim(),
             LastName = lastName.Trim(),
             SystemRole = systemRole,

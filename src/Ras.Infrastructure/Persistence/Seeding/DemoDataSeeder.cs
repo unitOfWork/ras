@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Ras.Domain.AppRoles;
 using Ras.Domain.Common;
@@ -41,6 +40,9 @@ internal sealed class DemoDataSeeder(string demoPassword)
 
     private void AddDemoData(DbContext context)
     {
+        // TODO B4: hash demoPassword into each demo user's UserCredentials; until then it is unused.
+        _ = demoPassword;
+
         var now = TimeProvider.System.GetUtcNow();
         var tenant = Tenant.Create(TenantName, now);
 
@@ -91,12 +93,9 @@ internal sealed class DemoDataSeeder(string demoPassword)
         return door;
     }
 
-    private User CreateUser(Tenant tenant, string email, string firstName, string lastName, SystemRole role, DateTimeOffset now)
-    {
-        // PasswordHasher ignores the user argument; null keeps the domain factory the only way to build a user.
-        var hash = new PasswordHasher<User>().HashPassword(null!, demoPassword);
-        return User.Create(tenant.Id, email, hash, firstName, lastName, role, now);
-    }
+    // TODO B4: the email goes into the user's UserCredentials.
+    private static User CreateUser(Tenant tenant, string email, string firstName, string lastName, SystemRole role, DateTimeOffset now) =>
+        User.Create(tenant.Id, firstName, lastName, role, now);
 
     // A failed domain rule must stop the seed rather than leave incomplete demo data.
     private static void Ensure(Result result)

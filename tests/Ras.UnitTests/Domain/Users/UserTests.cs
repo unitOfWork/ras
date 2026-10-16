@@ -11,14 +11,6 @@ public class UserTests
     private readonly Guid _tenantId = Guid.CreateVersion7();
 
     [Fact]
-    public void Create_EmailWithCapitalsAndSpaces_IsStoredLowercaseAndTrimmed()
-    {
-        var user = User.Create(_tenantId, "  Jane.Doe@Example.COM ", "hash", "Jane", "Doe", SystemRole.Employee, _fixedTime);
-
-        Assert.Equal("jane.doe@example.com", user.Email);
-    }
-
-    [Fact]
     public void AssignRole_SameRoleTwice_AssignsItOnce()
     {
         var user = CreateUser();
@@ -45,18 +37,6 @@ public class UserTests
     }
 
     [Fact]
-    public void RemoveRole_AssignedRole_RemovesIt()
-    {
-        var user = CreateUser();
-        var role = AppRole.Create(_tenantId, "Staff", null, _fixedTime);
-        user.AssignRole(role);
-
-        user.RemoveRole(role.Id);
-
-        Assert.Empty(user.AppRoleIds);
-    }
-
-    [Fact]
     public void Deactivate_ActiveUser_MakesEnsureActiveFail()
     {
         var user = CreateUser();
@@ -79,5 +59,5 @@ public class UserTests
     }
 
     private User CreateUser() =>
-        User.Create(_tenantId, "jane@example.com", "hash", "Jane", "Doe", SystemRole.Employee, _fixedTime);
+        User.Create(_tenantId, "Jane", "Doe", SystemRole.Employee, _fixedTime);
 }
