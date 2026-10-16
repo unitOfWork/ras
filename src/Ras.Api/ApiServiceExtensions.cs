@@ -1,0 +1,47 @@
+using Microsoft.AspNetCore.Identity;
+using Ras.Api.Endpoints;
+using Ras.Api.Middleware;
+
+namespace Ras.Api;
+
+/// <summary>
+/// Registers and wires the HTTP layer: ProblemDetails, exception handling, bearer authentication, OpenAPI and endpoints.
+/// </summary>
+public static class ApiServiceExtensions
+{
+    public static IServiceCollection AddApi(this IServiceCollection services)
+    {
+        services.AddOpenApi();
+        services.AddProblemDetails(options => options.CustomizeProblemDetails = ProblemDetailsCustomization.AddTraceId);
+        services.AddExceptionHandler<GlobalExceptionHandler>();
+        services.AddHttpContextAccessor();
+
+        services.AddAuthentication(IdentityConstants.BearerScheme)
+            .AddBearerToken(IdentityConstants.BearerScheme, options =>
+            {
+                options.BearerTokenExpiration = TimeSpan.FromMinutes(15);
+                options.RefreshTokenExpiration = TimeSpan.FromDays(7);
+            });
+        services.AddAuthorization();
+
+        return services;
+    }
+
+    public static WebApplication UseApi(this WebApplication app)
+    {
+        app.UseExceptionHandler();
+        app.UseStatusCodePages();
+
+        app.UseAuthentication();
+        app.UseAuthorization();
+
+        app.MapIdentityEndpoints();
+
+        if (app.Environment.IsDevelopment())
+        {
+            app.MapOpenApi();
+        }
+
+        return app;
+    }
+}
