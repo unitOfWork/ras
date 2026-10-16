@@ -1,4 +1,4 @@
-namespace Ras.Application.Common.Abstractions;
+namespace Ras.Application.Common.Ports;
 
 /// <summary>
 /// Saves every change made through the repositories in one transaction.

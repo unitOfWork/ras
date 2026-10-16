@@ -22,6 +22,7 @@ public static class ErrorExtensions
             ErrorType.Validation => StatusCodes.Status400BadRequest,
             ErrorType.NotFound => StatusCodes.Status404NotFound,
             ErrorType.Conflict => StatusCodes.Status409Conflict,
+            ErrorType.Unauthorized => StatusCodes.Status401Unauthorized,
             ErrorType.Forbidden => StatusCodes.Status403Forbidden,
             ErrorType.Unavailable => StatusCodes.Status503ServiceUnavailable,
             // A new ErrorType must get an explicit status, not silently become a 500.

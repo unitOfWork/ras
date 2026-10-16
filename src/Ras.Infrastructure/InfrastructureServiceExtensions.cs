@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Ras.Application.Common.Abstractions;
+using Ras.Application.Common.Ports;
 using Ras.Infrastructure.Persistence;
 using Ras.Infrastructure.Persistence.Seeding;
 
