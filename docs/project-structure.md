@@ -15,7 +15,7 @@ ras/
 │   │
 │   ├── Ras.Application/                  # use cases, grouped by feature (vertical slices, AirLake layout)
 │   │   ├── Features/
-│   │   │   ├── Auth/
+│   │   │   ├── Identity/
 │   │   │   │   └── Commands/
 │   │   │   │       └── Login/            # LoginCommand, LoginHandler, LoginValidator
 │   │   │   ├── Doors/
@@ -39,7 +39,7 @@ ras/
 │   ├── Ras.Infrastructure/               # adapters
 │   │   ├── Persistence/                  # DbContext, EF Core configurations, migrations, repository implementations
 │   │   ├── Locks/                        # SimulatedLockGateway
-│   │   └── Auth/                         # ASP.NET Core Identity user store
+│   │   └── Identity/                     # ASP.NET Core Identity user store (UserCredentials)
 │   │
 │   └── Ras.Api/                          # Minimal API endpoints, auth, ProblemDetails, OpenAPI
 │       ├── Endpoints/
@@ -62,8 +62,7 @@ ras/
 │   ├── architecture.md                   # architecture and project decisions
 │   ├── project-structure.md              # this file
 │   ├── context-diagram.jpg
-│   ├── db-schema-diagram.dbml
-│   └── db-schema-diagram.png
+│   └── db-schema-diagram.md              # domain schema (Mermaid)
 │
 ├── .dockerignore                         # ignored files with running docker build
 ├── .editorconfig                         # shared code style
