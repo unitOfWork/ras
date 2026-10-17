@@ -2,6 +2,7 @@ using MediatR;
 using Ras.Api.Models;
 using Ras.Application.Features.Users.Commands.AssignAppRole;
 using Ras.Application.Features.Users.Commands.CreateUser;
+using Ras.Application.Features.Users.Commands.DeactivateUser;
 using Ras.Application.Features.Users.Commands.RemoveAppRole;
 using Ras.Application.Features.Users.Models;
 
@@ -58,5 +59,21 @@ internal static class UserEndpoints
         .ProducesProblem(StatusCodes.Status401Unauthorized)
         .ProducesProblem(StatusCodes.Status403Forbidden)
         .ProducesProblem(StatusCodes.Status404NotFound);
+
+        group.MapPost("/{userId:guid}/deactivate", async (Guid userId, ISender sender, CancellationToken ct) =>
+        {
+            var result = await sender.Send(new DeactivateUserCommand(userId), ct);
+            return result.IsFailure ? result.Error.ToProblem() : TypedResults.NoContent();
+        })
+        .WithName("DeactivateUser")
+        .WithSummary("Deactivate a user")
+        .WithDescription(
+            "Admin only (403 otherwise). Immediate: the user can no longer log in or refresh, and tokens issued before can no longer open doors. " +
+            "Already deactivated is a no-op (204); unknown or other-company users return 404; deactivating yourself 409.")
+        .Produces(StatusCodes.Status204NoContent)
+        .ProducesProblem(StatusCodes.Status401Unauthorized)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
+        .ProducesProblem(StatusCodes.Status404NotFound)
+        .ProducesProblem(StatusCodes.Status409Conflict);
     }
 }

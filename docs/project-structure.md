@@ -56,7 +56,8 @@ ras/
 │   │   │   │   ├── Commands/
 │   │   │   │   │   ├── CreateUser/       # user + credentials in one SaveChanges
 │   │   │   │   │   ├── AssignAppRole/    # already assigned = no-op
-│   │   │   │   │   └── RemoveAppRole/    # immediate, even for tokens issued before
+│   │   │   │   │   ├── RemoveAppRole/    # immediate, even for tokens issued before
+│   │   │   │   │   └── DeactivateUser/   # not yourself (409); immediate, like RemoveAppRole
 │   │   │   │   ├── Models/               # UserDto
 │   │   │   │   └── Mappings/             # UsersMappingProfile (User → UserDto)
 │   │   │   └── Events/

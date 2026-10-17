@@ -102,6 +102,38 @@ public class UsersTests(RasApiFactory factory)
         Assert.Equal(HttpStatusCode.Forbidden, opened.StatusCode);
     }
 
+    [Fact]
+    public async Task Deactivate_UserCanNoLongerLogInNorOpenWithTheOldToken()
+    {
+        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        var (userId, email) = await CreateUserAsync(admin);
+        var doorId = await CreateDoorAsync(admin);
+        await admin.PutAsync($"/api/v1/users/{userId}/app-roles/{await CreateRoleAsync(admin, doorId)}", null, Ct);
+        // Logged in before the deactivation.
+        using var user = await factory.CreateClientAs(email);
+
+        var response = await admin.PostAsync($"/api/v1/users/{userId}/deactivate", null, Ct);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        using var anonymous = factory.CreateClient();
+        var login = await anonymous.PostAsJsonAsync("/api/v1/identity/login", new LoginRequest(email, RasApiFactory.DemoPassword), Ct);
+        Assert.Equal(HttpStatusCode.Forbidden, login.StatusCode);
+        var opened = await user.PostAsync($"/api/v1/doors/{doorId}/open", null, Ct);
+        Assert.Equal(HttpStatusCode.Forbidden, opened.StatusCode);
+    }
+
+    // Checked before anything changes, so the seeded admin stays active.
+    [Fact]
+    public async Task Deactivate_Yourself_Returns409()
+    {
+        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        var me = await admin.GetFromJsonAsync<MeDto>("/api/v1/identity/me", Ct);
+
+        var response = await admin.PostAsync($"/api/v1/users/{me!.Id}/deactivate", null, Ct);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
+
     private static async Task<(Guid Id, string Email)> CreateUserAsync(HttpClient admin)
     {
         var email = UniqueEmail();
