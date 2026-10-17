@@ -41,6 +41,7 @@ public static class ApiServiceExtensions
         var v1 = app.MapGroup("/api/v1");
         v1.MapIdentityEndpoints();
         v1.MapDoorEndpoints();
+        v1.MapAppRoleEndpoints();
 
         if (app.Environment.IsDevelopment())
         {

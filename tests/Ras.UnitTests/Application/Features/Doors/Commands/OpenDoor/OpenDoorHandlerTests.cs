@@ -191,6 +191,8 @@ public class OpenDoorHandlerTests
     {
         public Task<IReadOnlyList<AppRole>> GetByIdsAsync(Guid tenantId, IReadOnlyCollection<Guid> ids, CancellationToken ct) =>
             Task.FromResult<IReadOnlyList<AppRole>>([.. roles.Where(role => role.TenantId == tenantId && ids.Contains(role.Id))]);
+
+        public Task<IReadOnlyList<AppRole>> GetAllAsync(Guid tenantId, CancellationToken ct) => throw new NotSupportedException();
     }
 
     private sealed class FakeAccessEventRepository : IAccessEventRepository

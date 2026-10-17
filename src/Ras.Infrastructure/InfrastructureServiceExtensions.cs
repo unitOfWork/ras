@@ -50,6 +50,7 @@ public static class InfrastructureServiceExtensions
         services.AddScoped<IDoorRepository, DoorRepository>();
         services.AddScoped<IDoorReadOnlyRepository, DoorRepository>();
         services.AddScoped<IAppRoleRepository, AppRoleRepository>();
+        services.AddScoped<IAppRoleReadOnlyRepository, AppRoleRepository>();
         services.AddScoped<IAccessEventRepository, AccessEventRepository>();
 
         services.Configure<LockOptions>(configuration.GetSection(LockOptions.SectionName));

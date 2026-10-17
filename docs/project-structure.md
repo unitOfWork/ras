@@ -9,7 +9,7 @@ ras/
 │   │   │   └── Repositories/             # IUserRepository (GetByIdAsync: tenant-scoped; GetByCredentialsIdAsync: not, login/refresh only)
 │   │   ├── AppRoles/
 │   │   │   ├── Models/                   # AppRole, AppRoleDoor, AppRoleErrors
-│   │   │   └── Repositories/             # IAppRoleRepository
+│   │   │   └── Repositories/             # IAppRoleReadOnlyRepository (queries, AsNoTracking), IAppRoleRepository : IAppRoleReadOnlyRepository
 │   │   ├── Doors/
 │   │   │   ├── Models/                   # Door, DoorErrors
 │   │   │   ├── Policies/                 # DoorAccessPolicy
@@ -43,7 +43,11 @@ ras/
 │   │   │   │   ├── Models/               # LockErrors, OpenDoorResponse, MyDoorDto, DoorDto
 │   │   │   │   ├── Mappings/             # DoorsMappingProfile (AccessEvent → OpenDoorResponse, Door → MyDoorDto, DoorDto)
 │   │   │   │   └── Ports/                # ports only this feature uses: ILockGateway
-│   │   │   ├── AppRoles/
+│   │   │   ├── AppRoles/                 # admin only
+│   │   │   │   ├── Queries/
+│   │   │   │   │   └── GetAppRoles/      # the tenant's roles with their door ids
+│   │   │   │   ├── Models/               # AppRoleDto
+│   │   │   │   └── Mappings/             # AppRolesMappingProfile (AppRole → AppRoleDto)
 │   │   │   ├── Users/
 │   │   │   └── Events/
 │   │   │       └── Queries/

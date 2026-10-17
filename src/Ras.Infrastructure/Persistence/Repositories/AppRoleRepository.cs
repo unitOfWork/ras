@@ -13,4 +13,12 @@ internal sealed class AppRoleRepository(AppDbContext dbContext) : IAppRoleReposi
             .Include(role => role.Doors)
             .Where(role => role.TenantId == tenantId && ids.Contains(role.Id))
             .ToListAsync(ct);
+
+    public async Task<IReadOnlyList<AppRole>> GetAllAsync(Guid tenantId, CancellationToken ct) =>
+        await dbContext.AppRoles
+            .AsNoTracking()
+            .Include(role => role.Doors)
+            .Where(role => role.TenantId == tenantId)
+            .OrderBy(role => role.Name)
+            .ToListAsync(ct);
 }
