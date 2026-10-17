@@ -5,6 +5,7 @@ using Ras.Api.Models;
 using Ras.Application.Features.AppRoles.Models;
 using Ras.Application.Features.Doors.Models;
 using Ras.Domain.Doors.Models;
+using Ras.Domain.Events.Models;
 using Ras.Domain.Tenants.Models;
 using Ras.Domain.Users.Models;
 using Ras.IntegrationTests.Common;
@@ -109,6 +110,25 @@ public class AppRolesTests(RasApiFactory factory)
         using var employee = await factory.CreateClientAs("employee@salto-demo.com");
         var opened = await employee.PostAsync($"/api/v1/doors/{doorId}/open", null, Ct);
         Assert.Equal(HttpStatusCode.OK, opened.StatusCode);
+    }
+
+    [Fact]
+    public async Task RevokeDoor_MemberCanNoLongerOpenItAndTheAttemptIsDenied()
+    {
+        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        var doorId = await CreateDoorAsync(admin, lockId: $"lock-{Guid.CreateVersion7()}");
+        var roleId = await CreateRoleAsync(admin, [doorId]);
+        await AssignToEmployeeAsync(roleId);
+        using var employee = await factory.CreateClientAs("employee@salto-demo.com");
+        Assert.Equal(HttpStatusCode.OK, (await employee.PostAsync($"/api/v1/doors/{doorId}/open", null, Ct)).StatusCode);
+
+        var response = await admin.DeleteAsync($"/api/v1/app-roles/{roleId}/doors/{doorId}", Ct);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var opened = await employee.PostAsync($"/api/v1/doors/{doorId}/open", null, Ct);
+        Assert.Equal(HttpStatusCode.Forbidden, opened.StatusCode);
+        Assert.True(await factory.QueryDbAsync(db => db.Events.AnyAsync(
+            accessEvent => accessEvent.DoorId == doorId && accessEvent.Outcome == EventOutcome.Denied, Ct)));
     }
 
     private static string UniqueName() => $"Role {Guid.CreateVersion7()}";

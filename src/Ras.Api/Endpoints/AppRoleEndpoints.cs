@@ -2,6 +2,7 @@ using MediatR;
 using Ras.Api.Models;
 using Ras.Application.Features.AppRoles.Commands.CreateAppRole;
 using Ras.Application.Features.AppRoles.Commands.GrantDoor;
+using Ras.Application.Features.AppRoles.Commands.RevokeDoor;
 using Ras.Application.Features.AppRoles.Models;
 using Ras.Application.Features.AppRoles.Queries.GetAppRoles;
 
@@ -52,6 +53,21 @@ internal static class AppRoleEndpoints
         .WithDescription(
             "Admin only (403 otherwise). The role's members can then open the door. Already granted is a no-op (204). " +
             "Unknown or other-tenant roles, and unknown, other-tenant or deleted doors, return 404.")
+        .Produces(StatusCodes.Status204NoContent)
+        .ProducesProblem(StatusCodes.Status401Unauthorized)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
+        .ProducesProblem(StatusCodes.Status404NotFound);
+
+        group.MapDelete("/{appRoleId:guid}/doors/{doorId:guid}", async (Guid appRoleId, Guid doorId, ISender sender, CancellationToken ct) =>
+        {
+            var result = await sender.Send(new RevokeDoorCommand(appRoleId, doorId), ct);
+            return result.IsFailure ? result.Error.ToProblem() : TypedResults.NoContent();
+        })
+        .WithName("RevokeDoor")
+        .WithSummary("Revoke a door from an app role")
+        .WithDescription(
+            "Admin only (403 otherwise). The role's members can no longer open the door through this role. " +
+            "A door the role doesn't grant is a no-op (204); unknown or other-tenant roles return 404.")
         .Produces(StatusCodes.Status204NoContent)
         .ProducesProblem(StatusCodes.Status401Unauthorized)
         .ProducesProblem(StatusCodes.Status403Forbidden)
