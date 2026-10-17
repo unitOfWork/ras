@@ -1,0 +1,90 @@
+using System.Net;
+using System.Net.Http.Json;
+using Microsoft.EntityFrameworkCore;
+using Ras.Application.Features.Doors.Models;
+using Ras.Domain.Doors.Models;
+using Ras.Domain.Events.Models;
+using Ras.Domain.Tenants.Models;
+using Ras.IntegrationTests.Common;
+using Xunit;
+
+namespace Ras.IntegrationTests.Features.Doors;
+
+// Each open test uses its own door, and only looks at events recorded since it started.
+public class DoorsTests(RasApiFactory factory)
+{
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public Task Open_GrantedDoor_Returns200AndSavesGrantedEvent() =>
+        AssertOpenAsync("employee@salto-demo.com", "Main entrance", HttpStatusCode.OK, EventOutcome.Granted);
+
+    [Fact]
+    public Task Open_DoorNotGranted_Returns403AndSavesDeniedEvent() =>
+        AssertOpenAsync("employee@salto-demo.com", "Storage room", HttpStatusCode.Forbidden, EventOutcome.Denied);
+
+    // The server room's lock is offline; the factory sets a 1 s lock timeout.
+    [Fact]
+    public Task Open_LockUnreachable_Returns503AndSavesFailedEvent() =>
+        AssertOpenAsync("manager@salto-demo.com", "Server room", HttpStatusCode.ServiceUnavailable, EventOutcome.Failed);
+
+    [Fact]
+    public async Task Open_DoorOfAnotherTenant_Returns404WithoutEvent()
+    {
+        var now = DateTimeOffset.UtcNow;
+        var otherTenant = Tenant.Create($"Other tenant {Guid.CreateVersion7()}", now);
+        var theirDoor = Door.Create(otherTenant.Id, "Their entrance", now);
+        theirDoor.AssignLock("lock-theirs-01", now);
+        await factory.QueryDbAsync(db =>
+        {
+            db.AddRange(otherTenant, theirDoor);
+            return db.SaveChangesAsync(Ct);
+        });
+
+        var response = await OpenAsync("manager@salto-demo.com", theirDoor.Id);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.False(await factory.QueryDbAsync(db => db.Events.AnyAsync(accessEvent => accessEvent.DoorId == theirDoor.Id, Ct)));
+    }
+
+    [Theory]
+    [InlineData("manager@salto-demo.com", new[] { "Main entrance", "Server room", "Storage room" })]
+    [InlineData("admin@salto-demo.com", new string[0])]
+    public async Task GetMine_ReturnsGrantedDoorsByName(string email, string[] expected)
+    {
+        using var client = await factory.CreateClientAs(email);
+
+        var doors = await client.GetFromJsonAsync<List<MyDoorDto>>("/api/v1/doors/mine", Ct);
+
+        Assert.Equal(expected, doors!.Select(door => door.Name));
+    }
+
+    [Fact]
+    public async Task GetMine_WithoutToken_Returns401()
+    {
+        using var client = factory.CreateClient();
+
+        var response = await client.GetAsync("/api/v1/doors/mine", Ct);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    private async Task AssertOpenAsync(string email, string doorName, HttpStatusCode status, EventOutcome outcome)
+    {
+        var doorId = await factory.QueryDbAsync(db => db.Doors.Where(door => door.Name == doorName).Select(door => door.Id).SingleAsync(Ct));
+        // 1 ms of margin: PostgreSQL keeps microseconds, .NET has 100 ns ticks.
+        var since = DateTimeOffset.UtcNow.AddMilliseconds(-1);
+
+        var response = await OpenAsync(email, doorId);
+
+        Assert.Equal(status, response.StatusCode);
+        Assert.True(await factory.QueryDbAsync(db => db.Events.AnyAsync(
+            accessEvent => accessEvent.DoorId == doorId && accessEvent.Outcome == outcome && accessEvent.OccurredAt >= since, Ct)));
+    }
+
+    private async Task<HttpResponseMessage> OpenAsync(string email, Guid doorId)
+    {
+        using var client = await factory.CreateClientAs(email);
+        return await client.PostAsync($"/api/v1/doors/{doorId}/open", null, Ct);
+    }
+}
