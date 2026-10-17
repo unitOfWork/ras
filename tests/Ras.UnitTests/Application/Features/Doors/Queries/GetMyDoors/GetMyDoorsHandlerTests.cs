@@ -83,5 +83,7 @@ public class GetMyDoorsHandlerTests
             Queries.Add((tenantId, userId));
             return Task.FromResult(doors);
         }
+
+        public Task<IReadOnlyList<Door>> GetAllAsync(Guid tenantId, CancellationToken ct) => throw new NotSupportedException();
     }
 }

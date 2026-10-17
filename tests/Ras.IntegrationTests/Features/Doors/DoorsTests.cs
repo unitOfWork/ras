@@ -69,6 +69,26 @@ public class DoorsTests(RasApiFactory factory)
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
+    [Fact]
+    public async Task GetAll_AsAdmin_ReturnsTheTenantDoors()
+    {
+        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+
+        var doors = await admin.GetFromJsonAsync<List<DoorDto>>("/api/v1/doors", Ct);
+
+        Assert.Subset(doors!.Select(door => door.Name).ToHashSet(), new HashSet<string> { "Main entrance", "Server room", "Storage room" });
+    }
+
+    [Fact]
+    public async Task GetAll_AsEmployee_Returns403()
+    {
+        using var employee = await factory.CreateClientAs("employee@salto-demo.com");
+
+        var response = await employee.GetAsync("/api/v1/doors", Ct);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
     private async Task AssertOpenAsync(string email, string doorName, HttpStatusCode status, EventOutcome outcome)
     {
         var doorId = await factory.QueryDbAsync(db => db.Doors.Where(door => door.Name == doorName).Select(door => door.Id).SingleAsync(Ct));

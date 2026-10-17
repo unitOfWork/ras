@@ -177,6 +177,8 @@ public class OpenDoorHandlerTests
             Task.FromResult(doors.SingleOrDefault(door => door.TenantId == tenantId && door.Id == doorId));
 
         public Task<IReadOnlyList<Door>> GetOpenableByUserAsync(Guid tenantId, Guid userId, CancellationToken ct) => throw new NotSupportedException();
+
+        public Task<IReadOnlyList<Door>> GetAllAsync(Guid tenantId, CancellationToken ct) => throw new NotSupportedException();
     }
 
     private sealed class FakeAppRoleRepository(IReadOnlyList<AppRole> roles) : IAppRoleRepository

@@ -37,9 +37,10 @@ ras/
 │   │   │   │   │   ├── UpdateDoor/
 │   │   │   │   │   └── DeleteDoor/
 │   │   │   │   ├── Queries/
+│   │   │   │   │   ├── GetDoors/         # admin only: the tenant's live doors
 │   │   │   │   │   └── GetMyDoors/       # GetMyDoorsQuery, GetMyDoorsHandler
-│   │   │   │   ├── Models/               # LockErrors, OpenDoorResponse, MyDoorDto
-│   │   │   │   ├── Mappings/             # DoorsMappingProfile (AccessEvent → OpenDoorResponse, Door → MyDoorDto)
+│   │   │   │   ├── Models/               # LockErrors, OpenDoorResponse, MyDoorDto, DoorDto
+│   │   │   │   ├── Mappings/             # DoorsMappingProfile (AccessEvent → OpenDoorResponse, Door → MyDoorDto, DoorDto)
 │   │   │   │   └── Ports/                # ports only this feature uses: ILockGateway
 │   │   │   ├── AppRoles/
 │   │   │   ├── Users/

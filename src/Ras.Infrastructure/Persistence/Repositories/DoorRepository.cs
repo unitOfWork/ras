@@ -20,4 +20,8 @@ internal sealed class DoorRepository(AppDbContext dbContext) : IDoorRepository
                     && dbContext.Set<UserAppRole>().Any(userRole => userRole.UserId == userId && userRole.AppRoleId == grant.AppRoleId)))
             .OrderBy(door => door.Name)
             .ToListAsync(ct);
+
+    // The query filter already hides deleted doors.
+    public async Task<IReadOnlyList<Door>> GetAllAsync(Guid tenantId, CancellationToken ct) =>
+        await dbContext.Doors.AsNoTracking().Where(door => door.TenantId == tenantId).OrderBy(door => door.Name).ToListAsync(ct);
 }

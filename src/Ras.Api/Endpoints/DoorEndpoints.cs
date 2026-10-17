@@ -1,6 +1,7 @@
 using MediatR;
 using Ras.Application.Features.Doors.Commands.OpenDoor;
 using Ras.Application.Features.Doors.Models;
+using Ras.Application.Features.Doors.Queries.GetDoors;
 using Ras.Application.Features.Doors.Queries.GetMyDoors;
 
 namespace Ras.Api.Endpoints;
@@ -42,5 +43,17 @@ internal static class DoorEndpoints
         .ProducesProblem(StatusCodes.Status404NotFound)
         .ProducesProblem(StatusCodes.Status409Conflict)
         .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+
+        group.MapGet("/", async (ISender sender, CancellationToken ct) =>
+        {
+            var result = await sender.Send(new GetDoorsQuery(), ct);
+            return result.IsFailure ? result.Error.ToProblem() : TypedResults.Ok(result.Value);
+        })
+        .WithName("GetDoors")
+        .WithSummary("List the tenant's doors")
+        .WithDescription("Admin only (403 otherwise). The tenant's live doors, ordered by name; deleted doors are not listed.")
+        .Produces<IReadOnlyList<DoorDto>>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status401Unauthorized)
+        .ProducesProblem(StatusCodes.Status403Forbidden);
     }
 }
