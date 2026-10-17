@@ -122,6 +122,32 @@ public class DoorsTests(RasApiFactory factory)
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }
 
+    [Fact]
+    public async Task Rename_Returns204AndTheNewNameIsListed()
+    {
+        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        var created = await CreateDoorAsync(admin);
+        var newName = $"Door {Guid.CreateVersion7()}";
+
+        var response = await admin.PutAsJsonAsync($"/api/v1/doors/{created.Id}/name", new RenameDoorRequest(newName), Ct);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var doors = await admin.GetFromJsonAsync<List<DoorDto>>("/api/v1/doors", Ct);
+        Assert.Equal(newName, doors!.Single(door => door.Id == created.Id).Name);
+    }
+
+    [Fact]
+    public async Task Rename_ToAnotherDoorsName_Returns409()
+    {
+        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        var first = await CreateDoorAsync(admin);
+        var second = await CreateDoorAsync(admin);
+
+        var response = await admin.PutAsJsonAsync($"/api/v1/doors/{second.Id}/name", new RenameDoorRequest(first.Name), Ct);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
+
     // A door with a unique name and no lock.
     private static async Task<DoorDto> CreateDoorAsync(HttpClient admin)
     {
