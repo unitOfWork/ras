@@ -82,6 +82,10 @@ public static class InfrastructureServiceExtensions
 
         services.AddScoped<ICredentialsService, CredentialsService>();
 
+        // Singleton is safe: the provider keeps no state and reads the current request on every access.
+        services.AddHttpContextAccessor();
+        services.AddSingleton<IIdentityProvider, ClaimsIdentityProvider>();
+
         return services;
     }
 }

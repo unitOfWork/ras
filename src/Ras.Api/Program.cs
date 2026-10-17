@@ -1,5 +1,4 @@
 using Ras.Api;
-using Ras.Api.Identity;
 using Ras.Application;
 using Ras.Infrastructure;
 
@@ -7,7 +6,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services
     .AddApi()
-    .AddApplication<ClaimsIdentityProvider>()
+    .AddApplication()
     .AddInfrastructure(builder.Configuration)
     .AddIdentityInfrastructure();
 

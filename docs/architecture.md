@@ -38,6 +38,7 @@
 ## Security
 - **ASP.NET Core Identity for credentials**: password hashing, lockout (5 attempts, 5 min) and a security stamp. Two tables, 1:1 by id: `users` (who the person is) and `user_credentials` (how they log in).
 - **Identity bearer tokens**: access 15 min, refresh 7 days, opaque and encrypted with Data Protection; the keys are stored in PostgreSQL so every instance shares them.
+- **The token's claims in one place** (`Infrastructure/Identity`): `RasClaimsPrincipalFactory` writes `tenant_id` and `system_role` into the token and `ClaimsIdentityProvider` reads them back as the `IIdentityProvider` port, both built around `RasClaims`. It is an adapter like the others (the incoming request is part of the outside world) and Infrastructure already references ASP.NET Core, so it adds no dependency. Another host, such as a background worker, registers its own `IIdentityProvider`.
 - **Login checks the password first, then the status**: the same 401 for an unknown email, a wrong password or a locked account; 403 only for a deactivated user with the right password.
 - **Refresh tokens are stateless**: revocation is per user via the security stamp (deactivation, password change); there is no per-token rotation, which would need a token store.
 - **Secure by default**: a fallback policy requires an authenticated user on every endpoint; only login, refresh, the OpenAPI document and Scalar opt out with `AllowAnonymous`.

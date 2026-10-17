@@ -16,7 +16,6 @@ public static class ApiServiceExtensions
         services.AddRasOpenApi();
         services.AddProblemDetails(options => options.CustomizeProblemDetails = ProblemDetailsMapping.AddTraceId);
         services.AddExceptionHandler<GlobalExceptionHandler>();
-        services.AddHttpContextAccessor();
 
         services.AddAuthentication(IdentityConstants.BearerScheme)
             .AddBearerToken(IdentityConstants.BearerScheme, options =>

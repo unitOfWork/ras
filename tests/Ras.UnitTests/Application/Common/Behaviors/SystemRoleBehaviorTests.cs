@@ -46,7 +46,8 @@ public class SystemRoleBehaviorTests
         // The real pipeline from AddApplication: proves authorization runs before validation.
         var services = new ServiceCollection()
             .AddLogging()
-            .AddApplication<EmployeeIdentity>()
+            .AddApplication()
+            .AddSingleton<IIdentityProvider, EmployeeIdentity>()
             .AddSingleton<IValidator<AdminCommand>, AdminCommandValidator>()
             .AddTransient<IRequestHandler<AdminCommand, Result>, AdminCommandHandler>()
             .BuildServiceProvider();

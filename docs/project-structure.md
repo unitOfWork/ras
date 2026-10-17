@@ -75,11 +75,10 @@ ras/
 │   ├── Ras.Infrastructure/               # adapters
 │   │   ├── Persistence/                  # DbContext (unique/xmin violations → ConflictException, UniqueIndexErrors), EF Core configurations, migrations, Partitioning (monthly partitions), Seeding (demo data), repository implementations, Readers (EventHistoryReader)
 │   │   ├── Locks/                        # SimulatedLockGateway
-│   │   └── Identity/                     # ASP.NET Core Identity: UserCredentials, CredentialsService, RasClaimsPrincipalFactory
+│   │   └── Identity/                     # ASP.NET Core Identity: UserCredentials, CredentialsService; the token's claims: RasClaimsPrincipalFactory writes them, ClaimsIdentityProvider (IIdentityProvider) reads them
 │   │
 │   └── Ras.Api/                          # Minimal API endpoints, auth, ProblemDetails, OpenAPI + Scalar
 │       ├── Endpoints/
-│       ├── Identity/                     # ClaimsIdentityProvider: IIdentityProvider read from the token's claims
 │       ├── Middleware/                   # exception handler; ProblemDetailsMapping (Error → status code, traceId on every ProblemDetails)
 │       ├── OpenApi/                      # AddRasOpenApi / MapRasApiReference, DocumentTransformer
 │       ├── ApiServiceExtensions.cs       # AddApi (services) and UseApi (pipeline, endpoints)
