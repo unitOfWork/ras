@@ -2,6 +2,7 @@ using MediatR;
 using Ras.Api.Models;
 using Ras.Application.Features.Users.Commands.AssignAppRole;
 using Ras.Application.Features.Users.Commands.CreateUser;
+using Ras.Application.Features.Users.Commands.RemoveAppRole;
 using Ras.Application.Features.Users.Models;
 
 namespace Ras.Api.Endpoints;
@@ -38,6 +39,21 @@ internal static class UserEndpoints
         .WithDescription(
             "Admin only (403 otherwise). The user can open the role's doors from their next request on. Already assigned is a no-op (204). " +
             "Unknown or other-company users and roles return 404.")
+        .Produces(StatusCodes.Status204NoContent)
+        .ProducesProblem(StatusCodes.Status401Unauthorized)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
+        .ProducesProblem(StatusCodes.Status404NotFound);
+
+        group.MapDelete("/{userId:guid}/app-roles/{appRoleId:guid}", async (Guid userId, Guid appRoleId, ISender sender, CancellationToken ct) =>
+        {
+            var result = await sender.Send(new RemoveAppRoleCommand(userId, appRoleId), ct);
+            return result.IsFailure ? result.Error.ToProblem() : TypedResults.NoContent();
+        })
+        .WithName("RemoveAppRole")
+        .WithSummary("Take an app role away from a user")
+        .WithDescription(
+            "Admin only (403 otherwise). Immediate: the user's next request no longer opens the role's doors, even with a token issued before. " +
+            "A role the user doesn't have is a no-op (204); unknown or other-company users return 404.")
         .Produces(StatusCodes.Status204NoContent)
         .ProducesProblem(StatusCodes.Status401Unauthorized)
         .ProducesProblem(StatusCodes.Status403Forbidden)

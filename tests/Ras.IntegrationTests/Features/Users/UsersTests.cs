@@ -83,6 +83,25 @@ public class UsersTests(RasApiFactory factory)
         Assert.Equal(HttpStatusCode.OK, opened.StatusCode);
     }
 
+    [Fact]
+    public async Task RemoveAppRole_TheSameTokenCanNoLongerOpenTheDoor()
+    {
+        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        var (userId, email) = await CreateUserAsync(admin);
+        var doorId = await CreateDoorAsync(admin);
+        var roleId = await CreateRoleAsync(admin, doorId);
+        await admin.PutAsync($"/api/v1/users/{userId}/app-roles/{roleId}", null, Ct);
+        // One login: every request below uses this same access token.
+        using var user = await factory.CreateClientAs(email);
+        Assert.Equal(HttpStatusCode.OK, (await user.PostAsync($"/api/v1/doors/{doorId}/open", null, Ct)).StatusCode);
+
+        var response = await admin.DeleteAsync($"/api/v1/users/{userId}/app-roles/{roleId}", Ct);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var opened = await user.PostAsync($"/api/v1/doors/{doorId}/open", null, Ct);
+        Assert.Equal(HttpStatusCode.Forbidden, opened.StatusCode);
+    }
+
     private static async Task<(Guid Id, string Email)> CreateUserAsync(HttpClient admin)
     {
         var email = UniqueEmail();
