@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Ras.Api.Endpoints;
 using Ras.Api.Middleware;
-using Scalar.AspNetCore;
+using Ras.Api.OpenApi;
 
 namespace Ras.Api;
 
@@ -13,7 +13,7 @@ public static class ApiServiceExtensions
 {
     public static IServiceCollection AddApi(this IServiceCollection services)
     {
-        services.AddOpenApi();
+        services.AddRasOpenApi();
         services.AddProblemDetails(options => options.CustomizeProblemDetails = ProblemDetailsCustomization.AddTraceId);
         services.AddExceptionHandler<GlobalExceptionHandler>();
         services.AddHttpContextAccessor();
@@ -44,8 +44,7 @@ public static class ApiServiceExtensions
 
         if (app.Environment.IsDevelopment())
         {
-            app.MapOpenApi().AllowAnonymous();
-            app.MapScalarApiReference().AllowAnonymous();
+            app.MapRasApiReference();
         }
 
         return app;
