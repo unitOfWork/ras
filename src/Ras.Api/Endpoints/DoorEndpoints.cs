@@ -1,5 +1,6 @@
 using MediatR;
 using Ras.Api.Models;
+using Ras.Application.Features.Doors.Commands.AssignLock;
 using Ras.Application.Features.Doors.Commands.CreateDoor;
 using Ras.Application.Features.Doors.Commands.OpenDoor;
 using Ras.Application.Features.Doors.Commands.RenameDoor;
@@ -85,6 +86,23 @@ internal static class DoorEndpoints
         .WithDescription(
             "Admin only (403 otherwise). Unknown, other-tenant or deleted doors return 404; " +
             "a name taken by another live door of the tenant 409.")
+        .Produces(StatusCodes.Status204NoContent)
+        .ProducesValidationProblem()
+        .ProducesProblem(StatusCodes.Status401Unauthorized)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
+        .ProducesProblem(StatusCodes.Status404NotFound)
+        .ProducesProblem(StatusCodes.Status409Conflict);
+
+        group.MapPut("/{doorId:guid}/lock", async (Guid doorId, AssignLockRequest request, ISender sender, CancellationToken ct) =>
+        {
+            var result = await sender.Send(new AssignLockCommand(doorId, request.LockId), ct);
+            return result.IsFailure ? result.Error.ToProblem() : TypedResults.NoContent();
+        })
+        .WithName("AssignLock")
+        .WithSummary("Install a lock on a door")
+        .WithDescription(
+            "Admin only (403 otherwise). Unknown, other-tenant or deleted doors return 404; " +
+            "a lock already installed on a door (deleted doors included) 409.")
         .Produces(StatusCodes.Status204NoContent)
         .ProducesValidationProblem()
         .ProducesProblem(StatusCodes.Status401Unauthorized)

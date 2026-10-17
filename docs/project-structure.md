@@ -35,6 +35,7 @@ ras/
 │   │   │   │   │   ├── OpenDoor/         # OpenDoorCommand, OpenDoorHandler, OpenDoorValidator
 │   │   │   │   │   ├── CreateDoor/       # admin only: unique live name per tenant, a lock on one door at most
 │   │   │   │   │   ├── RenameDoor/
+│   │   │   │   │   ├── AssignLock/
 │   │   │   │   │   └── DeleteDoor/
 │   │   │   │   ├── Queries/
 │   │   │   │   │   ├── GetDoors/         # admin only: the tenant's live doors
