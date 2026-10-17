@@ -168,6 +168,8 @@ public class OpenDoorHandlerTests
 
         public Task<User?> GetByIdAsync(Guid tenantId, Guid id, CancellationToken ct) =>
             Task.FromResult(user.TenantId == tenantId && user.Id == id ? user : null);
+
+        public void Add(User user) => throw new NotSupportedException();
     }
 
     // Tenant-scoped like the real repositories.

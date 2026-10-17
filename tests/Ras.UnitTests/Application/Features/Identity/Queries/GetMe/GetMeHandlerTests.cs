@@ -61,5 +61,7 @@ public class GetMeHandlerTests
 
         public Task<User?> GetByIdAsync(Guid tenantId, Guid id, CancellationToken ct) =>
             Task.FromResult(user is not null && user.TenantId == tenantId && user.Id == id ? user : null);
+
+        public void Add(User user) => throw new NotSupportedException();
     }
 }

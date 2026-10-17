@@ -65,6 +65,8 @@ public class RefreshHandlerTests
             IssueCount++;
             return Task.CompletedTask;
         }
+
+        public Task<Result> CreateAsync(Guid userId, string email, string password, CancellationToken ct) => throw new NotSupportedException();
     }
 
     private sealed class FakeUserRepository(User user) : IUserRepository
@@ -72,5 +74,7 @@ public class RefreshHandlerTests
         public Task<User?> GetByCredentialsIdAsync(Guid credentialsId, CancellationToken ct) => Task.FromResult<User?>(user);
 
         public Task<User?> GetByIdAsync(Guid tenantId, Guid id, CancellationToken ct) => throw new NotSupportedException();
+
+        public void Add(User user) => throw new NotSupportedException();
     }
 }

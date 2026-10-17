@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using Ras.Application.Features.Identity.Models;
 using Ras.Application.Features.Identity.Ports;
 using Ras.Domain.Common;
+using Ras.Domain.Users.Models;
 
 namespace Ras.Infrastructure.Identity;
 
@@ -70,5 +71,27 @@ internal sealed class CredentialsService(
         // Builds the claims (RasClaimsPrincipalFactory); the bearer handler then writes { accessToken, expiresIn, refreshToken }.
         signInManager.AuthenticationScheme = IdentityConstants.BearerScheme;
         await signInManager.SignInAsync(credentials, isPersistent: false);
+    }
+
+    // UserManager saves through the request's AppDbContext, so the domain User added just before is saved in the same
+    // SaveChanges. Identity's own codes never leave this method.
+    public async Task<Result> CreateAsync(Guid userId, string email, string password, CancellationToken ct)
+    {
+        var created = await UserManager.CreateAsync(new UserCredentials { Id = userId, UserName = email, Email = email, LockoutEnabled = true }, password);
+        if (created.Succeeded)
+        {
+            return Result.Success();
+        }
+
+        // The email is also the user name, so a taken email reports both duplicates.
+        if (created.Errors.Any(error => error.Code is nameof(IdentityErrorDescriber.DuplicateEmail) or nameof(IdentityErrorDescriber.DuplicateUserName)))
+        {
+            return Result.Failure(UserErrors.EmailTaken);
+        }
+
+        var errors = created.Errors
+            .GroupBy(error => error.Code.StartsWith("Password", StringComparison.Ordinal) ? "password" : "email")
+            .ToDictionary(group => group.Key, group => group.Select(error => error.Description).ToArray());
+        return Result.Failure(new ValidationError(errors));
     }
 }

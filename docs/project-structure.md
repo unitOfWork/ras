@@ -29,7 +29,7 @@ ras/
 │   │   │   │   │   └── GetMe/            # GetMeQuery, GetMeHandler
 │   │   │   │   ├── Models/               # IdentityErrors, MeDto
 │   │   │   │   ├── Mappings/             # IdentityMappingProfile (User → MeDto)
-│   │   │   │   └── Ports/                # ICredentialsService
+│   │   │   │   └── Ports/                # ICredentialsService (login, tokens, and creating a user's login)
 │   │   │   ├── Doors/
 │   │   │   │   ├── Commands/
 │   │   │   │   │   ├── OpenDoor/         # OpenDoorCommand, OpenDoorHandler, OpenDoorValidator
@@ -52,7 +52,11 @@ ras/
 │   │   │   │   │   └── GetAppRoles/      # the tenant's roles with their door ids
 │   │   │   │   ├── Models/               # AppRoleDto
 │   │   │   │   └── Mappings/             # AppRolesMappingProfile (AppRole → AppRoleDto)
-│   │   │   ├── Users/
+│   │   │   ├── Users/                    # admin only
+│   │   │   │   ├── Commands/
+│   │   │   │   │   └── CreateUser/       # user + credentials in one SaveChanges
+│   │   │   │   ├── Models/               # UserDto
+│   │   │   │   └── Mappings/             # UsersMappingProfile (User → UserDto)
 │   │   │   └── Events/
 │   │   │       └── Queries/
 │   │   │           └── GetEventHistory/

@@ -75,5 +75,8 @@ Both clients consume the same REST API, so there is one back-end to build, test 
 - Physical tag events are out of scope.
 - Event history is visible to admins system role only; a dedicated "Auditor" system role could be added later.
 
+##### Users :
+- Emails are unique across companies, so creating a user with an email registered in another company returns 409: it tells an admin the address exists somewhere, accepted as the price of a login that needs no company.
+
 ##### Remote access :
 - Employees may remotely open any door their app roles allow, without approval.

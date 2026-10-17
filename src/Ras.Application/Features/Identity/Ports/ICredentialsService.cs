@@ -23,4 +23,11 @@ public interface ICredentialsService
     /// Issues the access and refresh tokens for a user who passed every login check; they are written to the response.
     /// </summary>
     Task IssueTokensAsync(Guid userId, CancellationToken ct);
+
+    /// <summary>
+    /// Creates the login of a user being created in this request, saving it together with the user (one SaveChanges).
+    /// An email already registered returns <see cref="Ras.Domain.Users.Models.UserErrors.EmailTaken"/>; a password that
+    /// breaks the policy returns a <see cref="ValidationError"/> under <c>password</c>.
+    /// </summary>
+    Task<Result> CreateAsync(Guid userId, string email, string password, CancellationToken ct);
 }

@@ -13,4 +13,6 @@ public interface IUserRepository
 
     // Tenant-scoped: a user of another tenant is simply not found (404).
     Task<User?> GetByIdAsync(Guid tenantId, Guid id, CancellationToken ct);
+
+    void Add(User user);
 }
