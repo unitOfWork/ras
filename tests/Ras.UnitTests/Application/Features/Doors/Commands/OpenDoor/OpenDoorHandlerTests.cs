@@ -179,6 +179,12 @@ public class OpenDoorHandlerTests
         public Task<IReadOnlyList<Door>> GetOpenableByUserAsync(Guid tenantId, Guid userId, CancellationToken ct) => throw new NotSupportedException();
 
         public Task<IReadOnlyList<Door>> GetAllAsync(Guid tenantId, CancellationToken ct) => throw new NotSupportedException();
+
+        public Task<bool> NameExistsAsync(Guid tenantId, string name, Guid? excludeDoorId, CancellationToken ct) => throw new NotSupportedException();
+
+        public Task<bool> LockIdExistsAsync(string lockId, CancellationToken ct) => throw new NotSupportedException();
+
+        public void Add(Door door) => throw new NotSupportedException();
     }
 
     private sealed class FakeAppRoleRepository(IReadOnlyList<AppRole> roles) : IAppRoleRepository

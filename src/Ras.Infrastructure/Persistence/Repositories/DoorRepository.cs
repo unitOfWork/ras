@@ -24,4 +24,13 @@ internal sealed class DoorRepository(AppDbContext dbContext) : IDoorRepository
     // The query filter already hides deleted doors.
     public async Task<IReadOnlyList<Door>> GetAllAsync(Guid tenantId, CancellationToken ct) =>
         await dbContext.Doors.AsNoTracking().Where(door => door.TenantId == tenantId).OrderBy(door => door.Name).ToListAsync(ct);
+
+    public Task<bool> NameExistsAsync(Guid tenantId, string name, Guid? excludeDoorId, CancellationToken ct) =>
+        dbContext.Doors.AnyAsync(door => door.TenantId == tenantId && door.Name == name && door.Id != excludeDoorId, ct);
+
+    // Past the query filter, like the unique index on lock_id: otherwise a deleted door's lock passes the check and the insert fails.
+    public Task<bool> LockIdExistsAsync(string lockId, CancellationToken ct) =>
+        dbContext.Doors.IgnoreQueryFilters().AnyAsync(door => door.LockId == lockId, ct);
+
+    public void Add(Door door) => dbContext.Doors.Add(door);
 }

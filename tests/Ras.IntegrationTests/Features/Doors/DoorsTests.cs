@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
+using Ras.Api.Models;
 using Ras.Application.Features.Doors.Models;
 using Ras.Domain.Doors.Models;
 using Ras.Domain.Events.Models;
@@ -87,6 +88,48 @@ public class DoorsTests(RasApiFactory factory)
         var response = await employee.GetAsync("/api/v1/doors", Ct);
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Create_AsAdmin_Returns201AndTheDoorIsListed()
+    {
+        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+
+        var created = await CreateDoorAsync(admin);
+
+        var doors = await admin.GetFromJsonAsync<List<DoorDto>>("/api/v1/doors", Ct);
+        Assert.Contains(doors!, door => door.Id == created.Id);
+    }
+
+    [Fact]
+    public async Task Create_AsEmployee_Returns403()
+    {
+        using var employee = await factory.CreateClientAs("employee@salto-demo.com");
+
+        var response = await employee.PostAsJsonAsync("/api/v1/doors", new CreateDoorRequest($"Door {Guid.CreateVersion7()}", null), Ct);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Create_DuplicateName_Returns409()
+    {
+        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        var created = await CreateDoorAsync(admin);
+
+        var response = await admin.PostAsJsonAsync("/api/v1/doors", new CreateDoorRequest(created.Name, null), Ct);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
+
+    // A door with a unique name and no lock.
+    private static async Task<DoorDto> CreateDoorAsync(HttpClient admin)
+    {
+        var response = await admin.PostAsJsonAsync("/api/v1/doors", new CreateDoorRequest($"Door {Guid.CreateVersion7()}", null), Ct);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var created = (await response.Content.ReadFromJsonAsync<DoorDto>(Ct))!;
+        Assert.Equal($"/api/v1/doors/{created.Id}", response.Headers.Location?.ToString());
+        return created;
     }
 
     private async Task AssertOpenAsync(string email, string doorName, HttpStatusCode status, EventOutcome outcome)

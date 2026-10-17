@@ -1,4 +1,6 @@
 using MediatR;
+using Ras.Api.Models;
+using Ras.Application.Features.Doors.Commands.CreateDoor;
 using Ras.Application.Features.Doors.Commands.OpenDoor;
 using Ras.Application.Features.Doors.Models;
 using Ras.Application.Features.Doors.Queries.GetDoors;
@@ -55,5 +57,21 @@ internal static class DoorEndpoints
         .Produces<IReadOnlyList<DoorDto>>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status401Unauthorized)
         .ProducesProblem(StatusCodes.Status403Forbidden);
+
+        group.MapPost("/", async (CreateDoorRequest request, HttpRequest http, ISender sender, CancellationToken ct) =>
+        {
+            var result = await sender.Send(new CreateDoorCommand(request.Name, request.LockId), ct);
+            return result.IsFailure ? result.Error.ToProblem() : TypedResults.Created($"{http.Path}/{result.Value.Id}", result.Value);
+        })
+        .WithName("CreateDoor")
+        .WithSummary("Create a door")
+        .WithDescription(
+            "Admin only (403 otherwise). The name must be unique among the tenant's live doors, the lock (optional) " +
+            "not installed on any other door: 409 otherwise.")
+        .Produces<DoorDto>(StatusCodes.Status201Created)
+        .ProducesValidationProblem()
+        .ProducesProblem(StatusCodes.Status401Unauthorized)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
+        .ProducesProblem(StatusCodes.Status409Conflict);
     }
 }

@@ -33,7 +33,7 @@ ras/
 │   │   │   ├── Doors/
 │   │   │   │   ├── Commands/
 │   │   │   │   │   ├── OpenDoor/         # OpenDoorCommand, OpenDoorHandler, OpenDoorValidator
-│   │   │   │   │   ├── CreateDoor/
+│   │   │   │   │   ├── CreateDoor/       # admin only: unique live name per tenant, a lock on one door at most
 │   │   │   │   │   ├── UpdateDoor/
 │   │   │   │   │   └── DeleteDoor/
 │   │   │   │   ├── Queries/
