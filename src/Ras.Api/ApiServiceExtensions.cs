@@ -43,6 +43,7 @@ public static class ApiServiceExtensions
         v1.MapDoorEndpoints();
         v1.MapAppRoleEndpoints();
         v1.MapUserEndpoints();
+        v1.MapEventEndpoints();
 
         if (app.Environment.IsDevelopment())
         {
