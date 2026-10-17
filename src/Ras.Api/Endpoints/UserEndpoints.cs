@@ -21,9 +21,7 @@ internal static class UserEndpoints
         })
         .WithName("CreateUser")
         .WithSummary("Create a user")
-        .WithDescription(
-            "Admin only (403 otherwise). Creates the user in the caller's company, active, with no app roles. " +
-            "An email already registered (in any company) returns 409; a password that breaks the policy 400 under \"password\".")
+        .WithDescription("Admin only (403). 400 if the password breaks the policy; 409 if the email is registered in any company.")
         .Produces<UserDto>(StatusCodes.Status201Created)
         .ProducesValidationProblem()
         .ProducesProblem(StatusCodes.Status401Unauthorized)
@@ -37,9 +35,7 @@ internal static class UserEndpoints
         })
         .WithName("AssignAppRole")
         .WithSummary("Give a user an app role")
-        .WithDescription(
-            "Admin only (403 otherwise). The user can open the role's doors from their next request on. Already assigned is a no-op (204). " +
-            "Unknown or other-company users and roles return 404.")
+        .WithDescription("Admin only (403). 204 if already assigned; 404 if the user or the role is unknown or of another company.")
         .Produces(StatusCodes.Status204NoContent)
         .ProducesProblem(StatusCodes.Status401Unauthorized)
         .ProducesProblem(StatusCodes.Status403Forbidden)
@@ -52,9 +48,7 @@ internal static class UserEndpoints
         })
         .WithName("RemoveAppRole")
         .WithSummary("Take an app role away from a user")
-        .WithDescription(
-            "Admin only (403 otherwise). Immediate: the user's next request no longer opens the role's doors, even with a token issued before. " +
-            "A role the user doesn't have is a no-op (204); unknown or other-company users return 404.")
+        .WithDescription("Admin only (403). 204 if not assigned; 404 if the user is unknown or of another company.")
         .Produces(StatusCodes.Status204NoContent)
         .ProducesProblem(StatusCodes.Status401Unauthorized)
         .ProducesProblem(StatusCodes.Status403Forbidden)
@@ -67,9 +61,7 @@ internal static class UserEndpoints
         })
         .WithName("DeactivateUser")
         .WithSummary("Deactivate a user")
-        .WithDescription(
-            "Admin only (403 otherwise). Immediate: the user can no longer log in or refresh, and tokens issued before can no longer open doors. " +
-            "Already deactivated is a no-op (204); unknown or other-company users return 404; deactivating yourself 409.")
+        .WithDescription("Admin only (403). 204 if already deactivated; 404 if the user is unknown or of another company; 409 for yourself.")
         .Produces(StatusCodes.Status204NoContent)
         .ProducesProblem(StatusCodes.Status401Unauthorized)
         .ProducesProblem(StatusCodes.Status403Forbidden)

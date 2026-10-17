@@ -50,12 +50,12 @@ internal sealed class DemoDataSeeder(string demoPassword)
         var serverRoom = CreateDoor(tenant, "Server room", "lock-offline-01", now);
 
         var staff = AppRole.Create(tenant.Id, "Staff", "Everyday access to the office.", now);
-        Ensure(staff.GrantDoor(mainEntrance));
+        Ensure(staff.AttachDoor(mainEntrance));
 
         var management = AppRole.Create(tenant.Id, "Management", "Access to every door.", now);
-        Ensure(management.GrantDoor(mainEntrance));
-        Ensure(management.GrantDoor(storageRoom));
-        Ensure(management.GrantDoor(serverRoom));
+        Ensure(management.AttachDoor(mainEntrance));
+        Ensure(management.AttachDoor(storageRoom));
+        Ensure(management.AttachDoor(serverRoom));
 
         var admin = User.Create(tenant.Id, "Ada", "Admin", SystemRole.Admin, now);
         var manager = User.Create(tenant.Id, "Mia", "Manager", SystemRole.Employee, now);

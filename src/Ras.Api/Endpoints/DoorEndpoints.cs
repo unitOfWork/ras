@@ -24,9 +24,7 @@ internal static class DoorEndpoints
         })
         .WithName("GetMyDoors")
         .WithSummary("List the doors I can open")
-        .WithDescription(
-            "The caller's tenant doors, not deleted, granted by at least one of their app roles, ordered by name. " +
-            "HasLock is false for a door that can't be opened yet. Deactivated users get 403.")
+        .WithDescription("403 if the caller is deactivated.")
         .Produces<IReadOnlyList<MyDoorDto>>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status401Unauthorized)
         .ProducesProblem(StatusCodes.Status403Forbidden);
@@ -38,10 +36,7 @@ internal static class DoorEndpoints
         })
         .WithName("OpenDoor")
         .WithSummary("Open a door remotely")
-        .WithDescription(
-            "Opens the door if one of the caller's app roles grants it. Every real attempt " +
-            "is recorded: granted (200), denied (403), lock unreachable (503). Unknown or other-tenant " +
-            "doors return 404; doors without a lock 409.")
+        .WithDescription("403 if no role grants the door; 404 if it is unknown, deleted or of another company; 409 if it has no lock; 503 if the lock doesn't answer.")
         .Produces<OpenDoorResponse>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status401Unauthorized)
         .ProducesProblem(StatusCodes.Status403Forbidden)
@@ -56,7 +51,7 @@ internal static class DoorEndpoints
         })
         .WithName("GetDoors")
         .WithSummary("List the tenant's doors")
-        .WithDescription("Admin only (403 otherwise). The tenant's live doors, ordered by name; deleted doors are not listed.")
+        .WithDescription("Admin only (403).")
         .Produces<IReadOnlyList<DoorDto>>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status401Unauthorized)
         .ProducesProblem(StatusCodes.Status403Forbidden);
@@ -68,9 +63,7 @@ internal static class DoorEndpoints
         })
         .WithName("CreateDoor")
         .WithSummary("Create a door")
-        .WithDescription(
-            "Admin only (403 otherwise). The name must be unique among the tenant's live doors, the lock (optional) " +
-            "not installed on any other door: 409 otherwise.")
+        .WithDescription("Admin only (403). 409 if the name or the lock is already in use.")
         .Produces<DoorDto>(StatusCodes.Status201Created)
         .ProducesValidationProblem()
         .ProducesProblem(StatusCodes.Status401Unauthorized)
@@ -84,9 +77,7 @@ internal static class DoorEndpoints
         })
         .WithName("RenameDoor")
         .WithSummary("Rename a door")
-        .WithDescription(
-            "Admin only (403 otherwise). Unknown, other-tenant or deleted doors return 404; " +
-            "a name taken by another live door of the tenant 409.")
+        .WithDescription("Admin only (403). 404 if the door is unknown, deleted or of another company; 409 if the name is taken.")
         .Produces(StatusCodes.Status204NoContent)
         .ProducesValidationProblem()
         .ProducesProblem(StatusCodes.Status401Unauthorized)
@@ -101,9 +92,7 @@ internal static class DoorEndpoints
         })
         .WithName("AssignLock")
         .WithSummary("Install a lock on a door")
-        .WithDescription(
-            "Admin only (403 otherwise). Unknown, other-tenant or deleted doors return 404; " +
-            "a lock already installed on a door (deleted doors included) 409.")
+        .WithDescription("Admin only (403). 404 if the door is unknown, deleted or of another company; 409 if the lock is on another door.")
         .Produces(StatusCodes.Status204NoContent)
         .ProducesValidationProblem()
         .ProducesProblem(StatusCodes.Status401Unauthorized)
@@ -118,9 +107,7 @@ internal static class DoorEndpoints
         })
         .WithName("DeleteDoor")
         .WithSummary("Delete a door")
-        .WithDescription(
-            "Admin only (403 otherwise). Soft delete: the door leaves every list and can't be opened; its event history is kept. " +
-            "Unknown, other-tenant or already deleted doors return 404.")
+        .WithDescription("Admin only (403). 404 if the door is unknown, already deleted or of another company.")
         .Produces(StatusCodes.Status204NoContent)
         .ProducesProblem(StatusCodes.Status401Unauthorized)
         .ProducesProblem(StatusCodes.Status403Forbidden)

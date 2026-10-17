@@ -22,10 +22,7 @@ internal static class IdentityEndpoints
         .AllowAnonymous()
         .WithName("Login")
         .WithSummary("Log in with email and password")
-        .WithDescription(
-            "Returns a bearer access token (15 minutes) and a refresh token (7 days). " +
-            "An unknown email, a wrong password and a locked-out account all return the same 401. " +
-            "A deactivated user gets 403, but only with the right password.")
+        .WithDescription("401 for an unknown email, a wrong password or a locked account; 403 if deactivated (right password only).")
         .Produces<AccessTokenResponse>(StatusCodes.Status200OK)
         .ProducesValidationProblem()
         .ProducesProblem(StatusCodes.Status401Unauthorized)
@@ -39,9 +36,7 @@ internal static class IdentityEndpoints
         .AllowAnonymous()
         .WithName("Refresh")
         .WithSummary("Exchange a refresh token for new tokens")
-        .WithDescription(
-            "Exchanges a refresh token for new tokens. " +
-            "Any invalid, expired or revoked token, or a deactivated user, returns the same 401.")
+        .WithDescription("401 if the token is invalid, expired or revoked, or the user is deactivated.")
         .Produces<AccessTokenResponse>(StatusCodes.Status200OK)
         .ProducesValidationProblem()
         .ProducesProblem(StatusCodes.Status401Unauthorized);
@@ -54,7 +49,7 @@ internal static class IdentityEndpoints
         .RequireAuthorization()
         .WithName("GetMe")
         .WithSummary("Get the caller's own profile")
-        .WithDescription("Returns the profile of the user the access token belongs to. Without a valid token, 401.")
+        .WithDescription("401 without a valid token.")
         .Produces<MeDto>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status401Unauthorized)
         .ProducesProblem(StatusCodes.Status404NotFound);

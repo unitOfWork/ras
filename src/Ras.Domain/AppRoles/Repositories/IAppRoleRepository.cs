@@ -7,7 +7,7 @@ namespace Ras.Domain.AppRoles.Repositories;
 /// </summary>
 public interface IAppRoleRepository : IAppRoleReadOnlyRepository
 {
-    // Tenant-scoped, tracked, with its doors: a command can grant or revoke and save.
+    // Tenant-scoped, tracked, with its doors: a command can attach or detach doors and save.
     Task<AppRole?> GetByIdAsync(Guid tenantId, Guid id, CancellationToken ct);
 
     void Add(AppRole role);

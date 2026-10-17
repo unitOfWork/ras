@@ -40,7 +40,7 @@ public sealed class AppRole : Entity
         };
     }
 
-    public Result GrantDoor(Door door)
+    public Result AttachDoor(Door door)
     {
         if (door.TenantId != TenantId)
         {
@@ -60,5 +60,5 @@ public sealed class AppRole : Entity
         return Result.Success();
     }
 
-    public void RevokeDoor(Guid doorId) => _doors.RemoveAll(appRoleDoor => appRoleDoor.DoorId == doorId);
+    public void DetachDoor(Guid doorId) => _doors.RemoveAll(appRoleDoor => appRoleDoor.DoorId == doorId);
 }

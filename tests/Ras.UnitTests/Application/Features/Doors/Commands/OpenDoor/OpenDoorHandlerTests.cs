@@ -39,7 +39,7 @@ public class OpenDoorHandlerTests
 
         // A real grant chain: the user has the role and the role has the door, so the test breaks if roles stop loading.
         _role = AppRole.Create(_tenantId, "Staff", null, _fixedTime);
-        _role.GrantDoor(_door);
+        _role.AttachDoor(_door);
 
         _user = User.Create(_tenantId, "Jane", "Doe", SystemRole.Employee, _fixedTime);
         _user.AssignRole(_role);
@@ -61,7 +61,7 @@ public class OpenDoorHandlerTests
     [Fact]
     public async Task Handle_NoRoleGrantsTheDoor_Returns403AndSavesDeniedEvent()
     {
-        _role.RevokeDoor(_door.Id);
+        _role.DetachDoor(_door.Id);
         var gateway = new FakeLockGateway(Result.Success());
 
         var result = await Handle(_door.Id, gateway);
@@ -122,7 +122,7 @@ public class OpenDoorHandlerTests
     public async Task Handle_DoorWithoutLock_Returns409WithoutEvent()
     {
         var doorWithoutLock = Door.Create(_tenantId, "Storage room", _fixedTime);
-        _role.GrantDoor(doorWithoutLock);
+        _role.AttachDoor(doorWithoutLock);
 
         var result = await Handle(doorWithoutLock.Id, new FakeLockGateway(Result.Success()), doorWithoutLock);
 

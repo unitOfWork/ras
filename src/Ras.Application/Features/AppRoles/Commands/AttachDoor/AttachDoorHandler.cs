@@ -6,12 +6,12 @@ using Ras.Domain.Common;
 using Ras.Domain.Doors.Models;
 using Ras.Domain.Doors.Repositories;
 
-namespace Ras.Application.Features.AppRoles.Commands.GrantDoor;
+namespace Ras.Application.Features.AppRoles.Commands.AttachDoor;
 
-internal sealed class GrantDoorHandler(IIdentityProvider identity, IAppRoleRepository appRoles, IDoorRepository doors, IUnitOfWork unitOfWork)
-    : IRequestHandler<GrantDoorCommand, Result>
+internal sealed class AttachDoorHandler(IIdentityProvider identity, IAppRoleRepository appRoles, IDoorRepository doors, IUnitOfWork unitOfWork)
+    : IRequestHandler<AttachDoorCommand, Result>
 {
-    public async Task<Result> Handle(GrantDoorCommand request, CancellationToken ct)
+    public async Task<Result> Handle(AttachDoorCommand request, CancellationToken ct)
     {
         var role = await appRoles.GetByIdAsync(identity.TenantId, request.AppRoleId, ct);
         if (role is null)
@@ -25,8 +25,8 @@ internal sealed class GrantDoorHandler(IIdentityProvider identity, IAppRoleRepos
             return Result.Failure(DoorErrors.NotFound);
         }
 
-        // Same tenant and live (the query filter hides deleted doors), so this can't fail; already granted is a no-op.
-        role.GrantDoor(door);
+        // Same tenant and live (the query filter hides deleted doors), so this can't fail; already attached is a no-op.
+        role.AttachDoor(door);
         await unitOfWork.SaveChangesAsync(ct);
         return Result.Success();
     }

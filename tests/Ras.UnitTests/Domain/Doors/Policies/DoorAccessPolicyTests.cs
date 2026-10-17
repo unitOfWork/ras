@@ -108,7 +108,7 @@ public class DoorAccessPolicyTests
     private AppRole CreateRoleGranting(Door door)
     {
         var role = AppRole.Create(_tenantId, "Office manager", null, _fixedTime);
-        Assert.True(role.GrantDoor(door).IsSuccess);
+        Assert.True(role.AttachDoor(door).IsSuccess);
         return role;
     }
 

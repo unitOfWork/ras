@@ -34,7 +34,7 @@ internal sealed class CreateAppRoleHandler(IIdentityProvider identity, IAppRoleR
         foreach (var door in granted)
         {
             // Same tenant and live, so this can't fail.
-            role.GrantDoor(door);
+            role.AttachDoor(door);
         }
 
         appRoles.Add(role);

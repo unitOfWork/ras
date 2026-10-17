@@ -1,12 +1,16 @@
 using MediatR;
 using Ras.Api.Models;
 using Ras.Application.Features.AppRoles.Commands.CreateAppRole;
-using Ras.Application.Features.AppRoles.Commands.GrantDoor;
-using Ras.Application.Features.AppRoles.Commands.RevokeDoor;
+using Ras.Application.Features.AppRoles.Commands.AttachDoor;
+using Ras.Application.Features.AppRoles.Commands.DetachDoor;
 using Ras.Application.Features.AppRoles.Models;
 using Ras.Application.Features.AppRoles.Queries.GetAppRoles;
 
 namespace Ras.Api.Endpoints;
+
+/// <summary>
+/// Endpoint only reserved for admins, only admins can manage roles
+/// </summary>
 
 internal static class AppRoleEndpoints
 {
@@ -21,7 +25,7 @@ internal static class AppRoleEndpoints
         })
         .WithName("GetAppRoles")
         .WithSummary("List the tenant's app roles")
-        .WithDescription("Admin only (403 otherwise). The tenant's app roles ordered by name, each with the ids of the doors it grants.")
+        .WithDescription("Admin only (403).")
         .Produces<IReadOnlyList<AppRoleDto>>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status401Unauthorized)
         .ProducesProblem(StatusCodes.Status403Forbidden);
@@ -33,11 +37,9 @@ internal static class AppRoleEndpoints
         })
         .WithName("CreateAppRole")
         .WithSummary("Create an app role")
-        .WithDescription(
-            "Admin only (403 otherwise). Creates the role with the doors it grants (may be empty). The name must be unique " +
-            "in the tenant (409); any door that is unknown, of another company or deleted returns 404 and nothing is saved.")
+        .WithDescription("Admin only (403). 409 if the name is taken; 404 if a door is unknown, deleted or of another company.")
         .Produces<AppRoleDto>(StatusCodes.Status201Created)
-        .ProducesValidationProblem()
+        .ProducesValidationProblem() // Status 400
         .ProducesProblem(StatusCodes.Status401Unauthorized)
         .ProducesProblem(StatusCodes.Status403Forbidden)
         .ProducesProblem(StatusCodes.Status404NotFound)
@@ -45,14 +47,12 @@ internal static class AppRoleEndpoints
 
         group.MapPut("/{appRoleId:guid}/doors/{doorId:guid}", async (Guid appRoleId, Guid doorId, ISender sender, CancellationToken ct) =>
         {
-            var result = await sender.Send(new GrantDoorCommand(appRoleId, doorId), ct);
+            var result = await sender.Send(new AttachDoorCommand(appRoleId, doorId), ct);
             return result.IsFailure ? result.Error.ToProblem() : TypedResults.NoContent();
         })
-        .WithName("GrantDoor")
-        .WithSummary("Grant a door to an app role")
-        .WithDescription(
-            "Admin only (403 otherwise). The role's members can then open the door. Already granted is a no-op (204). " +
-            "Unknown or other-tenant roles, and unknown, other-tenant or deleted doors, return 404.")
+        .WithName("AttachDoor")
+        .WithSummary("Attach a door to an app role")
+        .WithDescription("Admin only (403). 204 if already attached; 404 if the role or the door is unknown, deleted or of another company.")
         .Produces(StatusCodes.Status204NoContent)
         .ProducesProblem(StatusCodes.Status401Unauthorized)
         .ProducesProblem(StatusCodes.Status403Forbidden)
@@ -60,14 +60,12 @@ internal static class AppRoleEndpoints
 
         group.MapDelete("/{appRoleId:guid}/doors/{doorId:guid}", async (Guid appRoleId, Guid doorId, ISender sender, CancellationToken ct) =>
         {
-            var result = await sender.Send(new RevokeDoorCommand(appRoleId, doorId), ct);
+            var result = await sender.Send(new DetachDoorCommand(appRoleId, doorId), ct);
             return result.IsFailure ? result.Error.ToProblem() : TypedResults.NoContent();
         })
-        .WithName("RevokeDoor")
-        .WithSummary("Revoke a door from an app role")
-        .WithDescription(
-            "Admin only (403 otherwise). The role's members can no longer open the door through this role. " +
-            "A door the role doesn't grant is a no-op (204); unknown or other-tenant roles return 404.")
+        .WithName("DetachDoor")
+        .WithSummary("Detach a door from an app role")
+        .WithDescription("Admin only (403). 204 if not attached; 404 if the role is unknown or of another company.")
         .Produces(StatusCodes.Status204NoContent)
         .ProducesProblem(StatusCodes.Status401Unauthorized)
         .ProducesProblem(StatusCodes.Status403Forbidden)

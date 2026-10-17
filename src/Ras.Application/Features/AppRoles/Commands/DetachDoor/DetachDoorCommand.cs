@@ -3,9 +3,9 @@ using Ras.Application.Security;
 using Ras.Domain.Common;
 using Ras.Domain.Users.Models;
 
-namespace Ras.Application.Features.AppRoles.Commands.RevokeDoor;
+namespace Ras.Application.Features.AppRoles.Commands.DetachDoor;
 
-public sealed record RevokeDoorCommand(Guid AppRoleId, Guid DoorId) : IRequest<Result>, IRequiresSystemRole
+public sealed record DetachDoorCommand(Guid AppRoleId, Guid DoorId) : IRequest<Result>, IRequiresSystemRole
 {
     SystemRole IRequiresSystemRole.RequiredRole => SystemRole.Admin;
 }

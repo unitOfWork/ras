@@ -46,8 +46,8 @@ ras/
 │   │   │   ├── AppRoles/                 # admin only
 │   │   │   │   ├── Commands/
 │   │   │   │   │   ├── CreateAppRole/    # with its doors; any missing door → 404, nothing saved
-│   │   │   │   │   ├── GrantDoor/        # already granted = no-op
-│   │   │   │   │   └── RevokeDoor/       # not granted = no-op
+│   │   │   │   │   ├── AttachDoor/       # already attached = no-op
+│   │   │   │   │   └── DetachDoor/       # not attached = no-op
 │   │   │   │   ├── Queries/
 │   │   │   │   │   └── GetAppRoles/      # the tenant's roles with their door ids
 │   │   │   │   ├── Models/               # AppRoleDto

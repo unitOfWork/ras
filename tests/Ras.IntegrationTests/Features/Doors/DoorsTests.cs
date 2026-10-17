@@ -192,7 +192,7 @@ public class DoorsTests(RasApiFactory factory)
         await factory.QueryDbAsync(async db =>
         {
             var management = await db.AppRoles.Include(role => role.Doors).SingleAsync(role => role.Name == "Management", Ct);
-            management.GrantDoor(await db.Doors.SingleAsync(door => door.Id == created.Id, Ct));
+            management.AttachDoor(await db.Doors.SingleAsync(door => door.Id == created.Id, Ct));
             return await db.SaveChangesAsync(Ct);
         });
         Assert.Equal(HttpStatusCode.OK, (await OpenAsync("manager@salto-demo.com", created.Id)).StatusCode);

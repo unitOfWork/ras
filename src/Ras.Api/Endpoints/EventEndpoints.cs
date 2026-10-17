@@ -18,11 +18,7 @@ internal static class EventEndpoints
         })
         .WithName("GetEventHistory")
         .WithSummary("List the event history")
-        .WithDescription(
-            "Admin only (403 otherwise). The tenant's access events, newest first, with their door (deleted doors included) and user. " +
-            "Every filter is optional: outcome is Granted, Denied or Failed (any case); from is inclusive, to exclusive (ISO 8601, UTC). " +
-            "limit is 1–100 (default 50). For the next page, send the same filters with cursor set to nextCursor; nextCursor is null " +
-            "on the last page. A door or user of another company gives an empty list.")
+        .WithDescription("Admin only (403). 400 if a filter, the cursor or the limit is invalid; a door or user of another company gives an empty list.")
         .Produces<EventHistoryPage>(StatusCodes.Status200OK)
         .ProducesValidationProblem()
         .ProducesProblem(StatusCodes.Status401Unauthorized)

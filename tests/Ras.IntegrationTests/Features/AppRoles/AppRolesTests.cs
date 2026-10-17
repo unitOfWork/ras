@@ -109,7 +109,7 @@ public class AppRolesTests(RasApiFactory factory)
     }
 
     [Fact]
-    public async Task GrantDoor_MemberCanThenOpenIt()
+    public async Task AttachDoor_MemberCanThenOpenIt()
     {
         using var admin = await factory.CreateClientAs("admin@salto-demo.com");
         var doorId = await CreateDoorAsync(admin, lockId: $"lock-{Guid.CreateVersion7()}");
@@ -125,7 +125,7 @@ public class AppRolesTests(RasApiFactory factory)
     }
 
     [Fact]
-    public async Task RevokeDoor_MemberCanNoLongerOpenItAndTheAttemptIsDenied()
+    public async Task DetachDoor_MemberCanNoLongerOpenItAndTheAttemptIsDenied()
     {
         using var admin = await factory.CreateClientAs("admin@salto-demo.com");
         var doorId = await CreateDoorAsync(admin, lockId: $"lock-{Guid.CreateVersion7()}");
