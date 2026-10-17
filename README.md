@@ -15,10 +15,10 @@ From the repo root:
 docker compose -f deploy/docker-compose.yml up --build
 ```
 
-- **OpenAPI document:** http://localhost:8080/openapi/v1.json
+- **API reference (Scalar):** http://localhost:8080/scalar
 
 Notes:
-- The API runs in `Development` just so the OpenAPI document is accessible.
+- The API runs in `Development` just so Scalar and the OpenAPI document are accessible.
 - A one-shot `migrate` service applies the EF Core migrations (an EF migrations bundle) before the API starts; running `up` again only applies migrations that haven't run yet.
 - PostgreSQL is reachable only from the API container (simulating real life env + not to get clashing with local databases).
 - The database credentials are for local development only (normally we use key vault to inject in runtime creds).

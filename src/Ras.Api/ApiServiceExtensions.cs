@@ -2,11 +2,12 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Ras.Api.Endpoints;
 using Ras.Api.Middleware;
+using Scalar.AspNetCore;
 
 namespace Ras.Api;
 
 /// <summary>
-/// Registers and wires the HTTP layer: ProblemDetails, exception handling, bearer authentication, OpenAPI and endpoints.
+/// Registers and wires the HTTP layer: ProblemDetails, exception handling, bearer authentication, OpenAPI + Scalar and endpoints.
 /// </summary>
 public static class ApiServiceExtensions
 {
@@ -44,6 +45,7 @@ public static class ApiServiceExtensions
         if (app.Environment.IsDevelopment())
         {
             app.MapOpenApi().AllowAnonymous();
+            app.MapScalarApiReference().AllowAnonymous();
         }
 
         return app;

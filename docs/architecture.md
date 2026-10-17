@@ -37,7 +37,7 @@
 - **Identity bearer tokens**: access 15 min, refresh 7 days, opaque and encrypted with Data Protection; the keys are stored in PostgreSQL so every instance shares them.
 - **Login checks the password first, then the status**: the same 401 for an unknown email, a wrong password or a locked account; 403 only for a deactivated user with the right password.
 - **Refresh tokens are stateless**: revocation is per user via the security stamp (deactivation, password change); there is no per-token rotation, which would need a token store.
-- **Secure by default**: a fallback policy requires an authenticated user on every endpoint; only login, refresh and the OpenAPI document opt out with `AllowAnonymous`.
+- **Secure by default**: a fallback policy requires an authenticated user on every endpoint; only login, refresh, the OpenAPI document and Scalar opt out with `AllowAnonymous`.
 - **Authorization is checked per use case**: system role for management and history, app roles for doors. A request that needs a system role implements `IRequiresSystemRole`; a pipeline behavior returns 403 before the handler runs, and before validation, so an unauthorized caller learns nothing from validation messages.
 
 ## Web & mobile clients
@@ -62,7 +62,7 @@ Both clients consume the same REST API, so there is one back-end to build, test 
 - **Testing**: unit tests for the domain, validators and handlers (with fake repositories and a fake lock gateway); integration tests through the API with `WebApplicationFactory` and **Testcontainers** against a real PostgreSQL, covering EF mappings, queries and migrations.
 - **Code quality**: `.editorconfig`, nullable reference types, warnings as errors, central package management.
 - **Docker Compose** runs the API and database with one command. Docker: multi-stage image, non-root user; Compose waits for a healthy database.
-- **API docs**: OpenAPI document, exposed in Development only.
+- **API docs**: OpenAPI document, browsed with Scalar at `/scalar`; both exposed in Development only.
 - **GitHub Actions** builds, lints and tests every push and pull request, and builds the Docker image, ready for continuous delivery.
 
 ## Assumptions
