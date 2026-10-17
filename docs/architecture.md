@@ -24,6 +24,7 @@
 - **EF Core** for data access and migrations; read-only queries use `AsNoTracking` and projections.
 - **Repositories**: one specific repository per aggregate plus a unit of work, defined in the Domain, next to their aggregate, with domain types only, so Application has no dependency on EF Core or PostgreSQL. No generic repository and no `IQueryable` leaking out of Infrastructure.
   Queries go through a read-only repository (e.g. `IDoorReadOnlyRepository`, `AsNoTracking`, nothing can be saved through it); the write repository extends it (`IDoorRepository : IDoorReadOnlyRepository`) and both are registered against `DoorRepository` (AirLake style).
+  The event history is a read model, not an aggregate: its port, `IEventHistoryReader`, is in Application next to the feature and returns the response items directly, from one `AsNoTracking` query that joins events to users and doors (deleted doors included) and projects in SQL.
 - **Migrations** are not applied by the API: locally with `dotnet ef database update`, in Docker by a one-shot `migrate` service running an EF migration bundle before the API starts, and in production as a CD step. This avoids several instances migrating at once.
 - **Partitioning**: `events` is range-partitioned by month through a migration extension (foreign keys kept, UTC boundaries, idempotent `CREATE TABLE IF NOT EXISTS`), with a DEFAULT partition as a safety net. A background worker keeps upcoming months created ahead of time.
 - **UUIDs** as identifiers: not guessable, safe to generate across instances. Version 7 (time-ordered), so new rows go at the end of the index instead of being scattered across it.
@@ -45,7 +46,7 @@
 Both clients consume the same REST API, so there is one back-end to build, test and secure.
 - **Bearer tokens** instead of cookies or server sessions: they work the same in a browser and a native app.
 - **API versioning** (`/api/v1/...`): mobile users don't always update their app, so older versions must keep working while the API evolves. The prefix is one route group in `UseApi`; feature groups (`/identity`, `/doors`) are mapped under it.
-- **Paginated, compact responses** (no overfetching is required here).
+- **Paginated, compact responses** (no overfetching is required here). The event history is keyset-paged: newest first on `(occurred_at, id)`, and an opaque `nextCursor` (base64url of the last item's `occurred_at` and `id`) asks for the rows strictly older, compared as a row value in SQL. Unlike an offset, new events arriving between two requests don't shift the pages, and deep pages cost the same as the first. `nextCursor` is null on the last page (the query reads one row more than the limit to know).
 - **CORS** configured for the web client's origins.
 - **Consistent ProblemDetails errors** and an **OpenAPI** contract, so both clients handle errors the same way and can generate typed API clients.
 

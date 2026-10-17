@@ -60,9 +60,11 @@ ras/
 │   │   │   │   │   └── DeactivateUser/   # not yourself (409); immediate, like RemoveAppRole
 │   │   │   │   ├── Models/               # UserDto
 │   │   │   │   └── Mappings/             # UsersMappingProfile (User → UserDto)
-│   │   │   └── Events/
-│   │   │       └── Queries/
-│   │   │           └── GetEventHistory/
+│   │   │   └── Events/                   # admin only
+│   │   │       ├── Queries/
+│   │   │       │   └── GetEventHistory/  # query, handler, validator, EventHistoryCursor (keyset cursor, base64url)
+│   │   │       ├── Models/               # EventHistoryPage, EventHistoryItem
+│   │   │       └── Ports/                # IEventHistoryReader (read model, implemented in Infrastructure), EventHistoryFilter
 │   │   ├── Common/                       # shared by every feature
 │   │   │   ├── Behaviors/                # MediatR pipeline: SystemRoleBehavior, then ValidationBehavior
 │   │   │   ├── Helpers/                  # ResultFailure (builds a failed Result<T>), ValidationKeys (camelCase error keys)
@@ -72,7 +74,7 @@ ras/
 │   │   └── Security/                     # RasClaims: custom claim names in the token
 │   │
 │   ├── Ras.Infrastructure/               # adapters
-│   │   ├── Persistence/                  # DbContext (unique/xmin violations → ConflictException, UniqueIndexErrors), EF Core configurations, migrations, Partitioning (monthly partitions), Seeding (demo data), repository implementations
+│   │   ├── Persistence/                  # DbContext (unique/xmin violations → ConflictException, UniqueIndexErrors), EF Core configurations, migrations, Partitioning (monthly partitions), Seeding (demo data), repository implementations, Readers (EventHistoryReader)
 │   │   ├── Locks/                        # SimulatedLockGateway
 │   │   └── Identity/                     # ASP.NET Core Identity: UserCredentials, CredentialsService, RasClaimsPrincipalFactory
 │   │
