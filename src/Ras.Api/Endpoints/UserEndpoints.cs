@@ -1,5 +1,6 @@
 using MediatR;
 using Ras.Api.Models;
+using Ras.Application.Features.Users.Commands.AssignAppRole;
 using Ras.Application.Features.Users.Commands.CreateUser;
 using Ras.Application.Features.Users.Models;
 
@@ -26,5 +27,20 @@ internal static class UserEndpoints
         .ProducesProblem(StatusCodes.Status401Unauthorized)
         .ProducesProblem(StatusCodes.Status403Forbidden)
         .ProducesProblem(StatusCodes.Status409Conflict);
+
+        group.MapPut("/{userId:guid}/app-roles/{appRoleId:guid}", async (Guid userId, Guid appRoleId, ISender sender, CancellationToken ct) =>
+        {
+            var result = await sender.Send(new AssignAppRoleCommand(userId, appRoleId), ct);
+            return result.IsFailure ? result.Error.ToProblem() : TypedResults.NoContent();
+        })
+        .WithName("AssignAppRole")
+        .WithSummary("Give a user an app role")
+        .WithDescription(
+            "Admin only (403 otherwise). The user can open the role's doors from their next request on. Already assigned is a no-op (204). " +
+            "Unknown or other-company users and roles return 404.")
+        .Produces(StatusCodes.Status204NoContent)
+        .ProducesProblem(StatusCodes.Status401Unauthorized)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
+        .ProducesProblem(StatusCodes.Status404NotFound);
     }
 }

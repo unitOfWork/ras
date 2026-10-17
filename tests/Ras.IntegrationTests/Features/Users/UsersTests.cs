@@ -2,6 +2,8 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc;
 using Ras.Api.Models;
+using Ras.Application.Features.AppRoles.Models;
+using Ras.Application.Features.Doors.Models;
 using Ras.Application.Features.Identity.Models;
 using Ras.Application.Features.Users.Models;
 using Ras.Domain.Users.Models;
@@ -63,6 +65,43 @@ public class UsersTests(RasApiFactory factory)
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(Ct);
         Assert.Contains("password", problem!.Errors.Keys);
+    }
+
+    [Fact]
+    public async Task AssignAppRole_UserCanThenOpenTheRolesDoor()
+    {
+        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        var (userId, email) = await CreateUserAsync(admin);
+        var doorId = await CreateDoorAsync(admin);
+        var roleId = await CreateRoleAsync(admin, doorId);
+
+        var response = await admin.PutAsync($"/api/v1/users/{userId}/app-roles/{roleId}", null, Ct);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        using var user = await factory.CreateClientAs(email);
+        var opened = await user.PostAsync($"/api/v1/doors/{doorId}/open", null, Ct);
+        Assert.Equal(HttpStatusCode.OK, opened.StatusCode);
+    }
+
+    private static async Task<(Guid Id, string Email)> CreateUserAsync(HttpClient admin)
+    {
+        var email = UniqueEmail();
+        var response = await admin.PostAsJsonAsync("/api/v1/users", NewUser(email), Ct);
+        return ((await response.Content.ReadFromJsonAsync<UserDto>(Ct))!.Id, email);
+    }
+
+    // With a lock, so it can be opened.
+    private static async Task<Guid> CreateDoorAsync(HttpClient admin)
+    {
+        var request = new CreateDoorRequest($"Door {Guid.CreateVersion7()}", $"lock-{Guid.CreateVersion7()}");
+        var response = await admin.PostAsJsonAsync("/api/v1/doors", request, Ct);
+        return (await response.Content.ReadFromJsonAsync<DoorDto>(Ct))!.Id;
+    }
+
+    private static async Task<Guid> CreateRoleAsync(HttpClient admin, Guid doorId)
+    {
+        var response = await admin.PostAsJsonAsync("/api/v1/app-roles", new CreateAppRoleRequest($"Role {Guid.CreateVersion7()}", null, [doorId]), Ct);
+        return (await response.Content.ReadFromJsonAsync<AppRoleDto>(Ct))!.Id;
     }
 
     private static string UniqueEmail() => $"user-{Guid.CreateVersion7()}@salto-demo.com";

@@ -54,7 +54,8 @@ ras/
 │   │   │   │   └── Mappings/             # AppRolesMappingProfile (AppRole → AppRoleDto)
 │   │   │   ├── Users/                    # admin only
 │   │   │   │   ├── Commands/
-│   │   │   │   │   └── CreateUser/       # user + credentials in one SaveChanges
+│   │   │   │   │   ├── CreateUser/       # user + credentials in one SaveChanges
+│   │   │   │   │   └── AssignAppRole/    # already assigned = no-op
 │   │   │   │   ├── Models/               # UserDto
 │   │   │   │   └── Mappings/             # UsersMappingProfile (User → UserDto)
 │   │   │   └── Events/
