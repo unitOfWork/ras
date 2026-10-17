@@ -37,8 +37,10 @@ public static class ApiServiceExtensions
         app.UseAuthentication();
         app.UseAuthorization();
 
-        app.MapIdentityEndpoints();
-        app.MapDoorEndpoints();
+       
+        var v1 = app.MapGroup("/api/v1");
+        v1.MapIdentityEndpoints();
+        v1.MapDoorEndpoints();
 
         if (app.Environment.IsDevelopment())
         {

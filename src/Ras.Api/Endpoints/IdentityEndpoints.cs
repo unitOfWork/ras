@@ -12,7 +12,7 @@ internal static class IdentityEndpoints
 {
     internal static void MapIdentityEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/v1/identity").WithTags("Identity");
+        var group = app.MapGroup("/identity").WithTags("Identity");
 
         group.MapPost("/login", async (LoginRequest request, ISender sender, CancellationToken ct) =>
         {

@@ -43,7 +43,7 @@
 ## Web & mobile clients
 Both clients consume the same REST API, so there is one back-end to build, test and secure.
 - **Bearer tokens** instead of cookies or server sessions: they work the same in a browser and a native app.
-- **API versioning** (`/api/v1/...`): mobile users don't always update their app, so older versions must keep working while the API evolves.
+- **API versioning** (`/api/v1/...`): mobile users don't always update their app, so older versions must keep working while the API evolves. The prefix is one route group in `UseApi`; feature groups (`/identity`, `/doors`) are mapped under it.
 - **Paginated, compact responses** (no overfetching is required here).
 - **CORS** configured for the web client's origins.
 - **Consistent ProblemDetails errors** and an **OpenAPI** contract, so both clients handle errors the same way and can generate typed API clients.

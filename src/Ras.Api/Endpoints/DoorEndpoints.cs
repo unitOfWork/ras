@@ -9,7 +9,7 @@ internal static class DoorEndpoints
 {
     internal static void MapDoorEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/v1/doors").WithTags("Doors");
+        var group = app.MapGroup("/doors").WithTags("Doors");
 
         group.MapGet("/mine", async (ISender sender, CancellationToken ct) =>
         {
