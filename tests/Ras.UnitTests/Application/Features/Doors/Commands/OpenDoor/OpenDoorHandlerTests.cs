@@ -184,6 +184,8 @@ public class OpenDoorHandlerTests
 
         public Task<bool> LockIdExistsAsync(string lockId, CancellationToken ct) => throw new NotSupportedException();
 
+        public Task<IReadOnlyList<Door>> GetByIdsAsync(Guid tenantId, IReadOnlyCollection<Guid> ids, CancellationToken ct) => throw new NotSupportedException();
+
         public void Add(Door door) => throw new NotSupportedException();
     }
 
@@ -193,6 +195,10 @@ public class OpenDoorHandlerTests
             Task.FromResult<IReadOnlyList<AppRole>>([.. roles.Where(role => role.TenantId == tenantId && ids.Contains(role.Id))]);
 
         public Task<IReadOnlyList<AppRole>> GetAllAsync(Guid tenantId, CancellationToken ct) => throw new NotSupportedException();
+
+        public Task<bool> NameExistsAsync(Guid tenantId, string name, CancellationToken ct) => throw new NotSupportedException();
+
+        public void Add(AppRole role) => throw new NotSupportedException();
     }
 
     private sealed class FakeAccessEventRepository : IAccessEventRepository

@@ -8,4 +8,5 @@ namespace Ras.Domain.AppRoles.Models;
 public static class AppRoleErrors
 {
     public static readonly Error DoorInOtherTenant = Error.NotFound("AppRole.DoorInOtherTenant", "The door does not exist in this tenant.");
+    public static readonly Error NameTaken = Error.Conflict("AppRole.NameTaken", "Another app role of this tenant already has this name.");
 }

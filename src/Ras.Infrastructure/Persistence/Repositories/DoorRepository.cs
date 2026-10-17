@@ -32,5 +32,8 @@ internal sealed class DoorRepository(AppDbContext dbContext) : IDoorRepository
     public Task<bool> LockIdExistsAsync(string lockId, CancellationToken ct) =>
         dbContext.Doors.IgnoreQueryFilters().AnyAsync(door => door.LockId == lockId, ct);
 
+    public async Task<IReadOnlyList<Door>> GetByIdsAsync(Guid tenantId, IReadOnlyCollection<Guid> ids, CancellationToken ct) =>
+        await dbContext.Doors.Where(door => door.TenantId == tenantId && ids.Contains(door.Id)).ToListAsync(ct);
+
     public void Add(Door door) => dbContext.Doors.Add(door);
 }

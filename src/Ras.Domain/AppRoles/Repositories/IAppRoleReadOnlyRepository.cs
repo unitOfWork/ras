@@ -12,4 +12,6 @@ public interface IAppRoleReadOnlyRepository
 
     // The tenant's roles with their doors, ordered by name.
     Task<IReadOnlyList<AppRole>> GetAllAsync(Guid tenantId, CancellationToken ct);
+
+    Task<bool> NameExistsAsync(Guid tenantId, string name, CancellationToken ct);
 }

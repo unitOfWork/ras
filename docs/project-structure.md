@@ -44,6 +44,8 @@ ras/
 │   │   │   │   ├── Mappings/             # DoorsMappingProfile (AccessEvent → OpenDoorResponse, Door → MyDoorDto, DoorDto)
 │   │   │   │   └── Ports/                # ports only this feature uses: ILockGateway
 │   │   │   ├── AppRoles/                 # admin only
+│   │   │   │   ├── Commands/
+│   │   │   │   │   └── CreateAppRole/    # with its doors; any missing door → 404, nothing saved
 │   │   │   │   ├── Queries/
 │   │   │   │   │   └── GetAppRoles/      # the tenant's roles with their door ids
 │   │   │   │   ├── Models/               # AppRoleDto

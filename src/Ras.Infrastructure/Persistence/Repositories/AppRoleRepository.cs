@@ -21,4 +21,9 @@ internal sealed class AppRoleRepository(AppDbContext dbContext) : IAppRoleReposi
             .Where(role => role.TenantId == tenantId)
             .OrderBy(role => role.Name)
             .ToListAsync(ct);
+
+    public Task<bool> NameExistsAsync(Guid tenantId, string name, CancellationToken ct) =>
+        dbContext.AppRoles.AnyAsync(role => role.TenantId == tenantId && role.Name == name, ct);
+
+    public void Add(AppRole role) => dbContext.AppRoles.Add(role);
 }

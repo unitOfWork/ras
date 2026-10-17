@@ -1,4 +1,6 @@
 using MediatR;
+using Ras.Api.Models;
+using Ras.Application.Features.AppRoles.Commands.CreateAppRole;
 using Ras.Application.Features.AppRoles.Models;
 using Ras.Application.Features.AppRoles.Queries.GetAppRoles;
 
@@ -21,5 +23,22 @@ internal static class AppRoleEndpoints
         .Produces<IReadOnlyList<AppRoleDto>>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status401Unauthorized)
         .ProducesProblem(StatusCodes.Status403Forbidden);
+
+        group.MapPost("/", async (CreateAppRoleRequest request, HttpRequest http, ISender sender, CancellationToken ct) =>
+        {
+            var result = await sender.Send(new CreateAppRoleCommand(request.Name, request.Description, request.DoorIds), ct);
+            return result.IsFailure ? result.Error.ToProblem() : TypedResults.Created($"{http.Path}/{result.Value.Id}", result.Value);
+        })
+        .WithName("CreateAppRole")
+        .WithSummary("Create an app role")
+        .WithDescription(
+            "Admin only (403 otherwise). Creates the role with the doors it grants (may be empty). The name must be unique " +
+            "in the tenant (409); any door that is unknown, of another company or deleted returns 404 and nothing is saved.")
+        .Produces<AppRoleDto>(StatusCodes.Status201Created)
+        .ProducesValidationProblem()
+        .ProducesProblem(StatusCodes.Status401Unauthorized)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
+        .ProducesProblem(StatusCodes.Status404NotFound)
+        .ProducesProblem(StatusCodes.Status409Conflict);
     }
 }
