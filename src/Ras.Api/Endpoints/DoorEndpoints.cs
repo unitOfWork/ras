@@ -1,4 +1,5 @@
 using MediatR;
+using Ras.Api.Middleware;
 using Ras.Api.Models;
 using Ras.Application.Features.Doors.Commands.CreateDoor;
 using Ras.Application.Features.Doors.Commands.DeleteDoor;
@@ -56,7 +57,7 @@ internal static class DoorEndpoints
         .WithSummary("Update a door")
         .WithDescription("Admin only (403). A null lockId keeps the current lock. 404 if the door is not found; 409 if the name or the lock is in use by another door.")
         .Produces(StatusCodes.Status204NoContent)
-        .ProducesValidationProblem()
+        .ProducesValidationProblem() // Status 400
         .ProducesProblem(StatusCodes.Status401Unauthorized)
         .ProducesProblem(StatusCodes.Status403Forbidden)
         .ProducesProblem(StatusCodes.Status404NotFound)
@@ -76,7 +77,7 @@ internal static class DoorEndpoints
         .ProducesProblem(StatusCodes.Status404NotFound);
 
         // ------ Any user: the doors their app roles grant.
-        group.MapGet("/mine", async (ISender sender, CancellationToken ct) =>
+        group.MapGet("/me/doors", async (ISender sender, CancellationToken ct) =>
         {
             var result = await sender.Send(new GetMyDoorsQuery(), ct);
             return result.IsFailure ? result.Error.ToProblem() : TypedResults.Ok(result.Value);

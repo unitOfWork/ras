@@ -1,11 +1,12 @@
+using System.Diagnostics;
 using Ras.Domain.Common;
 
-namespace Ras.Api.Endpoints;
+namespace Ras.Api.Middleware;
 
 /// <summary>
-/// Maps a domain <see cref="Error"/> to a ProblemDetails response; the one place where error types become HTTP status codes.
+/// Maps a domain Error to an HTTP ProblemDetails response, including validation errors and traceId.
 /// </summary>
-public static class ErrorExtensions
+public static class ProblemDetailsMapping
 {
     public static IResult ToProblem(this Error error)
     {
@@ -34,4 +35,7 @@ public static class ErrorExtensions
             statusCode: statusCode,
             extensions: new Dictionary<string, object?> { ["code"] = error.Code });
     }
+
+    public static void AddTraceId(ProblemDetailsContext context) =>
+        context.ProblemDetails.Extensions["traceId"] = Activity.Current?.Id ?? context.HttpContext.TraceIdentifier;
 }

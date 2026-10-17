@@ -1,12 +1,12 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
-using Ras.Api.Endpoints;
+using Ras.Api.Middleware;
 using Ras.Domain.Common;
 using Xunit;
 
-namespace Ras.UnitTests.Api.Endpoints;
+namespace Ras.UnitTests.Api.Middleware;
 
-public class ErrorExtensionsTests
+public class ProblemDetailsMappingTests
 {
     [Theory]
     [InlineData(ErrorType.Validation, 400)]

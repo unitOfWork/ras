@@ -14,7 +14,7 @@ public static class ApiServiceExtensions
     public static IServiceCollection AddApi(this IServiceCollection services)
     {
         services.AddRasOpenApi();
-        services.AddProblemDetails(options => options.CustomizeProblemDetails = ProblemDetailsCustomization.AddTraceId);
+        services.AddProblemDetails(options => options.CustomizeProblemDetails = ProblemDetailsMapping.AddTraceId);
         services.AddExceptionHandler<GlobalExceptionHandler>();
         services.AddHttpContextAccessor();
 

@@ -80,7 +80,7 @@ ras/
 │   └── Ras.Api/                          # Minimal API endpoints, auth, ProblemDetails, OpenAPI + Scalar
 │       ├── Endpoints/
 │       ├── Identity/                     # ClaimsIdentityProvider: IIdentityProvider read from the token's claims
-│       ├── Middleware/                   # exception handler → ProblemDetails
+│       ├── Middleware/                   # exception handler; ProblemDetailsMapping (Error → status code, traceId on every ProblemDetails)
 │       ├── OpenApi/                      # AddRasOpenApi / MapRasApiReference, DocumentTransformer
 │       ├── ApiServiceExtensions.cs       # AddApi (services) and UseApi (pipeline, endpoints)
 │       └── Program.cs

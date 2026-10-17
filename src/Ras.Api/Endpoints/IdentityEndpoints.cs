@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.AspNetCore.Authentication.BearerToken;
+using Ras.Api.Middleware;
 using Ras.Api.Models;
 using Ras.Application.Features.Identity.Commands.Login;
 using Ras.Application.Features.Identity.Commands.Refresh;

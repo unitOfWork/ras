@@ -70,7 +70,7 @@ public class GlobalExceptionHandlerTests
     private GlobalExceptionHandler CreateHandler(string environmentName)
     {
         var services = new ServiceCollection()
-            .AddProblemDetails(options => options.CustomizeProblemDetails = ProblemDetailsCustomization.AddTraceId)
+            .AddProblemDetails(options => options.CustomizeProblemDetails = ProblemDetailsMapping.AddTraceId)
             .BuildServiceProvider();
 
         return new GlobalExceptionHandler(_logger, services.GetRequiredService<IProblemDetailsService>(), new TestEnvironment(environmentName));

@@ -1,4 +1,5 @@
 using MediatR;
+using Ras.Api.Middleware;
 using Ras.Application.Features.Events.Models;
 using Ras.Application.Features.Events.Queries.GetEventHistory;
 

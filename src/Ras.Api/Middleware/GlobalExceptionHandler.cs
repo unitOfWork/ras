@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using Ras.Api.Endpoints;
 using Ras.Application.Common.Exceptions;
 
 namespace Ras.Api.Middleware;
@@ -11,10 +10,7 @@ namespace Ras.Api.Middleware;
 /// 500 ProblemDetails. The exception message is shown in Development only, and the stack trace never.
 /// A <see cref="ConflictException"/> (a race lost at save time) is the one exception: it becomes its 409.
 /// </summary>
-public sealed partial class GlobalExceptionHandler(
-    ILogger<GlobalExceptionHandler> logger,
-    IProblemDetailsService problemDetailsService,
-    IHostEnvironment environment) : IExceptionHandler
+public sealed partial class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger, IProblemDetailsService problemDetailsService, IHostEnvironment environment) : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
