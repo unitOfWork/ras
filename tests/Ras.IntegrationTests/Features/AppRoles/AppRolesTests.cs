@@ -1,10 +1,12 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.EntityFrameworkCore;
 using Ras.Api.Models;
 using Ras.Application.Features.AppRoles.Models;
 using Ras.Application.Features.Doors.Models;
 using Ras.Domain.Doors.Models;
 using Ras.Domain.Tenants.Models;
+using Ras.Domain.Users.Models;
 using Ras.IntegrationTests.Common;
 using Xunit;
 
@@ -93,11 +95,42 @@ public class AppRolesTests(RasApiFactory factory)
         Assert.DoesNotContain(roles!, role => role.Name == name);
     }
 
+    [Fact]
+    public async Task GrantDoor_MemberCanThenOpenIt()
+    {
+        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        var doorId = await CreateDoorAsync(admin, lockId: $"lock-{Guid.CreateVersion7()}");
+        var roleId = await CreateRoleAsync(admin, []);
+        await AssignToEmployeeAsync(roleId);
+
+        var response = await admin.PutAsync($"/api/v1/app-roles/{roleId}/doors/{doorId}", null, Ct);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        using var employee = await factory.CreateClientAs("employee@salto-demo.com");
+        var opened = await employee.PostAsync($"/api/v1/doors/{doorId}/open", null, Ct);
+        Assert.Equal(HttpStatusCode.OK, opened.StatusCode);
+    }
+
     private static string UniqueName() => $"Role {Guid.CreateVersion7()}";
 
-    private static async Task<Guid> CreateDoorAsync(HttpClient admin)
+    private static async Task<Guid> CreateDoorAsync(HttpClient admin, string? lockId = null)
     {
-        var response = await admin.PostAsJsonAsync("/api/v1/doors", new CreateDoorRequest($"Door {Guid.CreateVersion7()}", null), Ct);
+        var response = await admin.PostAsJsonAsync("/api/v1/doors", new CreateDoorRequest($"Door {Guid.CreateVersion7()}", lockId), Ct);
         return (await response.Content.ReadFromJsonAsync<DoorDto>(Ct))!.Id;
     }
+
+    private static async Task<Guid> CreateRoleAsync(HttpClient admin, IReadOnlyList<Guid> doorIds)
+    {
+        var response = await admin.PostAsJsonAsync("/api/v1/app-roles", new CreateAppRoleRequest(UniqueName(), null, doorIds), Ct);
+        return (await response.Content.ReadFromJsonAsync<AppRoleDto>(Ct))!.Id;
+    }
+
+    // No API to assign roles to users until US-6. The role only grants doors created by the test, so other tests don't see it.
+    private Task<int> AssignToEmployeeAsync(Guid roleId) => factory.QueryDbAsync(async db =>
+    {
+        var employeeId = await db.Users.Where(credentials => credentials.NormalizedEmail == "EMPLOYEE@SALTO-DEMO.COM").Select(credentials => credentials.Id).SingleAsync(Ct);
+        var employee = await db.Set<User>().Include(user => user.AppRoles).SingleAsync(user => user.Id == employeeId, Ct);
+        employee.AssignRole(await db.AppRoles.SingleAsync(role => role.Id == roleId, Ct));
+        return await db.SaveChangesAsync(Ct);
+    });
 }

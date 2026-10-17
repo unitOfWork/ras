@@ -198,6 +198,8 @@ public class OpenDoorHandlerTests
 
         public Task<bool> NameExistsAsync(Guid tenantId, string name, CancellationToken ct) => throw new NotSupportedException();
 
+        public Task<AppRole?> GetByIdAsync(Guid tenantId, Guid id, CancellationToken ct) => throw new NotSupportedException();
+
         public void Add(AppRole role) => throw new NotSupportedException();
     }
 
