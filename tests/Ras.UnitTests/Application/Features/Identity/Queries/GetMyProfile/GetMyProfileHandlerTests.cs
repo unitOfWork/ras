@@ -2,15 +2,15 @@ using AutoMapper;
 using Microsoft.Extensions.Logging.Abstractions;
 using Ras.Application;
 using Ras.Application.Common.Ports;
-using Ras.Application.Features.Identity.Queries.GetMe;
+using Ras.Application.Features.Identity.Queries.GetMyProfile;
 using Ras.Domain.Common;
 using Ras.Domain.Users.Models;
 using Ras.Domain.Users.Repositories;
 using Xunit;
 
-namespace Ras.UnitTests.Application.Features.Identity.Queries.GetMe;
+namespace Ras.UnitTests.Application.Features.Identity.Queries.GetMyProfile;
 
-public class GetMeHandlerTests
+public class GetMyProfileHandlerTests
 {
     private static readonly DateTimeOffset _fixedTime = new(2026, 1, 1, 9, 0, 0, TimeSpan.Zero);
 
@@ -24,16 +24,16 @@ public class GetMeHandlerTests
     {
         var identity = new FakeIdentityProvider(_user.Id, _user.TenantId, "jane@example.com");
 
-        var result = await new GetMeHandler(identity, new FakeUserRepository(_user), _mapper).Handle(new GetMeQuery(), CancellationToken.None);
+        var result = await new GetMyProfileHandler(identity, new FakeUserRepository(_user), _mapper).Handle(new GetMyProfileQuery(), CancellationToken.None);
 
-        var me = result.Value;
-        Assert.Equal(_user.Id, me.Id);
-        Assert.Equal("jane@example.com", me.Email);
-        Assert.Equal("Jane", me.FirstName);
-        Assert.Equal("Doe", me.LastName);
-        Assert.Equal(_user.TenantId, me.TenantId);
-        Assert.Equal("Employee", me.SystemRole);
-        Assert.Equal("Active", me.Status);
+        var profile = result.Value;
+        Assert.Equal(_user.Id, profile.Id);
+        Assert.Equal("jane@example.com", profile.Email);
+        Assert.Equal("Jane", profile.FirstName);
+        Assert.Equal("Doe", profile.LastName);
+        Assert.Equal(_user.TenantId, profile.TenantId);
+        Assert.Equal("Employee", profile.SystemRole);
+        Assert.Equal("Active", profile.Status);
     }
 
     [Fact]
@@ -41,7 +41,7 @@ public class GetMeHandlerTests
     {
         var identity = new FakeIdentityProvider(_user.Id, _user.TenantId, "jane@example.com");
 
-        var result = await new GetMeHandler(identity, new FakeUserRepository(null), _mapper).Handle(new GetMeQuery(), CancellationToken.None);
+        var result = await new GetMyProfileHandler(identity, new FakeUserRepository(null), _mapper).Handle(new GetMyProfileQuery(), CancellationToken.None);
 
         Assert.Equal(UserErrors.NotFound, result.Error);
         Assert.Equal(ErrorType.NotFound, result.Error.Type);

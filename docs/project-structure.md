@@ -26,9 +26,9 @@ ras/
 │   │   │   │   │   ├── Login/            # LoginCommand, LoginHandler, LoginValidator
 │   │   │   │   │   └── Refresh/          # RefreshCommand, RefreshHandler, RefreshValidator
 │   │   │   │   ├── Queries/
-│   │   │   │   │   └── GetMe/            # GetMeQuery, GetMeHandler
-│   │   │   │   ├── Models/               # IdentityErrors, MeDto
-│   │   │   │   ├── Mappings/             # IdentityMappingProfile (User → MeDto)
+│   │   │   │   │   └── GetMyProfile/     # GetMyProfileQuery, GetMyProfileHandler (served at GET /users/me)
+│   │   │   │   ├── Models/               # IdentityErrors, MyProfileDto
+│   │   │   │   ├── Mappings/             # IdentityMappingProfile (User → MyProfileDto)
 │   │   │   │   └── Ports/                # ICredentialsService (login, tokens, and creating a user's login)
 │   │   │   ├── Doors/
 │   │   │   │   ├── Commands/
@@ -54,21 +54,21 @@ ras/
 │   │   │   ├── Users/                    # admin only
 │   │   │   │   ├── Commands/
 │   │   │   │   │   ├── CreateUser/       # user + credentials in one SaveChanges
-│   │   │   │   │   ├── AssignAppRole/    # already assigned = no-op
-│   │   │   │   │   ├── RemoveAppRole/    # immediate, even for tokens issued before
-│   │   │   │   │   └── DeactivateUser/   # not yourself (409); immediate, like RemoveAppRole
+│   │   │   │   │   ├── AttachRole/       # already attached = no-op
+│   │   │   │   │   ├── DetachRole/       # immediate, even for tokens issued before
+│   │   │   │   │   └── DeactivateUser/   # not yourself (409); immediate, like DetachRole
 │   │   │   │   ├── Models/               # UserDto
 │   │   │   │   └── Mappings/             # UsersMappingProfile (User → UserDto)
 │   │   │   └── Events/                   # admin only
 │   │   │       ├── Queries/
 │   │   │       │   └── GetEventHistory/  # query, handler, validator, EventHistoryCursor (keyset cursor, base64url)
-│   │   │       ├── Models/               # EventHistoryPage, EventHistoryItem
+│   │   │       ├── Models/               # EventHistoryItem
 │   │   │       └── Ports/                # IEventHistoryReader (read model, implemented in Infrastructure), EventHistoryFilter
 │   │   ├── Common/                       # shared by every feature
 │   │   │   ├── Behaviors/                # MediatR pipeline: SystemRoleBehavior, then ValidationBehavior
 │   │   │   ├── Helpers/                  # ResultFailure (builds a failed Result<T>), ValidationKeys (camelCase error keys)
 │   │   │   ├── Exceptions/               # ConflictException: a race lost at save time → 409
-│   │   │   ├── Models/                   # AuthorizationErrors, ConcurrencyErrors
+│   │   │   ├── Models/                   # AuthorizationErrors, ConcurrencyErrors, PagedResult<T> (Items + NextCursor, every paged list)
 │   │   │   └── Ports/                    # IUnitOfWork, IIdentityProvider (repositories are in the Domain)
 │   │   └── Security/                     # RasClaims: custom claim names in the token
 │   │

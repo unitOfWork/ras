@@ -5,12 +5,12 @@ using Ras.Domain.Common;
 using Ras.Domain.Users.Models;
 using Ras.Domain.Users.Repositories;
 
-namespace Ras.Application.Features.Users.Commands.AssignAppRole;
+namespace Ras.Application.Features.Users.Commands.AttachRole;
 
-internal sealed class AssignAppRoleHandler(IIdentityProvider identity, IUserRepository users, IAppRoleReadOnlyRepository appRoles, IUnitOfWork unitOfWork)
-    : IRequestHandler<AssignAppRoleCommand, Result>
+internal sealed class AttachRoleHandler(IIdentityProvider identity, IUserRepository users, IAppRoleReadOnlyRepository appRoles, IUnitOfWork unitOfWork)
+    : IRequestHandler<AttachRoleCommand, Result>
 {
-    public async Task<Result> Handle(AssignAppRoleCommand request, CancellationToken ct)
+    public async Task<Result> Handle(AttachRoleCommand request, CancellationToken ct)
     {
         var user = await users.GetByIdAsync(identity.TenantId, request.UserId, ct);
         if (user is null)
@@ -25,8 +25,8 @@ internal sealed class AssignAppRoleHandler(IIdentityProvider identity, IUserRepo
             return Result.Failure(UserErrors.RoleNotFound);
         }
 
-        // Same tenant, so this can't fail; already assigned is a no-op.
-        user.AssignRole(role);
+        // Same tenant, so this can't fail; already attached is a no-op.
+        user.AttachRole(role);
         await unitOfWork.SaveChangesAsync(ct);
         return Result.Success();
     }

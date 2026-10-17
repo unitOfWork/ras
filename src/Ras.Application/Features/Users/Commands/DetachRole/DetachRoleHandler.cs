@@ -4,15 +4,15 @@ using Ras.Domain.Common;
 using Ras.Domain.Users.Models;
 using Ras.Domain.Users.Repositories;
 
-namespace Ras.Application.Features.Users.Commands.RemoveAppRole;
+namespace Ras.Application.Features.Users.Commands.DetachRole;
 
 /// <summary>
 /// Takes effect on the user's next request: access is checked against the database, not the token.
 /// </summary>
-internal sealed class RemoveAppRoleHandler(IIdentityProvider identity, IUserRepository users, IUnitOfWork unitOfWork)
-    : IRequestHandler<RemoveAppRoleCommand, Result>
+internal sealed class DetachRoleHandler(IIdentityProvider identity, IUserRepository users, IUnitOfWork unitOfWork)
+    : IRequestHandler<DetachRoleCommand, Result>
 {
-    public async Task<Result> Handle(RemoveAppRoleCommand request, CancellationToken ct)
+    public async Task<Result> Handle(DetachRoleCommand request, CancellationToken ct)
     {
         var user = await users.GetByIdAsync(identity.TenantId, request.UserId, ct);
         if (user is null)
@@ -21,7 +21,7 @@ internal sealed class RemoveAppRoleHandler(IIdentityProvider identity, IUserRepo
         }
 
         // The role isn't loaded: one the user doesn't have (unknown, other tenant) is simply a no-op.
-        user.RemoveRole(request.AppRoleId);
+        user.DetachRole(request.AppRoleId);
         await unitOfWork.SaveChangesAsync(ct);
         return Result.Success();
     }

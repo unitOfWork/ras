@@ -14,7 +14,6 @@ namespace Ras.Api.Endpoints;
 /// <summary>
 /// Manage doors and open them remotely. Only admins can manage doors, but any user can open the doors they have access to.
 /// </summary>
-
 internal static class DoorEndpoints
 {
     internal static void MapDoorEndpoints(this IEndpointRouteBuilder app)

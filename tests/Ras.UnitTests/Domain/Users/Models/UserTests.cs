@@ -11,26 +11,26 @@ public class UserTests
     private readonly Guid _tenantId = Guid.CreateVersion7();
 
     [Fact]
-    public void AssignRole_SameRoleTwice_AssignsItOnce()
+    public void AttachRole_SameRoleTwice_AttachesItOnce()
     {
         var user = CreateUser();
         var role = AppRole.Create(_tenantId, "Staff", null, _fixedTime);
 
-        user.AssignRole(role);
-        var result = user.AssignRole(role);
+        user.AttachRole(role);
+        var result = user.AttachRole(role);
 
         Assert.True(result.IsSuccess);
         Assert.Single(user.AppRoleIds);
     }
 
     [Fact]
-    public void AssignRole_RoleFromAnotherTenant_FailsWithRoleNotFoundAndIsNotAssigned()
+    public void AttachRole_RoleFromAnotherTenant_FailsWithRoleNotFoundAndIsNotAttached()
     {
         // Another tenant's role must look like it doesn't exist.
         var user = CreateUser();
         var otherTenantRole = AppRole.Create(Guid.CreateVersion7(), "Management", null, _fixedTime);
 
-        var result = user.AssignRole(otherTenantRole);
+        var result = user.AttachRole(otherTenantRole);
 
         Assert.Equal(UserErrors.RoleNotFound, result.Error);
         Assert.Empty(user.AppRoleIds);

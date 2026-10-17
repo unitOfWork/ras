@@ -39,8 +39,8 @@ public class UsersTests(RasApiFactory factory)
         var created = (await response.Content.ReadFromJsonAsync<UserDto>(Ct))!;
         Assert.Equal($"/api/v1/users/{created.Id}", response.Headers.Location?.ToString());
         using var newUser = await factory.CreateClientAs(email);
-        var me = await newUser.GetFromJsonAsync<MeDto>("/api/v1/identity/me", Ct);
-        Assert.Equal("Employee", me!.SystemRole);
+        var profile = await newUser.GetFromJsonAsync<MyProfileDto>("/api/v1/users/me", Ct);
+        Assert.Equal("Employee", profile!.SystemRole);
     }
 
     [Fact]
@@ -68,7 +68,7 @@ public class UsersTests(RasApiFactory factory)
     }
 
     [Fact]
-    public async Task AssignAppRole_UserCanThenOpenTheRolesDoor()
+    public async Task AttachRole_UserCanThenOpenTheRolesDoor()
     {
         using var admin = await factory.CreateClientAs("admin@salto-demo.com");
         var (userId, email) = await CreateUserAsync(admin);
@@ -84,7 +84,7 @@ public class UsersTests(RasApiFactory factory)
     }
 
     [Fact]
-    public async Task RemoveAppRole_TheSameTokenCanNoLongerOpenTheDoor()
+    public async Task DetachRole_TheSameTokenCanNoLongerOpenTheDoor()
     {
         using var admin = await factory.CreateClientAs("admin@salto-demo.com");
         var (userId, email) = await CreateUserAsync(admin);
@@ -127,9 +127,9 @@ public class UsersTests(RasApiFactory factory)
     public async Task Deactivate_Yourself_Returns409()
     {
         using var admin = await factory.CreateClientAs("admin@salto-demo.com");
-        var me = await admin.GetFromJsonAsync<MeDto>("/api/v1/identity/me", Ct);
+        var profile = await admin.GetFromJsonAsync<MyProfileDto>("/api/v1/users/me", Ct);
 
-        var response = await admin.PostAsync($"/api/v1/users/{me!.Id}/deactivate", null, Ct);
+        var response = await admin.PostAsync($"/api/v1/users/{profile!.Id}/deactivate", null, Ct);
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }

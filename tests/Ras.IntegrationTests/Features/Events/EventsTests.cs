@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Ras.Application.Common.Models;
 using Ras.Application.Features.Events.Models;
 using Ras.Domain.Doors.Models;
 using Ras.Domain.Events.Models;
@@ -154,8 +155,8 @@ public class EventsTests(RasApiFactory factory)
         Assert.True(problem.GetProperty("errors").TryGetProperty(key, out _));
     }
 
-    private static async Task<EventHistoryPage> GetPageAsync(HttpClient admin, string query) =>
-        (await admin.GetFromJsonAsync<EventHistoryPage>($"/api/v1/events?{query}", Ct))!;
+    private static async Task<PagedResult<EventHistoryItem>> GetPageAsync(HttpClient admin, string query) =>
+        (await admin.GetFromJsonAsync<PagedResult<EventHistoryItem>>($"/api/v1/events?{query}", Ct))!;
 
     // ISO 8601 with its "+00:00" offset, escaped for the query string.
     private static string Time(DateTimeOffset time) => Uri.EscapeDataString(time.ToString("O", CultureInfo.InvariantCulture));

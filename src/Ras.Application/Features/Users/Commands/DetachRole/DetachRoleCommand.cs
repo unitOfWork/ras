@@ -3,9 +3,9 @@ using Ras.Application.Security;
 using Ras.Domain.Common;
 using Ras.Domain.Users.Models;
 
-namespace Ras.Application.Features.Users.Commands.RemoveAppRole;
+namespace Ras.Application.Features.Users.Commands.DetachRole;
 
-public sealed record RemoveAppRoleCommand(Guid UserId, Guid AppRoleId) : IRequest<Result>, IRequiresSystemRole
+public sealed record DetachRoleCommand(Guid UserId, Guid AppRoleId) : IRequest<Result>, IRequiresSystemRole
 {
     SystemRole IRequiresSystemRole.RequiredRole => SystemRole.Admin;
 }

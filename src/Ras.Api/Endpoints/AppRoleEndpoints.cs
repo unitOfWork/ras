@@ -12,7 +12,6 @@ namespace Ras.Api.Endpoints;
 /// <summary>
 /// Manage app roles and their associated doors. Only admins can manage app roles and attach/detach doors to them.
 /// </summary>
-
 internal static class AppRoleEndpoints
 {
     internal static void MapAppRoleEndpoints(this IEndpointRouteBuilder app)

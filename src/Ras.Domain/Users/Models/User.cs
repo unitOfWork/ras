@@ -64,7 +64,7 @@ public sealed class User : Entity
 
     public Result EnsureActive() => Status == UserStatus.Active ? Result.Success() : Result.Failure(UserErrors.Deactivated);
 
-    public Result AssignRole(AppRole role)
+    public Result AttachRole(AppRole role)
     {
         if (role.TenantId != TenantId)
         {
@@ -79,5 +79,5 @@ public sealed class User : Entity
         return Result.Success();
     }
 
-    public void RemoveRole(Guid roleId) => _appRoles.RemoveAll(appRole => appRole.AppRoleId == roleId);
+    public void DetachRole(Guid roleId) => _appRoles.RemoveAll(appRole => appRole.AppRoleId == roleId);
 }

@@ -87,7 +87,7 @@ public class DoorAccessPolicyTests
     }
 
     [Fact]
-    public void CanOpen_RoleNotAssignedToUser_FailsWithAccessNotGranted()
+    public void CanOpen_RoleNotAttachedToUser_FailsWithAccessNotGranted()
     {
         var door = CreateDoorWithLock(_tenantId);
         var unassignedRole = CreateRoleGranting(door);
@@ -112,7 +112,7 @@ public class DoorAccessPolicyTests
         var user = User.Create(_tenantId, "Jane", "Doe", SystemRole.Employee, _fixedTime);
         foreach (var role in roles)
         {
-            Assert.True(user.AssignRole(role).IsSuccess);
+            Assert.True(user.AttachRole(role).IsSuccess);
         }
 
         return user;

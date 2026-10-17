@@ -1,20 +1,39 @@
 using MediatR;
 using Ras.Api.Middleware;
 using Ras.Api.Models;
-using Ras.Application.Features.Users.Commands.AssignAppRole;
+using Ras.Application.Features.Identity.Models;
+using Ras.Application.Features.Identity.Queries.GetMyProfile;
+using Ras.Application.Features.Users.Commands.AttachRole;
 using Ras.Application.Features.Users.Commands.CreateUser;
 using Ras.Application.Features.Users.Commands.DeactivateUser;
-using Ras.Application.Features.Users.Commands.RemoveAppRole;
+using Ras.Application.Features.Users.Commands.DetachRole;
 using Ras.Application.Features.Users.Models;
 
 namespace Ras.Api.Endpoints;
 
+/// <summary>
+/// Endpoints for user management: getting the caller's own profile, and for admins to manage the tenant's users.
+/// </summary>
 internal static class UserEndpoints
 {
     internal static void MapUserEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/users").WithTags("Users");
 
+        // ------ Any signed-in user: their own profile.
+        group.MapGet("/me", async (ISender sender, CancellationToken ct) =>
+        {
+            var result = await sender.Send(new GetMyProfileQuery(), ct);
+            return result.IsFailure ? result.Error.ToProblem() : TypedResults.Ok(result.Value);
+        })
+        .WithName("GetMyProfile")
+        .WithSummary("Get the caller's own profile")
+        .WithDescription("401 without a valid token.")
+        .Produces<MyProfileDto>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status401Unauthorized)
+        .ProducesProblem(StatusCodes.Status404NotFound);
+
+        // ------ Admins only: managing the tenant's users.
         group.MapPost("/", async (CreateUserRequest request, HttpRequest http, ISender sender, CancellationToken ct) =>
         {
             var result = await sender.Send(new CreateUserCommand(request.Email, request.Password, request.FirstName, request.LastName, request.SystemRole), ct);
@@ -24,19 +43,19 @@ internal static class UserEndpoints
         .WithSummary("Create a user")
         .WithDescription("Admin only (403). 400 if the password breaks the policy; 409 if the email is registered in any company.")
         .Produces<UserDto>(StatusCodes.Status201Created)
-        .ProducesValidationProblem()
+        .ProducesValidationProblem() // Status 400
         .ProducesProblem(StatusCodes.Status401Unauthorized)
         .ProducesProblem(StatusCodes.Status403Forbidden)
         .ProducesProblem(StatusCodes.Status409Conflict);
 
         group.MapPut("/{userId:guid}/app-roles/{appRoleId:guid}", async (Guid userId, Guid appRoleId, ISender sender, CancellationToken ct) =>
         {
-            var result = await sender.Send(new AssignAppRoleCommand(userId, appRoleId), ct);
+            var result = await sender.Send(new AttachRoleCommand(userId, appRoleId), ct);
             return result.IsFailure ? result.Error.ToProblem() : TypedResults.NoContent();
         })
-        .WithName("AssignAppRole")
-        .WithSummary("Give a user an app role")
-        .WithDescription("Admin only (403). 204 if already assigned; 404 if the user or the role is unknown or of another company.")
+        .WithName("AttachRole")
+        .WithSummary("Attach an app role to a user")
+        .WithDescription("Admin only (403). 204 if already attached; 404 if the user or the role is unknown or of another company.")
         .Produces(StatusCodes.Status204NoContent)
         .ProducesProblem(StatusCodes.Status401Unauthorized)
         .ProducesProblem(StatusCodes.Status403Forbidden)
@@ -44,12 +63,12 @@ internal static class UserEndpoints
 
         group.MapDelete("/{userId:guid}/app-roles/{appRoleId:guid}", async (Guid userId, Guid appRoleId, ISender sender, CancellationToken ct) =>
         {
-            var result = await sender.Send(new RemoveAppRoleCommand(userId, appRoleId), ct);
+            var result = await sender.Send(new DetachRoleCommand(userId, appRoleId), ct);
             return result.IsFailure ? result.Error.ToProblem() : TypedResults.NoContent();
         })
-        .WithName("RemoveAppRole")
-        .WithSummary("Take an app role away from a user")
-        .WithDescription("Admin only (403). 204 if not assigned; 404 if the user is unknown or of another company.")
+        .WithName("DetachRole")
+        .WithSummary("Detach an app role from a user")
+        .WithDescription("Admin only (403). 204 if not attached; 404 if the user is unknown or of another company.")
         .Produces(StatusCodes.Status204NoContent)
         .ProducesProblem(StatusCodes.Status401Unauthorized)
         .ProducesProblem(StatusCodes.Status403Forbidden)

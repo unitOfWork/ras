@@ -114,7 +114,7 @@ public class AppRolesTests(RasApiFactory factory)
         using var admin = await factory.CreateClientAs("admin@salto-demo.com");
         var doorId = await CreateDoorAsync(admin, lockId: $"lock-{Guid.CreateVersion7()}");
         var roleId = await CreateRoleAsync(admin, []);
-        await AssignToEmployeeAsync(roleId);
+        await AttachToEmployeeAsync(roleId);
 
         var response = await admin.PutAsync($"/api/v1/app-roles/{roleId}/doors/{doorId}", null, Ct);
 
@@ -130,7 +130,7 @@ public class AppRolesTests(RasApiFactory factory)
         using var admin = await factory.CreateClientAs("admin@salto-demo.com");
         var doorId = await CreateDoorAsync(admin, lockId: $"lock-{Guid.CreateVersion7()}");
         var roleId = await CreateRoleAsync(admin, [doorId]);
-        await AssignToEmployeeAsync(roleId);
+        await AttachToEmployeeAsync(roleId);
         using var employee = await factory.CreateClientAs("employee@salto-demo.com");
         Assert.Equal(HttpStatusCode.OK, (await employee.PostAsync($"/api/v1/doors/{doorId}/open", null, Ct)).StatusCode);
 
@@ -157,12 +157,12 @@ public class AppRolesTests(RasApiFactory factory)
         return (await response.Content.ReadFromJsonAsync<AppRoleDto>(Ct))!.Id;
     }
 
-    // No API to assign roles to users until US-6. The role only grants doors created by the test, so other tests don't see it.
-    private Task<int> AssignToEmployeeAsync(Guid roleId) => factory.QueryDbAsync(async db =>
+    // Attached directly in the database, so these tests don't depend on the users API. The role only grants doors created by the test, so other tests don't see it.
+    private Task<int> AttachToEmployeeAsync(Guid roleId) => factory.QueryDbAsync(async db =>
     {
         var employeeId = await db.Users.Where(credentials => credentials.NormalizedEmail == "EMPLOYEE@SALTO-DEMO.COM").Select(credentials => credentials.Id).SingleAsync(Ct);
         var employee = await db.Set<User>().Include(user => user.AppRoles).SingleAsync(user => user.Id == employeeId, Ct);
-        employee.AssignRole(await db.AppRoles.SingleAsync(role => role.Id == roleId, Ct));
+        employee.AttachRole(await db.AppRoles.SingleAsync(role => role.Id == roleId, Ct));
         return await db.SaveChangesAsync(Ct);
     });
 }

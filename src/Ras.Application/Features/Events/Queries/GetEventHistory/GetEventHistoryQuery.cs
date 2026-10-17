@@ -1,4 +1,5 @@
 using MediatR;
+using Ras.Application.Common.Models;
 using Ras.Application.Features.Events.Models;
 using Ras.Application.Security;
 using Ras.Domain.Common;
@@ -13,7 +14,7 @@ public sealed record GetEventHistoryQuery(
     DateTimeOffset? From,
     DateTimeOffset? To,
     string? Cursor,
-    int Limit = 50) : IRequest<Result<EventHistoryPage>>, IRequiresSystemRole
+    int Limit = 50) : IRequest<Result<PagedResult<EventHistoryItem>>>, IRequiresSystemRole
 {
     SystemRole IRequiresSystemRole.RequiredRole => SystemRole.Admin;
 }

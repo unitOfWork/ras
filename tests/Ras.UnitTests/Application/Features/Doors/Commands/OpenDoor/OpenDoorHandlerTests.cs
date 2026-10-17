@@ -41,7 +41,7 @@ public class OpenDoorHandlerTests
         _role.AttachDoor(_door);
 
         _user = User.Create(_tenantId, "Jane", "Doe", SystemRole.Employee, _fixedTime);
-        _user.AssignRole(_role);
+        _user.AttachRole(_role);
     }
 
     [Fact]

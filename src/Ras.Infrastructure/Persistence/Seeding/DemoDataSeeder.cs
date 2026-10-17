@@ -59,11 +59,11 @@ internal sealed class DemoDataSeeder(string demoPassword)
 
         var admin = User.Create(tenant.Id, "Ada", "Admin", SystemRole.Admin, now);
         var manager = User.Create(tenant.Id, "Mia", "Manager", SystemRole.Employee, now);
-        Ensure(manager.AssignRole(management));
+        Ensure(manager.AttachRole(management));
         var employee = User.Create(tenant.Id, "Eli", "Employee", SystemRole.Employee, now);
-        Ensure(employee.AssignRole(staff));
+        Ensure(employee.AttachRole(staff));
         var former = User.Create(tenant.Id, "Finn", "Former", SystemRole.Employee, now);
-        Ensure(former.AssignRole(staff));
+        Ensure(former.AttachRole(staff));
         former.Deactivate(now);
 
         UserCredentials[] credentials =

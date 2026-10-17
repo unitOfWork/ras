@@ -11,5 +11,5 @@ internal sealed class IdentityMappingProfile : Profile
 {
     public IdentityMappingProfile() =>
         // ForCtorParam fills everything except Email (it's UserCreds not User) 
-        CreateMap<User, MeDto>().ForCtorParam(nameof(MeDto.Email), options => options.MapFrom(_ => string.Empty));
+        CreateMap<User, MyProfileDto>().ForCtorParam(nameof(MyProfileDto.Email), options => options.MapFrom(_ => string.Empty));
 }

@@ -1,4 +1,5 @@
 using MediatR;
+using Ras.Application.Common.Models;
 using Ras.Application.Common.Ports;
 using Ras.Application.Features.Events.Models;
 using Ras.Application.Features.Events.Ports;
@@ -11,9 +12,9 @@ namespace Ras.Application.Features.Events.Queries.GetEventHistory;
 /// Lists the tenant's events, newest first. One row more than the limit is read to know whether another page follows.
 /// </summary>
 internal sealed class GetEventHistoryHandler(IIdentityProvider identity, IEventHistoryReader reader)
-    : IRequestHandler<GetEventHistoryQuery, Result<EventHistoryPage>>
+    : IRequestHandler<GetEventHistoryQuery, Result<PagedResult<EventHistoryItem>>>
 {
-    public async Task<Result<EventHistoryPage>> Handle(GetEventHistoryQuery request, CancellationToken ct)
+    public async Task<Result<PagedResult<EventHistoryItem>>> Handle(GetEventHistoryQuery request, CancellationToken ct)
     {
         // The validator already checked the outcome name and the cursor.
         var outcome = request.Outcome is null ? (EventOutcome?)null : Enum.Parse<EventOutcome>(request.Outcome, ignoreCase: true);
@@ -23,11 +24,11 @@ internal sealed class GetEventHistoryHandler(IIdentityProvider identity, IEventH
         var rows = await reader.GetPageAsync(identity.TenantId, filter, after, request.Limit + 1, ct);
         if (rows.Count <= request.Limit)
         {
-            return Result.Success(new EventHistoryPage(rows, null));
+            return Result.Success(new PagedResult<EventHistoryItem>(rows, null));
         }
 
         var items = rows.Take(request.Limit).ToList();
         var last = items[^1];
-        return Result.Success(new EventHistoryPage(items, EventHistoryCursor.Encode(last.OccurredAt, last.Id)));
+        return Result.Success(new PagedResult<EventHistoryItem>(items, EventHistoryCursor.Encode(last.OccurredAt, last.Id)));
     }
 }
