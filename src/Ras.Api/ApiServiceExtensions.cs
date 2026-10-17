@@ -13,7 +13,7 @@ public static class ApiServiceExtensions
 {
     public static IServiceCollection AddApi(this IServiceCollection services)
     {
-        services.AddRasOpenApi();
+        services.AddOpenApiService();
         services.AddProblemDetails(options => options.CustomizeProblemDetails = ProblemDetailsMapping.AddTraceId);
         services.AddExceptionHandler<GlobalExceptionHandler>();
 
@@ -46,7 +46,7 @@ public static class ApiServiceExtensions
 
         if (app.Environment.IsDevelopment())
         {
-            app.MapRasApiReference();
+            app.MapOpenApiReference();
         }
 
         return app;

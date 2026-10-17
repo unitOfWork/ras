@@ -67,19 +67,17 @@ public class GlobalExceptionHandlerTests
         Assert.DoesNotContain(LogLevel.Error, _logger.Levels);
     }
 
-    private GlobalExceptionHandler CreateHandler(string environmentName)
-    {
-        var services = new ServiceCollection()
-            .AddProblemDetails(options => options.CustomizeProblemDetails = ProblemDetailsMapping.AddTraceId)
-            .BuildServiceProvider();
+    private GlobalExceptionHandler CreateHandler(string environmentName) => new(_logger, new TestEnvironment(environmentName));
 
-        return new GlobalExceptionHandler(_logger, services.GetRequiredService<IProblemDetailsService>(), new TestEnvironment(environmentName));
-    }
-
+    // The handler writes through the request's services, like in the app: logging, and ProblemDetails with its traceId.
     private static (DefaultHttpContext Context, MemoryStream Body) CreateContext()
     {
+        var services = new ServiceCollection()
+            .AddLogging()
+            .AddProblemDetails(options => options.CustomizeProblemDetails = ProblemDetailsMapping.AddTraceId)
+            .BuildServiceProvider();
         var body = new MemoryStream();
-        var context = new DefaultHttpContext();
+        var context = new DefaultHttpContext { RequestServices = services };
         context.Response.Body = body;
         return (context, body);
     }
