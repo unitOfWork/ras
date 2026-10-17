@@ -15,18 +15,18 @@ internal sealed class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValid
     where TRequest : notnull
     where TResponse : Result
 {
-    public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
+    public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken ct)
     {
         if (!validators.Any())
         {
-            return await next(cancellationToken);
+            return await next(ct);
         }
 
         // Sequential, one call per validator: a shared ValidationContext would make every result carry every failure.
         var failures = new List<ValidationFailure>();
         foreach (var validator in validators)
         {
-            var result = await validator.ValidateAsync(request, cancellationToken);
+            var result = await validator.ValidateAsync(request, ct);
             failures.AddRange(result.Errors);
         }
 
@@ -34,6 +34,6 @@ internal sealed class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValid
             .GroupBy(failure => ValidationKeys.ToCamelCase(failure.PropertyName))
             .ToDictionary(group => group.Key, group => group.Select(failure => failure.ErrorMessage).ToArray());
 
-        return errors.Count == 0 ? await next(cancellationToken) : ResultFailure<TResponse>.Create(new ValidationError(errors));
+        return errors.Count == 0 ? await next(ct) : ResultFailure<TResponse>.Create(new ValidationError(errors));
     }
 }

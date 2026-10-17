@@ -29,15 +29,15 @@ internal sealed class DemoDataSeeder(string demoPassword)
         context.SaveChanges();
     }
 
-    public async Task SeedAsync(DbContext context, bool storeManagementPerformed, CancellationToken cancellationToken)
+    public async Task SeedAsync(DbContext context, bool storeManagementPerformed, CancellationToken ct)
     {
-        if (await context.Set<Tenant>().AnyAsync(tenant => tenant.Name == TenantName, cancellationToken))
+        if (await context.Set<Tenant>().AnyAsync(tenant => tenant.Name == TenantName, ct))
         {
             return;
         }
 
         AddDemoData(context);
-        await context.SaveChangesAsync(cancellationToken);
+        await context.SaveChangesAsync(ct);
     }
 
     private void AddDemoData(DbContext context)

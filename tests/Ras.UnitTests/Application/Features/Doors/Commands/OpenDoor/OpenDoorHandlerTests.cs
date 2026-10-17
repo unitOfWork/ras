@@ -216,7 +216,7 @@ public class OpenDoorHandlerTests
     {
         public int Saves { get; private set; }
 
-        public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+        public Task<int> SaveChangesAsync(CancellationToken ct = default)
         {
             Saves++;
             return Task.FromResult(1);

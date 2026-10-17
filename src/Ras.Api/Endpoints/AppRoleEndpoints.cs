@@ -28,7 +28,6 @@ internal static class AppRoleEndpoints
 
         group.MapPost("/", async (CreateAppRoleRequest request, HttpRequest http, ISender sender, CancellationToken ct) =>
         {
-            // No doorIds means a role without doors, like an empty list.
             var result = await sender.Send(new CreateAppRoleCommand(request.Name, request.Description, request.DoorIds ?? []), ct);
             return result.IsFailure ? result.Error.ToProblem() : TypedResults.Created($"{http.Path}/{result.Value.Id}", result.Value);
         })

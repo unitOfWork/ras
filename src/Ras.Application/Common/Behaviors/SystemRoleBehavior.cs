@@ -15,7 +15,7 @@ internal sealed class SystemRoleBehavior<TRequest, TResponse>(IIdentityProvider 
     where TRequest : notnull, IRequiresSystemRole
     where TResponse : Result
 {
-    public Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken) =>
-        identityProvider.SystemRole == request.RequiredRole ? next(cancellationToken)
+    public Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken ct) =>
+        identityProvider.SystemRole == request.RequiredRole ? next(ct)
             : Task.FromResult(ResultFailure<TResponse>.Create(AuthorizationErrors.SystemRoleRequired(request.RequiredRole)));
 }

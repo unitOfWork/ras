@@ -57,7 +57,7 @@ public class SystemRoleBehaviorTests
         Assert.Equal(ErrorType.Forbidden, result.Error.Type);
     }
 
-    private Task<Result> Handler(CancellationToken cancellationToken)
+    private Task<Result> Handler(CancellationToken ct)
     {
         _handlerCalled = true;
         return Task.FromResult(Result.Success());
@@ -75,7 +75,7 @@ public class SystemRoleBehaviorTests
 
     private sealed class AdminCommandHandler : IRequestHandler<AdminCommand, Result>
     {
-        public Task<Result> Handle(AdminCommand request, CancellationToken cancellationToken) => Task.FromResult(Result.Success());
+        public Task<Result> Handle(AdminCommand request, CancellationToken ct) => Task.FromResult(Result.Success());
     }
 
     private class EmployeeIdentity : IIdentityProvider
