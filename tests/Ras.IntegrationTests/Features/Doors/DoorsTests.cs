@@ -12,6 +12,7 @@ using Xunit;
 namespace Ras.IntegrationTests.Features.Doors;
 
 // Each open test uses its own door, and only looks at events recorded since it started.
+// Tests of one class run one at a time: the door Delete grants to Management never shows in GetMine.
 public class DoorsTests(RasApiFactory factory)
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -174,6 +175,32 @@ public class DoorsTests(RasApiFactory factory)
         var response = await admin.PutAsJsonAsync($"/api/v1/doors/{second.Id}/lock", new AssignLockRequest(lockId), Ct);
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Delete_Returns204_HidesTheDoorAndKeepsItsEvents()
+    {
+        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        var created = await CreateDoorAsync(admin);
+        await admin.PutAsJsonAsync($"/api/v1/doors/{created.Id}/lock", new AssignLockRequest($"lock-{Guid.CreateVersion7()}"), Ct);
+        // Granted to the manager's role (no API for that yet) and opened once: it is in /mine and has an event.
+        await factory.QueryDbAsync(async db =>
+        {
+            var management = await db.AppRoles.Include(role => role.Doors).SingleAsync(role => role.Name == "Management", Ct);
+            management.GrantDoor(await db.Doors.SingleAsync(door => door.Id == created.Id, Ct));
+            return await db.SaveChangesAsync(Ct);
+        });
+        Assert.Equal(HttpStatusCode.OK, (await OpenAsync("manager@salto-demo.com", created.Id)).StatusCode);
+
+        var response = await admin.DeleteAsync($"/api/v1/doors/{created.Id}", Ct);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var doors = await admin.GetFromJsonAsync<List<DoorDto>>("/api/v1/doors", Ct);
+        Assert.DoesNotContain(doors!, door => door.Id == created.Id);
+        using var manager = await factory.CreateClientAs("manager@salto-demo.com");
+        var mine = await manager.GetFromJsonAsync<List<MyDoorDto>>("/api/v1/doors/mine", Ct);
+        Assert.DoesNotContain(mine!, door => door.Id == created.Id);
+        Assert.True(await factory.QueryDbAsync(db => db.Events.AnyAsync(accessEvent => accessEvent.DoorId == created.Id, Ct)));
     }
 
     // A door with a unique name and no lock.

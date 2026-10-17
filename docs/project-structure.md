@@ -36,7 +36,7 @@ ras/
 │   │   │   │   │   ├── CreateDoor/       # admin only: unique live name per tenant, a lock on one door at most
 │   │   │   │   │   ├── RenameDoor/
 │   │   │   │   │   ├── AssignLock/
-│   │   │   │   │   └── DeleteDoor/
+│   │   │   │   │   └── DeleteDoor/       # soft delete: hidden everywhere, history kept
 │   │   │   │   ├── Queries/
 │   │   │   │   │   ├── GetDoors/         # admin only: the tenant's live doors
 │   │   │   │   │   └── GetMyDoors/       # GetMyDoorsQuery, GetMyDoorsHandler

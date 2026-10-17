@@ -2,6 +2,7 @@ using MediatR;
 using Ras.Api.Models;
 using Ras.Application.Features.Doors.Commands.AssignLock;
 using Ras.Application.Features.Doors.Commands.CreateDoor;
+using Ras.Application.Features.Doors.Commands.DeleteDoor;
 using Ras.Application.Features.Doors.Commands.OpenDoor;
 using Ras.Application.Features.Doors.Commands.RenameDoor;
 using Ras.Application.Features.Doors.Models;
@@ -109,5 +110,20 @@ internal static class DoorEndpoints
         .ProducesProblem(StatusCodes.Status403Forbidden)
         .ProducesProblem(StatusCodes.Status404NotFound)
         .ProducesProblem(StatusCodes.Status409Conflict);
+
+        group.MapDelete("/{doorId:guid}", async (Guid doorId, ISender sender, CancellationToken ct) =>
+        {
+            var result = await sender.Send(new DeleteDoorCommand(doorId), ct);
+            return result.IsFailure ? result.Error.ToProblem() : TypedResults.NoContent();
+        })
+        .WithName("DeleteDoor")
+        .WithSummary("Delete a door")
+        .WithDescription(
+            "Admin only (403 otherwise). Soft delete: the door leaves every list and can't be opened; its event history is kept. " +
+            "Unknown, other-tenant or already deleted doors return 404.")
+        .Produces(StatusCodes.Status204NoContent)
+        .ProducesProblem(StatusCodes.Status401Unauthorized)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
+        .ProducesProblem(StatusCodes.Status404NotFound);
     }
 }
