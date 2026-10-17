@@ -64,6 +64,18 @@ public class AppRolesTests(RasApiFactory factory)
     }
 
     [Fact]
+    public async Task Create_WithoutDoorIds_Returns201WithNoDoors()
+    {
+        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+
+        var response = await admin.PostAsJsonAsync("/api/v1/app-roles", new { name = UniqueName() }, Ct);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var created = await response.Content.ReadFromJsonAsync<AppRoleDto>(Ct);
+        Assert.Empty(created!.DoorIds);
+    }
+
+    [Fact]
     public async Task Create_DuplicateName_Returns409()
     {
         using var admin = await factory.CreateClientAs("admin@salto-demo.com");
