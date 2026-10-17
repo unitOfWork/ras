@@ -1,11 +1,16 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Ras.Api.Models;
+using Ras.Application.Common.Exceptions;
+using Ras.Application.Common.Models;
 using Ras.Application.Features.Doors.Models;
 using Ras.Domain.Doors.Models;
 using Ras.Domain.Events.Models;
 using Ras.Domain.Tenants.Models;
+using Ras.Infrastructure.Persistence;
 using Ras.IntegrationTests.Common;
 using Xunit;
 
@@ -201,6 +206,45 @@ public class DoorsTests(RasApiFactory factory)
         var mine = await manager.GetFromJsonAsync<List<MyDoorDto>>("/api/v1/doors/mine", Ct);
         Assert.DoesNotContain(mine!, door => door.Id == created.Id);
         Assert.True(await factory.QueryDbAsync(db => db.Events.AnyAsync(accessEvent => accessEvent.DoorId == created.Id, Ct)));
+    }
+
+    // Whichever request wins, the others get the clean 409: from the handler's check, or from the unique index if they
+    // passed the check together.
+    [Fact]
+    public async Task Create_SameNameInParallel_OneIs201AndTheOthers409()
+    {
+        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        var request = new CreateDoorRequest($"Door {Guid.CreateVersion7()}", null);
+
+        var responses = await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => admin.PostAsJsonAsync("/api/v1/doors", request, Ct)));
+
+        Assert.Single(responses, response => response.StatusCode == HttpStatusCode.Created);
+        foreach (var response in responses.Where(response => response.StatusCode != HttpStatusCode.Created))
+        {
+            Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+            var problem = await response.Content.ReadFromJsonAsync<JsonElement>(Ct);
+            Assert.Equal("Door.NameTaken", problem.GetProperty("code").GetString());
+        }
+    }
+
+    [Fact]
+    public async Task Rename_SameDoorInTwoContexts_SecondSaveThrowsConcurrencyConflict()
+    {
+        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        var created = await CreateDoorAsync(admin);
+        using var firstScope = factory.Services.CreateScope();
+        using var secondScope = factory.Services.CreateScope();
+        var first = firstScope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var second = secondScope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var firstDoor = await first.Doors.SingleAsync(door => door.Id == created.Id, Ct);
+        var secondDoor = await second.Doors.SingleAsync(door => door.Id == created.Id, Ct);
+        firstDoor.Rename($"Door {Guid.CreateVersion7()}", DateTimeOffset.UtcNow);
+        await first.SaveChangesAsync(Ct);
+
+        secondDoor.Rename($"Door {Guid.CreateVersion7()}", DateTimeOffset.UtcNow);
+        var conflict = await Assert.ThrowsAsync<ConflictException>(() => second.SaveChangesAsync(Ct));
+
+        Assert.Equal(ConcurrencyErrors.Conflict, conflict.Error);
     }
 
     // A door with a unique name and no lock.

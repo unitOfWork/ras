@@ -66,12 +66,13 @@ ras/
 │   │   ├── Common/                       # shared by every feature
 │   │   │   ├── Behaviors/                # MediatR pipeline: SystemRoleBehavior, then ValidationBehavior
 │   │   │   ├── Helpers/                  # ResultFailure (builds a failed Result<T>), ValidationKeys (camelCase error keys)
-│   │   │   ├── Models/                   # AuthorizationErrors
+│   │   │   ├── Exceptions/               # ConflictException: a race lost at save time → 409
+│   │   │   ├── Models/                   # AuthorizationErrors, ConcurrencyErrors
 │   │   │   └── Ports/                    # IUnitOfWork, IIdentityProvider (repositories are in the Domain)
 │   │   └── Security/                     # RasClaims: custom claim names in the token
 │   │
 │   ├── Ras.Infrastructure/               # adapters
-│   │   ├── Persistence/                  # DbContext, EF Core configurations, migrations, Partitioning (monthly partitions), Seeding (demo data), repository implementations
+│   │   ├── Persistence/                  # DbContext (unique/xmin violations → ConflictException, UniqueIndexErrors), EF Core configurations, migrations, Partitioning (monthly partitions), Seeding (demo data), repository implementations
 │   │   ├── Locks/                        # SimulatedLockGateway
 │   │   └── Identity/                     # ASP.NET Core Identity: UserCredentials, CredentialsService, RasClaimsPrincipalFactory
 │   │

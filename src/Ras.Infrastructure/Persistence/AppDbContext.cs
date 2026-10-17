@@ -1,6 +1,9 @@
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
+using Ras.Application.Common.Exceptions;
+using Ras.Application.Common.Models;
 using Ras.Application.Common.Ports;
 using Ras.Domain.AppRoles.Models;
 using Ras.Domain.Doors.Models;
@@ -23,6 +26,23 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Door> Doors => Set<Door>();
     public DbSet<AccessEvent> Events => Set<AccessEvent>();
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
+
+    // Interceptor for SaveChangesAsync to catch Concurrency Exceptions  
+    public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException exception) when (!exception.Entries.All(entry => entry.Entity is UserCredentials))
+        {
+            throw new ConflictException(ConcurrencyErrors.Conflict, exception);
+        }
+        catch (DbUpdateException exception) when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } violation)
+        {
+            throw new ConflictException(UniqueIndexErrors.For(violation.ConstraintName), exception);
+        }
+    }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
