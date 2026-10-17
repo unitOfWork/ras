@@ -69,6 +69,8 @@ ras/
 ├── tests/
 │   ├── Ras.UnitTests/                    # domain rules, Result, error mapping, exception handler, validation behavior, partition SQL
 │   └── Ras.IntegrationTests/             # WebApplicationFactory + Testcontainers (PostgreSQL)
+│       ├── Common/                       # RasApiFactory: one container per run, LoginAsync, CreateClientAs, QueryDbAsync
+│       └── Features/                     # one class per feature, mirroring Ras.Application/Features
 │
 ├── deploy/
 │   ├── Dockerfile

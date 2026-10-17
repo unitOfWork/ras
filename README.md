@@ -35,7 +35,7 @@ The Docker setup seeds a demo tenant ("Salto Demo Office"). All demo users share
 | former@salto-demo.com | Employee, Staff, **deactivated** | none |
 
 ### Build & test locally
-Requires the .NET SDK pinned in [global.json](global.json). Tests run on Microsoft.Testing.Platform (opted in via `global.json`).
+Requires the .NET SDK pinned in [global.json](global.json). Tests run on Microsoft.Testing.Platform (opted in via `global.json`). The integration tests also need Docker running: they start a throwaway PostgreSQL container (Testcontainers).
 
 ```bash
 dotnet restore Ras.slnx

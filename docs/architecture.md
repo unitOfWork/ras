@@ -59,7 +59,7 @@ Both clients consume the same REST API, so there is one back-end to build, test 
 - **Concurrency**: Optimistic concurrency using PostgreSQL's `xmin` column as concurrency token, the second mutation gets a **409 Conflict**.
 
 ## Quality & delivery
-- **Testing**: unit tests for the domain, validators and handlers (with fake repositories and a fake lock gateway); integration tests through the API with `WebApplicationFactory` and **Testcontainers** against a real PostgreSQL, covering EF mappings, queries and migrations.
+- **Testing**: unit tests for the domain, validators and handlers (with fake repositories and a fake lock gateway); integration tests through the API with `WebApplicationFactory` and **Testcontainers** against a real PostgreSQL, covering EF mappings, queries and migrations. One container (`postgres:18-alpine`) serves the whole run as an xUnit assembly fixture, migrated and seeded with the demo data once; tests don't depend on each other's data.
 - **Code quality**: `.editorconfig`, nullable reference types, warnings as errors, central package management.
 - **Docker Compose** runs the API and database with one command. Docker: multi-stage image, non-root user; Compose waits for a healthy database.
 - **API docs**: OpenAPI document, browsed with Scalar at `/scalar`; both exposed in Development only. The document declares the Bearer scheme and requires it on every endpoint except the `AllowAnonymous` ones, so Scalar sends the token only where it is needed.
