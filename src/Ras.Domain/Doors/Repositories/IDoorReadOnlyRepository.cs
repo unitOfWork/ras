@@ -17,5 +17,5 @@ public interface IDoorReadOnlyRepository
     Task<bool> NameExistsAsync(Guid tenantId, string name, Guid? excludeDoorId, CancellationToken ct);
 
     // Every tenant, deleted doors included: a lock is installed on at most one door.
-    Task<bool> LockIdExistsAsync(string lockId, CancellationToken ct);
+    Task<bool> LockIdExistsAsync(string lockId, Guid? excludeDoorId, CancellationToken ct);
 }

@@ -22,19 +22,12 @@ internal sealed class CreateDoorHandler(IIdentityProvider identity, IDoorReposit
             return Result.Failure<DoorDto>(DoorErrors.NameTaken);
         }
 
-        if (lockId is not null && await doors.LockIdExistsAsync(lockId, ct))
+        if (lockId is not null && await doors.LockIdExistsAsync(lockId, excludeDoorId: null, ct))
         {
             return Result.Failure<DoorDto>(DoorErrors.LockInUse);
         }
 
-        var now = timeProvider.GetUtcNow();
-        var door = Door.Create(tenantId, name, now);
-        if (lockId is not null)
-        {
-            // A new door isn't deleted, so this can't fail.
-            door.AssignLock(lockId, now);
-        }
-
+        var door = Door.Create(tenantId, name, timeProvider.GetUtcNow(), lockId);
         doors.Add(door);
         await unitOfWork.SaveChangesAsync(ct);
         return Result.Success(mapper.Map<DoorDto>(door));

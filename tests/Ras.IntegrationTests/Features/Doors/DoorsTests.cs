@@ -40,8 +40,7 @@ public class DoorsTests(RasApiFactory factory)
     {
         var now = DateTimeOffset.UtcNow;
         var otherTenant = Tenant.Create($"Other tenant {Guid.CreateVersion7()}", now);
-        var theirDoor = Door.Create(otherTenant.Id, "Their entrance", now);
-        theirDoor.AssignLock("lock-theirs-01", now);
+        var theirDoor = Door.Create(otherTenant.Id, "Their entrance", now, "lock-theirs-01");
         await factory.QueryDbAsync(db =>
         {
             db.AddRange(otherTenant, theirDoor);
@@ -129,55 +128,56 @@ public class DoorsTests(RasApiFactory factory)
     }
 
     [Fact]
-    public async Task Rename_Returns204AndTheNewNameIsListed()
+    public async Task Update_Returns204AndTheNewNameAndLockAreListed()
     {
         using var admin = await factory.CreateClientAs("admin@salto-demo.com");
         var created = await CreateDoorAsync(admin);
-        var newName = $"Door {Guid.CreateVersion7()}";
+        var request = new UpdateDoorRequest($"Door {Guid.CreateVersion7()}", $"lock-{Guid.CreateVersion7()}");
 
-        var response = await admin.PutAsJsonAsync($"/api/v1/doors/{created.Id}/name", new RenameDoorRequest(newName), Ct);
+        var response = await admin.PutAsJsonAsync($"/api/v1/doors/{created.Id}", request, Ct);
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         var doors = await admin.GetFromJsonAsync<List<DoorDto>>("/api/v1/doors", Ct);
-        Assert.Equal(newName, doors!.Single(door => door.Id == created.Id).Name);
+        var updated = doors!.Single(door => door.Id == created.Id);
+        Assert.Equal((request.Name, request.LockId), (updated.Name, updated.LockId));
+    }
+
+    // The door's own name and lock don't count as taken.
+    [Fact]
+    public async Task Update_SentBackUnchanged_Returns204()
+    {
+        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        var created = await CreateDoorAsync(admin);
+        var request = new UpdateDoorRequest(created.Name, $"lock-{Guid.CreateVersion7()}");
+        await admin.PutAsJsonAsync($"/api/v1/doors/{created.Id}", request, Ct);
+
+        var response = await admin.PutAsJsonAsync($"/api/v1/doors/{created.Id}", request, Ct);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
 
     [Fact]
-    public async Task Rename_ToAnotherDoorsName_Returns409()
+    public async Task Update_ToAnotherDoorsName_Returns409()
     {
         using var admin = await factory.CreateClientAs("admin@salto-demo.com");
         var first = await CreateDoorAsync(admin);
         var second = await CreateDoorAsync(admin);
 
-        var response = await admin.PutAsJsonAsync($"/api/v1/doors/{second.Id}/name", new RenameDoorRequest(first.Name), Ct);
+        var response = await admin.PutAsJsonAsync($"/api/v1/doors/{second.Id}", new UpdateDoorRequest(first.Name, null), Ct);
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }
 
     [Fact]
-    public async Task AssignLock_Returns204AndTheLockIsListed()
-    {
-        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
-        var created = await CreateDoorAsync(admin);
-        var lockId = $"lock-{Guid.CreateVersion7()}";
-
-        var response = await admin.PutAsJsonAsync($"/api/v1/doors/{created.Id}/lock", new AssignLockRequest(lockId), Ct);
-
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        var doors = await admin.GetFromJsonAsync<List<DoorDto>>("/api/v1/doors", Ct);
-        Assert.Equal(lockId, doors!.Single(door => door.Id == created.Id).LockId);
-    }
-
-    [Fact]
-    public async Task AssignLock_InstalledOnAnotherDoor_Returns409()
+    public async Task Update_LockInstalledOnAnotherDoor_Returns409()
     {
         using var admin = await factory.CreateClientAs("admin@salto-demo.com");
         var first = await CreateDoorAsync(admin);
         var second = await CreateDoorAsync(admin);
         var lockId = $"lock-{Guid.CreateVersion7()}";
-        await admin.PutAsJsonAsync($"/api/v1/doors/{first.Id}/lock", new AssignLockRequest(lockId), Ct);
+        await admin.PutAsJsonAsync($"/api/v1/doors/{first.Id}", new UpdateDoorRequest(first.Name, lockId), Ct);
 
-        var response = await admin.PutAsJsonAsync($"/api/v1/doors/{second.Id}/lock", new AssignLockRequest(lockId), Ct);
+        var response = await admin.PutAsJsonAsync($"/api/v1/doors/{second.Id}", new UpdateDoorRequest(second.Name, lockId), Ct);
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }
@@ -187,7 +187,7 @@ public class DoorsTests(RasApiFactory factory)
     {
         using var admin = await factory.CreateClientAs("admin@salto-demo.com");
         var created = await CreateDoorAsync(admin);
-        await admin.PutAsJsonAsync($"/api/v1/doors/{created.Id}/lock", new AssignLockRequest($"lock-{Guid.CreateVersion7()}"), Ct);
+        await admin.PutAsJsonAsync($"/api/v1/doors/{created.Id}", new UpdateDoorRequest(created.Name, $"lock-{Guid.CreateVersion7()}"), Ct);
         // Granted to the manager's role (no API for that yet) and opened once: it is in /mine and has an event.
         await factory.QueryDbAsync(async db =>
         {
@@ -228,7 +228,7 @@ public class DoorsTests(RasApiFactory factory)
     }
 
     [Fact]
-    public async Task Rename_SameDoorInTwoContexts_SecondSaveThrowsConcurrencyConflict()
+    public async Task Update_SameDoorInTwoContexts_SecondSaveThrowsConcurrencyConflict()
     {
         using var admin = await factory.CreateClientAs("admin@salto-demo.com");
         var created = await CreateDoorAsync(admin);
@@ -238,10 +238,10 @@ public class DoorsTests(RasApiFactory factory)
         var second = secondScope.ServiceProvider.GetRequiredService<AppDbContext>();
         var firstDoor = await first.Doors.SingleAsync(door => door.Id == created.Id, Ct);
         var secondDoor = await second.Doors.SingleAsync(door => door.Id == created.Id, Ct);
-        firstDoor.Rename($"Door {Guid.CreateVersion7()}", DateTimeOffset.UtcNow);
+        firstDoor.Update($"Door {Guid.CreateVersion7()}", null, DateTimeOffset.UtcNow);
         await first.SaveChangesAsync(Ct);
 
-        secondDoor.Rename($"Door {Guid.CreateVersion7()}", DateTimeOffset.UtcNow);
+        secondDoor.Update($"Door {Guid.CreateVersion7()}", null, DateTimeOffset.UtcNow);
         var conflict = await Assert.ThrowsAsync<ConflictException>(() => second.SaveChangesAsync(Ct));
 
         Assert.Equal(ConcurrencyErrors.Conflict, conflict.Error);

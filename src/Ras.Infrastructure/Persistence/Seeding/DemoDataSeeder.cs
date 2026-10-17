@@ -45,9 +45,9 @@ internal sealed class DemoDataSeeder(string demoPassword)
         var now = TimeProvider.System.GetUtcNow();
         var tenant = Tenant.Create(TenantName, now);
 
-        var mainEntrance = CreateDoor(tenant, "Main entrance", "lock-main-01", now);
-        var storageRoom = CreateDoor(tenant, "Storage room", "lock-storage-01", now);
-        var serverRoom = CreateDoor(tenant, "Server room", "lock-offline-01", now);
+        var mainEntrance = Door.Create(tenant.Id, "Main entrance", now, "lock-main-01");
+        var storageRoom = Door.Create(tenant.Id, "Storage room", now, "lock-storage-01");
+        var serverRoom = Door.Create(tenant.Id, "Server room", now, "lock-offline-01");
 
         var staff = AppRole.Create(tenant.Id, "Staff", "Everyday access to the office.", now);
         Ensure(staff.AttachDoor(mainEntrance));
@@ -92,13 +92,6 @@ internal sealed class DemoDataSeeder(string demoPassword)
         context.AddRange(tenant, mainEntrance, storageRoom, serverRoom, staff, management, admin, manager, employee, former);
         context.AddRange(credentials);
         context.AddRange(events);
-    }
-
-    private static Door CreateDoor(Tenant tenant, string name, string lockId, DateTimeOffset now)
-    {
-        var door = Door.Create(tenant.Id, name, now);
-        Ensure(door.AssignLock(lockId, now));
-        return door;
     }
 
     private UserCredentials CreateCredentials(User user, string email)

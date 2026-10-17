@@ -28,8 +28,7 @@ public class GetMyDoorsHandlerTests
     [Fact]
     public async Task Handle_ActiveUser_ReturnsMappedDoors()
     {
-        var withLock = Door.Create(_tenantId, "Main entrance", _fixedTime);
-        withLock.AssignLock("lock-main-01", _fixedTime);
+        var withLock = Door.Create(_tenantId, "Main entrance", _fixedTime, "lock-main-01");
         var withoutLock = Door.Create(_tenantId, "Storage room", _fixedTime);
         var doors = new FakeDoorReadOnlyRepository([withLock, withoutLock]);
 
@@ -90,6 +89,6 @@ public class GetMyDoorsHandlerTests
 
         public Task<bool> NameExistsAsync(Guid tenantId, string name, Guid? excludeDoorId, CancellationToken ct) => throw new NotSupportedException();
 
-        public Task<bool> LockIdExistsAsync(string lockId, CancellationToken ct) => throw new NotSupportedException();
+        public Task<bool> LockIdExistsAsync(string lockId, Guid? excludeDoorId, CancellationToken ct) => throw new NotSupportedException();
     }
 }

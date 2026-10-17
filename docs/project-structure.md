@@ -34,8 +34,7 @@ ras/
 │   │   │   │   ├── Commands/
 │   │   │   │   │   ├── OpenDoor/         # OpenDoorCommand, OpenDoorHandler, OpenDoorValidator
 │   │   │   │   │   ├── CreateDoor/       # admin only: unique live name per tenant, a lock on one door at most
-│   │   │   │   │   ├── RenameDoor/
-│   │   │   │   │   ├── AssignLock/
+│   │   │   │   │   ├── UpdateDoor/       # PUT /doors/{id}: name and lock in one command (null lock = keep it)
 │   │   │   │   │   └── DeleteDoor/       # soft delete: hidden everywhere, history kept
 │   │   │   │   ├── Queries/
 │   │   │   │   │   ├── GetDoors/         # admin only: the tenant's live doors

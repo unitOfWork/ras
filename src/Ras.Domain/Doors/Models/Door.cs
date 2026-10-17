@@ -18,27 +18,22 @@ public sealed class Door : Entity
 
     public bool IsDeleted => DeletedAt is not null;
 
-    public static Door Create(Guid tenantId, string name, DateTimeOffset createdAt)
+    public static Door Create(Guid tenantId, string name, DateTimeOffset createdAt, string? lockId = null)
     {
         if (tenantId == Guid.Empty)
         {
             throw new DomainException("Door tenant is required.");
         }
 
-        if (string.IsNullOrWhiteSpace(name))
-        {
-            throw new DomainException("Door name is required.");
-        }
-
-        return new Door { TenantId = tenantId, Name = name.Trim(), CreatedAt = createdAt, UpdatedAt = createdAt };
+        EnsureValid(name, lockId);
+        return new Door { TenantId = tenantId, Name = name.Trim(), LockId = lockId?.Trim(), CreatedAt = createdAt, UpdatedAt = createdAt };
     }
 
-    public Result Rename(string name, DateTimeOffset now)
+    // Every editable field in one call (Open/Closed: a new field extends this method, not the API surface).
+    // A null lock keeps the current one: a lock is never removed.
+    public Result Update(string name, string? lockId, DateTimeOffset now)
     {
-        if (string.IsNullOrWhiteSpace(name))
-        {
-            throw new DomainException("Door name is required.");
-        }
+        EnsureValid(name, lockId);
 
         if (IsDeleted)
         {
@@ -46,23 +41,7 @@ public sealed class Door : Entity
         }
 
         Name = name.Trim();
-        UpdatedAt = now;
-        return Result.Success();
-    }
-
-    public Result AssignLock(string lockId, DateTimeOffset now)
-    {
-        if (string.IsNullOrWhiteSpace(lockId))
-        {
-            throw new DomainException("Lock id is required.");
-        }
-
-        if (IsDeleted)
-        {
-            return Result.Failure(DoorErrors.Deleted);
-        }
-
-        LockId = lockId.Trim();
+        LockId = lockId?.Trim() ?? LockId;
         UpdatedAt = now;
         return Result.Success();
     }
@@ -86,5 +65,18 @@ public sealed class Door : Entity
         }
 
         return LockId is null ? Result.Failure(DoorErrors.NoLockInstalled) : Result.Success();
+    }
+
+    private static void EnsureValid(string name, string? lockId)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            throw new DomainException("Door name is required.");
+        }
+
+        if (lockId is not null && string.IsNullOrWhiteSpace(lockId))
+        {
+            throw new DomainException("Lock id can't be blank.");
+        }
     }
 }

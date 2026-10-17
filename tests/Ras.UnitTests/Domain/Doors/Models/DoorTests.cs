@@ -8,15 +8,25 @@ public class DoorTests
     private static readonly DateTimeOffset _createdAt = new(2026, 1, 1, 9, 0, 0, TimeSpan.Zero);
 
     [Fact]
-    public void Rename_DeletedDoor_FailsWithDeletedAndKeepsName()
+    public void Update_DeletedDoor_FailsWithDeletedAndKeepsNameAndLock()
     {
-        var door = Door.Create(Guid.CreateVersion7(), "Main entrance", _createdAt);
+        var door = Door.Create(Guid.CreateVersion7(), "Main entrance", _createdAt, "lock-main-01");
         door.Delete(_createdAt.AddDays(1));
 
-        var result = door.Rename("Lobby", _createdAt.AddDays(2));
+        var result = door.Update("Lobby", "lock-lobby-01", _createdAt.AddDays(2));
 
         Assert.Equal(DoorErrors.Deleted, result.Error);
-        Assert.Equal("Main entrance", door.Name);
+        Assert.Equal(("Main entrance", "lock-main-01"), (door.Name, door.LockId));
+    }
+
+    [Fact]
+    public void Update_NullLock_KeepsTheCurrentLock()
+    {
+        var door = Door.Create(Guid.CreateVersion7(), "Main entrance", _createdAt, "lock-main-01");
+
+        door.Update("Lobby", null, _createdAt.AddDays(1));
+
+        Assert.Equal(("Lobby", "lock-main-01"), (door.Name, door.LockId));
     }
 
     [Fact]

@@ -29,8 +29,8 @@ internal sealed class DoorRepository(AppDbContext dbContext) : IDoorRepository
         dbContext.Doors.AnyAsync(door => door.TenantId == tenantId && door.Name == name && door.Id != excludeDoorId, ct);
 
     // Past the query filter, like the unique index on lock_id: otherwise a deleted door's lock passes the check and the insert fails.
-    public Task<bool> LockIdExistsAsync(string lockId, CancellationToken ct) =>
-        dbContext.Doors.IgnoreQueryFilters().AnyAsync(door => door.LockId == lockId, ct);
+    public Task<bool> LockIdExistsAsync(string lockId, Guid? excludeDoorId, CancellationToken ct) =>
+        dbContext.Doors.IgnoreQueryFilters().AnyAsync(door => door.LockId == lockId && door.Id != excludeDoorId, ct);
 
     public async Task<IReadOnlyList<Door>> GetByIdsAsync(Guid tenantId, IReadOnlyCollection<Guid> ids, CancellationToken ct) =>
         await dbContext.Doors.Where(door => door.TenantId == tenantId && ids.Contains(door.Id)).ToListAsync(ct);

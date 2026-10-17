@@ -34,8 +34,7 @@ public class OpenDoorHandlerTests
 
     public OpenDoorHandlerTests()
     {
-        _door = Door.Create(_tenantId, "Main entrance", _fixedTime);
-        _door.AssignLock("lock-main-01", _fixedTime);
+        _door = Door.Create(_tenantId, "Main entrance", _fixedTime, "lock-main-01");
 
         // A real grant chain: the user has the role and the role has the door, so the test breaks if roles stop loading.
         _role = AppRole.Create(_tenantId, "Staff", null, _fixedTime);
@@ -109,8 +108,7 @@ public class OpenDoorHandlerTests
     [Fact]
     public async Task Handle_DoorOfAnotherTenant_Returns404WithoutEvent()
     {
-        var otherTenantDoor = Door.Create(Guid.CreateVersion7(), "Their entrance", _fixedTime);
-        otherTenantDoor.AssignLock("lock-theirs-01", _fixedTime);
+        var otherTenantDoor = Door.Create(Guid.CreateVersion7(), "Their entrance", _fixedTime, "lock-theirs-01");
 
         var result = await Handle(otherTenantDoor.Id, new FakeLockGateway(Result.Success()), otherTenantDoor);
 
@@ -184,7 +182,7 @@ public class OpenDoorHandlerTests
 
         public Task<bool> NameExistsAsync(Guid tenantId, string name, Guid? excludeDoorId, CancellationToken ct) => throw new NotSupportedException();
 
-        public Task<bool> LockIdExistsAsync(string lockId, CancellationToken ct) => throw new NotSupportedException();
+        public Task<bool> LockIdExistsAsync(string lockId, Guid? excludeDoorId, CancellationToken ct) => throw new NotSupportedException();
 
         public Task<IReadOnlyList<Door>> GetByIdsAsync(Guid tenantId, IReadOnlyCollection<Guid> ids, CancellationToken ct) => throw new NotSupportedException();
 

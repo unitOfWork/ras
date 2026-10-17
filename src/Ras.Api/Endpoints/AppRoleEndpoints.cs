@@ -9,7 +9,7 @@ using Ras.Application.Features.AppRoles.Queries.GetAppRoles;
 namespace Ras.Api.Endpoints;
 
 /// <summary>
-/// Endpoint only reserved for admins, only admins can manage roles
+/// Manage app roles and their associated doors. Only admins can manage app roles and attach/detach doors to them.
 /// </summary>
 
 internal static class AppRoleEndpoints

@@ -98,12 +98,7 @@ public class DoorAccessPolicyTests
         Assert.Equal(DoorErrors.AccessNotGranted, result.Error);
     }
 
-    private static Door CreateDoorWithLock(Guid tenantId)
-    {
-        var door = Door.Create(tenantId, "Main entrance", _fixedTime);
-        Assert.True(door.AssignLock("lock-001", _fixedTime).IsSuccess);
-        return door;
-    }
+    private static Door CreateDoorWithLock(Guid tenantId) => Door.Create(tenantId, "Main entrance", _fixedTime, "lock-001");
 
     private AppRole CreateRoleGranting(Door door)
     {
