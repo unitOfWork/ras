@@ -13,8 +13,8 @@ using Ras.Domain.Users.Repositories;
 using Ras.Infrastructure.Identity;
 using Ras.Infrastructure.Locks;
 using Ras.Infrastructure.Persistence;
-using Ras.Infrastructure.Persistence.Repositories;
 using Ras.Infrastructure.Persistence.Data.Seeders;
+using Ras.Infrastructure.Persistence.Repositories;
 
 namespace Ras.Infrastructure;
 

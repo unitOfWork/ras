@@ -11,8 +11,7 @@ using Ras.Infrastructure.Identity;
 namespace Ras.Infrastructure.Persistence.Data.Seeders;
 
 /// <summary>
-/// Demo tenant with doors, roles, users (with their login credentials) and a few events, built through the domain factories.
-/// Runs from EF Core's seeding hook (after migrations) and is idempotent: it does nothing if the demo tenant exists.
+/// Seeder for the DemoData : Synchronous is for docker + migrations, asynchronous is for Integration tests
 /// </summary>
 internal sealed class DemoSeeder(string demoPassword)
 {

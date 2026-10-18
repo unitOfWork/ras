@@ -10,6 +10,7 @@ using Ras.Domain.Doors.Models;
 using Ras.Domain.Events.Models;
 using Ras.Domain.Tenants.Models;
 using Ras.Infrastructure.Persistence;
+using Ras.Infrastructure.Persistence.Errors;
 using Ras.IntegrationTests.Common;
 using Xunit;
 

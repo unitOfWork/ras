@@ -1,6 +1,6 @@
 using Ras.Domain.Common;
 
-namespace Ras.Infrastructure.Persistence;
+namespace Ras.Infrastructure.Persistence.Errors;
 
 /// <summary>
 /// Conflicts detected only when saving, when no feature-specific error applies.

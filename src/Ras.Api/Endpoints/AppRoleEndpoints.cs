@@ -1,8 +1,8 @@
 using MediatR;
 using Ras.Api.Middleware;
 using Ras.Api.Models;
-using Ras.Application.Features.AppRoles.Commands.CreateAppRole;
 using Ras.Application.Features.AppRoles.Commands.AttachDoor;
+using Ras.Application.Features.AppRoles.Commands.CreateAppRole;
 using Ras.Application.Features.AppRoles.Commands.DetachDoor;
 using Ras.Application.Features.AppRoles.Models;
 using Ras.Application.Features.AppRoles.Queries.GetAppRoles;

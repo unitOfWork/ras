@@ -3,7 +3,7 @@ using Ras.Domain.Common;
 using Ras.Domain.Doors.Models;
 using Ras.Domain.Users.Models;
 
-namespace Ras.Infrastructure.Persistence;
+namespace Ras.Infrastructure.Persistence.Errors;
 
 /// <summary>
 /// The error a unique-index violation reports: the same one the handler's own check returns, so a race lost at save time

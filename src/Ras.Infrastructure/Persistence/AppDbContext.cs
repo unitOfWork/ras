@@ -9,6 +9,7 @@ using Ras.Domain.Doors.Models;
 using Ras.Domain.Events.Models;
 using Ras.Domain.Tenants.Models;
 using Ras.Infrastructure.Identity;
+using Ras.Infrastructure.Persistence.Errors;
 
 namespace Ras.Infrastructure.Persistence;
 
@@ -45,7 +46,6 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
-        // Identity's mapping first, so the configurations below can rename its tables and indexes.
         base.OnModelCreating(builder);
         builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
     }
