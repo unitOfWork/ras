@@ -7,14 +7,8 @@ using Ras.Domain.Users.Models;
 
 namespace Ras.Application.Features.Events.Queries.GetEventHistory;
 
-public sealed record GetEventHistoryQuery(
-    Guid? DoorId,
-    Guid? UserId,
-    string? Outcome,
-    DateTimeOffset? From,
-    DateTimeOffset? To,
-    string? Cursor,
-    int Limit = 50) : IRequest<Result<PagedResult<EventHistoryItem>>>, IRequiresSystemRole
+public sealed record GetEventHistoryQuery(Guid? DoorId, Guid? UserId, string? Outcome, DateTimeOffset? From, DateTimeOffset? To, string? Cursor, int Limit = 50) :
+    IRequest<Result<PagedResult<EventHistoryDto>>>, IRequiresSystemRole
 {
     SystemRole IRequiresSystemRole.RequiredRole => SystemRole.Admin;
 }

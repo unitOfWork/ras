@@ -155,8 +155,8 @@ public class EventsTests(RasApiFactory factory)
         Assert.True(problem.GetProperty("errors").TryGetProperty(key, out _));
     }
 
-    private static async Task<PagedResult<EventHistoryItem>> GetPageAsync(HttpClient admin, string query) =>
-        (await admin.GetFromJsonAsync<PagedResult<EventHistoryItem>>($"/api/v1/events?{query}", Ct))!;
+    private static async Task<PagedResult<EventHistoryDto>> GetPageAsync(HttpClient admin, string query) =>
+        (await admin.GetFromJsonAsync<PagedResult<EventHistoryDto>>($"/api/v1/events?{query}", Ct))!;
 
     // ISO 8601 with its "+00:00" offset, escaped for the query string.
     private static string Time(DateTimeOffset time) => Uri.EscapeDataString(time.ToString("O", CultureInfo.InvariantCulture));

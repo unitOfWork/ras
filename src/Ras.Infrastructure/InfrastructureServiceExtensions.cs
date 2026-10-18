@@ -5,7 +5,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Ras.Application.Common.Ports;
 using Ras.Application.Features.Doors.Ports;
-using Ras.Application.Features.Events.Ports;
 using Ras.Application.Features.Identity.Ports;
 using Ras.Application.Features.Users.Ports;
 using Ras.Domain.AppRoles.Repositories;
@@ -55,7 +54,7 @@ public static class InfrastructureServiceExtensions
         services.AddScoped<IAppRoleRepository, AppRoleRepository>();
         services.AddScoped<IAppRoleReadOnlyRepository, AppRoleRepository>();
         services.AddScoped<IAccessEventRepository, AccessEventRepository>();
-        services.AddScoped<IEventHistoryReader, EventHistoryReader>();
+        services.AddScoped<IAccessEventReadOnlyRepository, AccessEventRepository>();
         services.AddScoped<IUserListReader, UserListReader>();
 
         services.Configure<LockOptions>(configuration.GetSection(LockOptions.SectionName));

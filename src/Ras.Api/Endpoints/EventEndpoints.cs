@@ -7,7 +7,7 @@ using Ras.Application.Features.Events.Queries.GetEventHistory;
 namespace Ras.Api.Endpoints;
 
 /// <summary>
-/// Get the history of events for the tenant. Only admins can access this endpoint.
+/// Get the history of access events for the tenant. Only admins can access this endpoint.
 /// </summary>
 internal static class EventEndpoints
 {
@@ -23,7 +23,7 @@ internal static class EventEndpoints
         .WithName("GetEventHistory")
         .WithSummary("List the event history")
         .WithDescription("Admin only (403). 400 if a filter, the cursor or the limit is invalid; a door or user of another company gives an empty list.")
-        .Produces<PagedResult<EventHistoryItem>>(StatusCodes.Status200OK)
+        .Produces<PagedResult<EventHistoryDto>>(StatusCodes.Status200OK)
         .ProducesValidationProblem() // Status 400
         .ProducesProblem(StatusCodes.Status401Unauthorized)
         .ProducesProblem(StatusCodes.Status403Forbidden);

@@ -9,7 +9,6 @@ internal sealed class GetEventHistoryValidator : AbstractValidator<GetEventHisto
 
     public GetEventHistoryValidator()
     {
-        // By name only: Enum.TryParse would also accept "1".
         RuleFor(query => query.Outcome)
             .Must(outcome => outcome is null || _outcomes.Contains(outcome, StringComparer.OrdinalIgnoreCase))
             .WithMessage($"'Outcome' must be one of: {string.Join(", ", _outcomes)}.");

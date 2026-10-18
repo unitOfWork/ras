@@ -207,6 +207,10 @@ public class OpenDoorHandlerTests
         public List<AccessEvent> Added { get; } = [];
 
         public void Add(AccessEvent accessEvent) => Added.Add(accessEvent);
+
+        public Task<IReadOnlyList<AccessEventDetails>> GetEventHistoryPageAsync(
+            Guid tenantId, EventHistoryFilter filter, (DateTimeOffset OccurredAt, Guid Id)? after, int limit, CancellationToken ct) =>
+            throw new NotSupportedException();
     }
 
     private sealed class FakeUnitOfWork : IUnitOfWork

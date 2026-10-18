@@ -14,8 +14,8 @@ ras/
 │   │   │   ├── Models/                   # Door, DoorErrors
 │   │   │   └── Repositories/             # IDoorReadOnlyRepository (queries, AsNoTracking), IDoorRepository : IDoorReadOnlyRepository
 │   │   ├── Events/
-│   │   │   ├── Models/                   # AccessEvent, Enums.cs (EventOutcome)
-│   │   │   └── Repositories/             # IAccessEventRepository
+│   │   │   ├── Models/                   # AccessEvent, Enums.cs (EventOutcome), AccessEventDetails + EventHistoryFilter (event history query)
+│   │   │   └── Repositories/             # IAccessEventReadOnlyRepository (GetEventHistoryPageAsync, AsNoTracking), IAccessEventRepository : IAccessEventReadOnlyRepository (Add)
 │   │   └── Common/                       # base Entity, Result, Error
 │   │
 │   ├── Ras.Application/                  # use cases, grouped by feature (vertical slices, AirLake layout)
@@ -64,8 +64,8 @@ ras/
 │   │   │   └── Events/                   # admin only
 │   │   │       ├── Queries/
 │   │   │       │   └── GetEventHistory/  # query, handler, validator, EventHistoryCursor (keyset cursor, base64url)
-│   │   │       ├── Models/               # EventHistoryItem
-│   │   │       └── Ports/                # IEventHistoryReader (read model, implemented in Infrastructure), EventHistoryFilter
+│   │   │       ├── Models/               # EventHistoryDto
+│   │   │       └── Mappings/             # EventsMappingProfile (AccessEventDetails → EventHistoryDto)
 │   │   ├── Common/                       # shared by every feature
 │   │   │   ├── Behaviors/                # MediatR pipeline: SystemRoleBehavior, then ValidationBehavior
 │   │   │   ├── Helpers/                  # ResultFailure (builds a failed Result<T>), ValidationKeys (camelCase error keys)
@@ -75,7 +75,7 @@ ras/
 │   │   └── Security/                     # RasClaims: custom claim names in the token
 │   │
 │   ├── Ras.Infrastructure/               # adapters
-│   │   ├── Persistence/                  # DbContext (unique/xmin violations → ConflictException, UniqueIndexErrors), EF Core configurations, migrations, Partitioning (monthly partitions), Seeding (demo data), repository implementations, Readers (EventHistoryReader, UserListReader)
+│   │   ├── Persistence/                  # DbContext (unique/xmin violations → ConflictException, UniqueIndexErrors), EF Core configurations, migrations, Partitioning (monthly partitions), Seeding (demo data), repository implementations, Readers (UserListReader)
 │   │   ├── Locks/                        # SimulatedLockGateway
 │   │   └── Identity/                     # ASP.NET Core Identity: UserCredentials, CredentialsService; the token's claims: RasClaimsPrincipalFactory writes them, ClaimsIdentityProvider (IIdentityProvider) reads them
 │   │
