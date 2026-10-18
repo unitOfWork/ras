@@ -23,17 +23,15 @@ internal sealed class CreateAppRoleHandler(IIdentityProvider identity, IAppRoleR
             return Result.Failure<AppRoleDto>(AppRoleErrors.NameTaken);
         }
 
-        // Unknown, other-company and deleted doors are all simply missing: one of them is enough to save nothing.
-        var granted = await doorRepository.GetByIdsAsync(tenantId, request.DoorIds, ct);
-        if (granted.Count != request.DoorIds.Count)
+        var doors = await doorRepository.GetByIdsAsync(tenantId, request.DoorIds, ct);
+        if (doors.Count != request.DoorIds.Count)
         {
             return Result.Failure<AppRoleDto>(DoorErrors.NotFound);
         }
 
         var role = AppRole.Create(tenantId, name, request.Description, timeProvider.GetUtcNow());
-        foreach (var door in granted)
+        foreach (var door in doors)
         {
-            // Same tenant and live, so this can't fail.
             role.AttachDoor(door);
         }
 

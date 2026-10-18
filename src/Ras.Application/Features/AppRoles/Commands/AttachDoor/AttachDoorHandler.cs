@@ -25,7 +25,6 @@ internal sealed class AttachDoorHandler(IIdentityProvider identity, IAppRoleRepo
             return Result.Failure(DoorErrors.NotFound);
         }
 
-        // Same tenant and live (the query filter hides deleted doors), so this can't fail; already attached is a no-op.
         role.AttachDoor(door);
         await unitOfWork.SaveChangesAsync(ct);
         return Result.Success();

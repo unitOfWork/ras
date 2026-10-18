@@ -17,7 +17,6 @@ internal sealed class DetachDoorHandler(IIdentityProvider identity, IAppRoleRepo
             return Result.Failure(AppRoleErrors.NotFound);
         }
 
-        // The door isn't loaded: a door that isn't attached (unknown, deleted, other tenant) is simply a no-op.
         role.DetachDoor(request.DoorId);
         await unitOfWork.SaveChangesAsync(ct);
         return Result.Success();
