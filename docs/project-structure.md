@@ -86,7 +86,7 @@ ras/
 │       └── Program.cs
 │
 ├── tests/
-│   ├── Ras.UnitTests/                    # domain rules, Result, error mapping, exception handler, validation behavior, partition SQL
+│   ├── Ras.UnitTests/                    # domain rules and tricky logic only: event history cursor, pipeline behaviors, lock timeout, exception handler, two login/refresh rules
 │   └── Ras.IntegrationTests/             # WebApplicationFactory + Testcontainers (PostgreSQL)
 │       ├── Common/                       # RasApiFactory: one container per run, LoginAsync, CreateClientAs, QueryDbAsync
 │       └── Features/                     # one class per feature (IdentityTests, DoorsTests), mirroring Ras.Application/Features

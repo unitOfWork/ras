@@ -76,7 +76,7 @@ Clean Architecture, with vertical slices in the Application layer and ports & ad
 | `Ras.Application` | Use cases, grouped by feature |
 | `Ras.Infrastructure` | EF Core, ASP.NET Core Identity, simulated lock |
 | `Ras.Api` | Minimal API host |
-| `Ras.UnitTests` | Domain and handler tests |
+| `Ras.UnitTests` | Domain rules and tricky logic |
 | `Ras.IntegrationTests` | API tests against a real PostgreSQL |
 
 See [docs/project-structure.md](docs/project-structure.md) for the full folder structure.
