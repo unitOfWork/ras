@@ -9,6 +9,7 @@ using Ras.Domain.Users.Repositories;
 
 namespace Ras.Application.Features.Users.Commands.CreateUser;
 
+// No UoW since Identity's UserManager.CreateAsync() is transactional.
 internal sealed class CreateUserHandler(IIdentityProvider identity, IUserRepository userRepository, ICredentialsService credentialsService, TimeProvider timeProvider, IMapper mapper)
     : IRequestHandler<CreateUserCommand, Result<UserDto>>
 {

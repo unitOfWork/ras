@@ -17,7 +17,6 @@ internal sealed class DeactivateUserHandler(IIdentityProvider identity, IUserRep
             return Result.Failure(UserErrors.NotFound);
         }
 
-        // An admin locking themselves out could leave the company without one.
         if (user.Id == identity.UserId)
         {
             return Result.Failure(UserErrors.CannotDeactivateSelf);

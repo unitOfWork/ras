@@ -17,7 +17,6 @@ internal sealed class DetachRoleHandler(IIdentityProvider identity, IUserReposit
             return Result.Failure(UserErrors.NotFound);
         }
 
-        // The role isn't loaded: one the user doesn't have (unknown, other tenant) is simply a no-op.
         user.DetachRole(request.AppRoleId);
         await unitOfWork.SaveChangesAsync(ct);
         return Result.Success();

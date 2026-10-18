@@ -18,14 +18,12 @@ internal sealed class AttachRoleHandler(IIdentityProvider identity, IUserReposit
             return Result.Failure(UserErrors.NotFound);
         }
 
-        // Only read: the user, not the role, changes.
         var role = (await appRoleRepository.GetByIdsAsync(identity.TenantId, [request.AppRoleId], ct)).SingleOrDefault();
         if (role is null)
         {
             return Result.Failure(UserErrors.RoleNotFound);
         }
 
-        // Same tenant, so this can't fail; already attached is a no-op.
         user.AttachRole(role);
         await unitOfWork.SaveChangesAsync(ct);
         return Result.Success();
