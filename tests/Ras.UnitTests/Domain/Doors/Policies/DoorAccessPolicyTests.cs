@@ -55,7 +55,7 @@ public class DoorAccessPolicyTests
         var door = CreateDoorWithLock(_tenantId);
         var role = CreateRoleGranting(door);
         var user = CreateUserWith(role);
-        door.Delete(_fixedTime);
+        door.SoftDelete(_fixedTime);
 
         var result = DoorAccessPolicy.CanOpen(user, door, [role]);
 

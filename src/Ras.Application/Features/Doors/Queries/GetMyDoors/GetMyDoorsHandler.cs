@@ -16,7 +16,6 @@ internal sealed class GetMyDoorsHandler(IIdentityProvider identity, IUserReposit
         var tenantId = identity.TenantId;
         var userId = identity.UserId;
 
-        // The token proved this user exists in this tenant: not finding them is a bug.
         var user = await userRepository.GetByIdAsync(tenantId, userId, ct)
             ?? throw new InvalidOperationException($"Authenticated user {userId} was not found in tenant {tenantId}.");
 
@@ -26,7 +25,7 @@ internal sealed class GetMyDoorsHandler(IIdentityProvider identity, IUserReposit
             return Result.Failure<IReadOnlyList<MyDoorDto>>(active.Error);
         }
 
-        var openable = await doorRepository.GetOpenableByUserAsync(tenantId, userId, ct);
+        var openable = await doorRepository.GetUserDoorsAsync(tenantId, userId, ct);
         return Result.Success(mapper.Map<IReadOnlyList<MyDoorDto>>(openable));
     }
 }

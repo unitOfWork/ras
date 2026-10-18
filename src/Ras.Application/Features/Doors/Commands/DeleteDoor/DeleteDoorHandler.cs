@@ -17,7 +17,7 @@ internal sealed class DeleteDoorHandler(IIdentityProvider identity, IDoorReposit
             return Result.Failure(DoorErrors.NotFound);
         }
 
-        door.Delete(timeProvider.GetUtcNow());
+        door.SoftDelete(timeProvider.GetUtcNow());
         await unitOfWork.SaveChangesAsync(ct);
         return Result.Success();
     }

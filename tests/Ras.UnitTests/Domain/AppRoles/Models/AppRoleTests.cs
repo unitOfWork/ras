@@ -41,7 +41,7 @@ public class AppRoleTests
     {
         var role = CreateRole();
         var door = Door.Create(_tenantId, "Storage room", _fixedTime);
-        door.Delete(_fixedTime);
+        door.SoftDelete(_fixedTime);
 
         var result = role.AttachDoor(door);
 

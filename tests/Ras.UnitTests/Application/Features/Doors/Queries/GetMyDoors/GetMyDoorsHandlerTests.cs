@@ -79,7 +79,7 @@ public class GetMyDoorsHandlerTests
     {
         public List<(Guid TenantId, Guid UserId)> Queries { get; } = [];
 
-        public Task<IReadOnlyList<Door>> GetOpenableByUserAsync(Guid tenantId, Guid userId, CancellationToken ct)
+        public Task<IReadOnlyList<Door>> GetUserDoorsAsync(Guid tenantId, Guid userId, CancellationToken ct)
         {
             Queries.Add((tenantId, userId));
             return Task.FromResult(doors);

@@ -176,7 +176,7 @@ public class OpenDoorHandlerTests
         public Task<Door?> GetByIdAsync(Guid tenantId, Guid doorId, CancellationToken ct) =>
             Task.FromResult(doors.SingleOrDefault(door => door.TenantId == tenantId && door.Id == doorId));
 
-        public Task<IReadOnlyList<Door>> GetOpenableByUserAsync(Guid tenantId, Guid userId, CancellationToken ct) => throw new NotSupportedException();
+        public Task<IReadOnlyList<Door>> GetUserDoorsAsync(Guid tenantId, Guid userId, CancellationToken ct) => throw new NotSupportedException();
 
         public Task<IReadOnlyList<Door>> GetAllAsync(Guid tenantId, CancellationToken ct) => throw new NotSupportedException();
 

@@ -13,11 +13,11 @@ internal sealed class DoorRepository(AppDbContext dbContext) : IDoorRepository
         dbContext.Doors.SingleOrDefaultAsync(door => door.TenantId == tenantId && door.Id == doorId, ct);
 
     // door ← app_role_doors ← user_app_roles of the user. Roles are always of the user's tenant, so the door's tenant is enough.
-    public async Task<IReadOnlyList<Door>> GetOpenableByUserAsync(Guid tenantId, Guid userId, CancellationToken ct) =>
+    public async Task<IReadOnlyList<Door>> GetUserDoorsAsync(Guid tenantId, Guid userId, CancellationToken ct) =>
         await dbContext.Doors.AsNoTracking()
             .Where(door => door.TenantId == tenantId && door.DeletedAt == null
-                && dbContext.Set<AppRoleDoor>().Any(grant => grant.DoorId == door.Id
-                    && dbContext.Set<UserAppRole>().Any(userRole => userRole.UserId == userId && userRole.AppRoleId == grant.AppRoleId)))
+                && dbContext.Set<AppRoleDoor>().Any(roleDoor => roleDoor.DoorId == door.Id
+                    && dbContext.Set<UserAppRole>().Any(userRole => userRole.UserId == userId && userRole.AppRoleId == roleDoor.AppRoleId)))
             .OrderBy(door => door.Name)
             .ToListAsync(ct);
 

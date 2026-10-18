@@ -46,7 +46,7 @@ public sealed class Door : Entity
         return Result.Success();
     }
 
-    public void Delete(DateTimeOffset now)
+    public void SoftDelete(DateTimeOffset now)
     {
         if (IsDeleted)
         {
