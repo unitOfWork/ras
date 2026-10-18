@@ -8,13 +8,13 @@ using Ras.Domain.Tenants.Models;
 using Ras.Domain.Users.Models;
 using Ras.Infrastructure.Identity;
 
-namespace Ras.Infrastructure.Persistence.Seeding;
+namespace Ras.Infrastructure.Persistence.Data.Seeders;
 
 /// <summary>
 /// Demo tenant with doors, roles, users (with their login credentials) and a few events, built through the domain factories.
 /// Runs from EF Core's seeding hook (after migrations) and is idempotent: it does nothing if the demo tenant exists.
 /// </summary>
-internal sealed class DemoDataSeeder(string demoPassword)
+internal sealed class DemoSeeder(string demoPassword)
 {
     public const string TenantName = "Salto Demo Office";
 
@@ -74,7 +74,6 @@ internal sealed class DemoDataSeeder(string demoPassword)
             CreateCredentials(former, "former@salto-demo.com"),
         ];
 
-        // Spread over the last days, but never before the 1st, so every event lands in the current month's partition.
         var monthStart = new DateTimeOffset(now.Year, now.Month, 1, 0, 0, 0, TimeSpan.Zero);
         var step = TimeSpan.FromTicks(Math.Min(TimeSpan.FromDays(1).Ticks, (now - monthStart).Ticks / 7));
         DateTimeOffset At(int stepsAgo) => now - (step * stepsAgo);
@@ -94,6 +93,7 @@ internal sealed class DemoDataSeeder(string demoPassword)
         context.AddRange(events);
     }
 
+    // Factory to create credentials
     private UserCredentials CreateCredentials(User user, string email)
     {
         var credentials = new UserCredentials

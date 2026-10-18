@@ -9,7 +9,7 @@ using Ras.Infrastructure.Persistence;
 
 #nullable disable
 
-namespace Ras.Infrastructure.Persistence.Migrations
+namespace Ras.Infrastructure.Persistence.Data.Migrations
 {
     [DbContext(typeof(AppDbContext))]
     [Migration("20261016133101_InitialCreate")]

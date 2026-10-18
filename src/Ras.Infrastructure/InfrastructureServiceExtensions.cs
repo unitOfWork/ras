@@ -14,7 +14,7 @@ using Ras.Infrastructure.Identity;
 using Ras.Infrastructure.Locks;
 using Ras.Infrastructure.Persistence;
 using Ras.Infrastructure.Persistence.Repositories;
-using Ras.Infrastructure.Persistence.Seeding;
+using Ras.Infrastructure.Persistence.Data.Seeders;
 
 namespace Ras.Infrastructure;
 
@@ -29,7 +29,7 @@ public static class InfrastructureServiceExtensions
             ?? throw new InvalidOperationException("Connection string 'Default' is not configured.");
 
         var seeder = configuration.GetValue<bool>("Seeding:DemoData")
-            ? new DemoDataSeeder(configuration["Seeding:DemoPassword"]
+            ? new DemoSeeder(configuration["Seeding:DemoPassword"]
                 ?? throw new InvalidOperationException("Seeding:DemoPassword is required when Seeding:DemoData is true."))
             : null;
 

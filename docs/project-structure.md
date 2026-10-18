@@ -71,7 +71,7 @@ ras/
 │   │   │   └── Security/                 # IRequiresSystemRole: marks a request with the system role it needs
 │   │
 │   ├── Ras.Infrastructure/               # adapters
-│   │   ├── Persistence/                  # DbContext (unique/xmin violations → ConflictException, UniqueIndexErrors, ConcurrencyErrors), EF Core configurations, migrations, Partitioning (monthly partitions), Seeding (demo data), repository implementations
+│   │   ├── Persistence/                  # DbContext (unique/xmin violations → ConflictException, UniqueIndexErrors, ConcurrencyErrors), EF Core configurations, Data (Migrations; Seeders: DemoSeeder), Partitioning (monthly partitions), repository implementations
 │   │   ├── Locks/                        # SimulatedLockGateway
 │   │   └── Identity/                     # ASP.NET Core Identity: UserCredentials, CredentialsService; the token's claims: RasClaims (claim names), RasClaimsPrincipalFactory writes them, ClaimsIdentityProvider (IIdentityProvider) reads them
 │   │

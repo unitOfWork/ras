@@ -5,7 +5,7 @@ using Ras.Infrastructure.Persistence.Partitioning;
 
 #nullable disable
 
-namespace Ras.Infrastructure.Persistence.Migrations
+namespace Ras.Infrastructure.Persistence.Data.Migrations
 {
     /// <inheritdoc />
     public partial class InitialCreate : Migration
