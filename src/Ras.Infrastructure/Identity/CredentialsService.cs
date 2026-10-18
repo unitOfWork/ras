@@ -23,7 +23,7 @@ internal sealed class CredentialsService(
 
     // Every failure returns the same error, so a caller cannot learn whether an email exists or is locked out.
     // UserManager has no CancellationToken overloads; it uses its own (none).
-    public async Task<Result<Guid>> GetCredentialsIdAsync(string email, string password, CancellationToken ct)
+    public async Task<Result<Guid>> ValidateCredentialsAsync(string email, string password, CancellationToken ct)
     {
         var credentials = await UserManager.FindByEmailAsync(email);
         if (credentials is null)

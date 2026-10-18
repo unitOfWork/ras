@@ -7,7 +7,7 @@ namespace Ras.Application.Features.Identity.Ports;
 /// </summary>
 public interface ICredentialsService
 {
-    Task<Result<Guid>> GetCredentialsIdAsync(string email, string password, CancellationToken ct);
+    Task<Result<Guid>> ValidateCredentialsAsync(string email, string password, CancellationToken ct);
     Task<Result<Guid>> ValidateRefreshTokenAsync(string refreshToken, CancellationToken ct);
     Task IssueTokensAsync(Guid userId, CancellationToken ct);
     Task<Result> CreateAsync(Guid userId, string email, string password, CancellationToken ct);

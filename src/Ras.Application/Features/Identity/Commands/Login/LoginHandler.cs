@@ -9,7 +9,7 @@ internal sealed class LoginHandler(ICredentialsService credentialsService, IUser
 {
     public async Task<Result<Guid>> Handle(LoginCommand request, CancellationToken ct)
     {
-        var credentials = await credentialsService.GetCredentialsIdAsync(request.Email, request.Password, ct);
+        var credentials = await credentialsService.ValidateCredentialsAsync(request.Email, request.Password, ct);
         if (credentials.IsFailure)
         {
             return credentials;

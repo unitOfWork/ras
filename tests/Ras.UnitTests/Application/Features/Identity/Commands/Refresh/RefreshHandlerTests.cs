@@ -56,7 +56,7 @@ public class RefreshHandlerTests
     {
         public int IssueCount { get; private set; }
 
-        public Task<Result<Guid>> GetCredentialsIdAsync(string email, string password, CancellationToken ct) => throw new NotSupportedException();
+        public Task<Result<Guid>> ValidateCredentialsAsync(string email, string password, CancellationToken ct) => throw new NotSupportedException();
 
         public Task<Result<Guid>> ValidateRefreshTokenAsync(string refreshToken, CancellationToken ct) => Task.FromResult(validation);
 
