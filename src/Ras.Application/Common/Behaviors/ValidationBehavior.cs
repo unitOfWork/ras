@@ -1,7 +1,6 @@
 using FluentValidation;
 using FluentValidation.Results;
 using MediatR;
-using Ras.Application.Common.Helpers;
 using Ras.Domain.Common;
 
 namespace Ras.Application.Common.Behaviors;
@@ -27,9 +26,9 @@ internal sealed class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValid
         }
 
         var errors = failures
-            .GroupBy(failure => ValidationKeys.ToCamelCase(failure.PropertyName))
+            .GroupBy(failure => failure.PropertyName.ToCamelCase())
             .ToDictionary(group => group.Key, group => group.Select(failure => failure.ErrorMessage).ToArray());
 
-        return errors.Count == 0 ? await next(ct) : ResultFailure<TResponse>.Create(new ValidationError(errors));
+        return errors.Count == 0 ? await next(ct) : new ValidationError(errors).ToFailure<TResponse>();
     }
 }

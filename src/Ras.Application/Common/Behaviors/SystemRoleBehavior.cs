@@ -1,5 +1,4 @@
 using MediatR;
-using Ras.Application.Common.Helpers;
 using Ras.Application.Common.Models;
 using Ras.Application.Common.Ports;
 using Ras.Application.Common.Security;
@@ -16,5 +15,5 @@ internal sealed class SystemRoleBehavior<TRequest, TResponse>(IIdentityProvider 
 {
     public Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken ct) =>
         identityProvider.SystemRole == request.RequiredRole ? next(ct)
-            : Task.FromResult(ResultFailure<TResponse>.Create(AuthorizationErrors.SystemRoleRequired(request.RequiredRole)));
+            : Task.FromResult(AuthorizationErrors.SystemRoleRequired(request.RequiredRole).ToFailure<TResponse>());
 }
