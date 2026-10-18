@@ -13,7 +13,6 @@ internal sealed class AppRoleDoorConfiguration : IEntityTypeConfiguration<AppRol
 
         builder.HasKey(appRoleDoor => new { appRoleDoor.AppRoleId, appRoleDoor.DoorId });
 
-        // The FK to app_roles is configured from the AppRole side, through its Doors navigation.
         builder.HasOne<Door>().WithMany().HasForeignKey(appRoleDoor => appRoleDoor.DoorId).OnDelete(DeleteBehavior.Restrict);
     }
 }
