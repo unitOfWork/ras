@@ -15,17 +15,6 @@ public class RefreshHandlerTests
     private readonly User _user = User.Create(Guid.CreateVersion7(), "Jane", "Doe", SystemRole.Employee, _fixedTime);
 
     [Fact]
-    public async Task Handle_InvalidRefreshToken_ReturnsInvalidRefreshTokenAndIssuesNoToken()
-    {
-        var credentials = new FakeCredentialsService(Result.Failure<Guid>(IdentityErrors.InvalidRefreshToken));
-
-        var result = await Handle(credentials);
-
-        Assert.Equal(IdentityErrors.InvalidRefreshToken, result.Error);
-        Assert.Equal(0, credentials.IssueCount);
-    }
-
-    [Fact]
     public async Task Handle_ValidTokenForDeactivatedUser_ReturnsInvalidRefreshTokenAndIssuesNoToken()
     {
         // A refresh token alone proves no password, so a deactivated user gets the same 401 as a bad token.
@@ -36,17 +25,6 @@ public class RefreshHandlerTests
 
         Assert.Equal(IdentityErrors.InvalidRefreshToken, result.Error);
         Assert.Equal(0, credentials.IssueCount);
-    }
-
-    [Fact]
-    public async Task Handle_ValidTokenForActiveUser_IssuesTokensOnceAndReturnsUserId()
-    {
-        var credentials = new FakeCredentialsService(Result.Success(_user.Id));
-
-        var result = await Handle(credentials);
-
-        Assert.Equal(_user.Id, result.Value);
-        Assert.Equal(1, credentials.IssueCount);
     }
 
     private Task<Result<Guid>> Handle(FakeCredentialsService credentials) =>

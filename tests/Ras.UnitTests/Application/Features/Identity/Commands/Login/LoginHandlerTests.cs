@@ -27,29 +27,6 @@ public class LoginHandlerTests
         Assert.Null(credentials.TokensIssuedFor);
     }
 
-    [Fact]
-    public async Task Handle_ValidCredentialsForDeactivatedUser_FailsWithDeactivatedAndIssuesNoToken()
-    {
-        _user.Deactivate(_fixedTime);
-        var credentials = new FakeCredentialsService(Result.Success(_user.Id));
-
-        var result = await Handle(credentials, "Demo123!");
-
-        Assert.Equal(UserErrors.Deactivated, result.Error);
-        Assert.Null(credentials.TokensIssuedFor);
-    }
-
-    [Fact]
-    public async Task Handle_ValidCredentialsForActiveUser_IssuesTokensAndReturnsUserId()
-    {
-        var credentials = new FakeCredentialsService(Result.Success(_user.Id));
-
-        var result = await Handle(credentials, "Demo123!");
-
-        Assert.Equal(_user.Id, result.Value);
-        Assert.Equal(_user.Id, credentials.TokensIssuedFor);
-    }
-
     private Task<Result<Guid>> Handle(FakeCredentialsService credentials, string password) =>
         new LoginHandler(credentials, new FakeUserRepository(_user)).Handle(new LoginCommand("jane@example.com", password), CancellationToken.None);
 

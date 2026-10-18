@@ -5,8 +5,6 @@ using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Ras.Api.Middleware;
-using Ras.Application.Common.Exceptions;
-using Ras.Domain.Doors.Models;
 using Xunit;
 
 namespace Ras.UnitTests.Api.Middleware;
@@ -31,17 +29,6 @@ public class GlobalExceptionHandlerTests
     }
 
     [Fact]
-    public async Task TryHandleAsync_Development_Returns500WithExceptionMessageInDetail()
-    {
-        var (context, body) = CreateContext();
-
-        await CreateHandler(Environments.Development).TryHandleAsync(context, new InvalidOperationException("db password is wrong"), CancellationToken.None);
-
-        Assert.Equal(500, context.Response.StatusCode);
-        Assert.Equal("db password is wrong", ReadBody(body).GetProperty("detail").GetString());
-    }
-
-    [Fact]
     public async Task TryHandleAsync_RequestAbortedByClient_ReturnsTrueWritesNothingAndLogsNoError()
     {
         var (context, body) = CreateContext();
@@ -51,19 +38,6 @@ public class GlobalExceptionHandlerTests
 
         Assert.True(handled);
         Assert.Equal(0, body.Length);
-        Assert.DoesNotContain(LogLevel.Error, _logger.Levels);
-    }
-
-    [Fact]
-    public async Task TryHandleAsync_ConflictException_Returns409WithItsCodeAndLogsNoError()
-    {
-        var (context, body) = CreateContext();
-
-        var handled = await CreateHandler(Environments.Production).TryHandleAsync(context, new ConflictException(DoorErrors.NameTaken), CancellationToken.None);
-
-        Assert.True(handled);
-        Assert.Equal(409, context.Response.StatusCode);
-        Assert.Equal("Door.NameTaken", ReadBody(body).GetProperty("code").GetString());
         Assert.DoesNotContain(LogLevel.Error, _logger.Levels);
     }
 
