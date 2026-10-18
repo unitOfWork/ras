@@ -57,8 +57,11 @@ ras/
 │   │   │   │   │   ├── AttachRole/       # already attached = no-op
 │   │   │   │   │   ├── DetachRole/       # immediate, even for tokens issued before
 │   │   │   │   │   └── DeactivateUser/   # not yourself (409); immediate, like DetachRole
+│   │   │   │   ├── Queries/
+│   │   │   │   │   └── GetUsers/         # admin only: the tenant's users by name, deactivated included
 │   │   │   │   ├── Models/               # UserDto
-│   │   │   │   └── Mappings/             # UsersMappingProfile (User → UserDto)
+│   │   │   │   ├── Mappings/             # UsersMappingProfile (User → UserDto)
+│   │   │   │   └── Ports/                # IUserListReader (read model: users + their credentials' email)
 │   │   │   └── Events/                   # admin only
 │   │   │       ├── Queries/
 │   │   │       │   └── GetEventHistory/  # query, handler, validator, EventHistoryCursor (keyset cursor, base64url)
@@ -73,7 +76,7 @@ ras/
 │   │   └── Security/                     # RasClaims: custom claim names in the token
 │   │
 │   ├── Ras.Infrastructure/               # adapters
-│   │   ├── Persistence/                  # DbContext (unique/xmin violations → ConflictException, UniqueIndexErrors), EF Core configurations, migrations, Partitioning (monthly partitions), Seeding (demo data), repository implementations, Readers (EventHistoryReader)
+│   │   ├── Persistence/                  # DbContext (unique/xmin violations → ConflictException, UniqueIndexErrors), EF Core configurations, migrations, Partitioning (monthly partitions), Seeding (demo data), repository implementations, Readers (EventHistoryReader, UserListReader)
 │   │   ├── Locks/                        # SimulatedLockGateway
 │   │   └── Identity/                     # ASP.NET Core Identity: UserCredentials, CredentialsService; the token's claims: RasClaimsPrincipalFactory writes them, ClaimsIdentityProvider (IIdentityProvider) reads them
 │   │

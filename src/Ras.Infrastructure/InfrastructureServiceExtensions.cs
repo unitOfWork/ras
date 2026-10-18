@@ -7,6 +7,7 @@ using Ras.Application.Common.Ports;
 using Ras.Application.Features.Doors.Ports;
 using Ras.Application.Features.Events.Ports;
 using Ras.Application.Features.Identity.Ports;
+using Ras.Application.Features.Users.Ports;
 using Ras.Domain.AppRoles.Repositories;
 using Ras.Domain.Doors.Repositories;
 using Ras.Domain.Events.Repositories;
@@ -55,6 +56,7 @@ public static class InfrastructureServiceExtensions
         services.AddScoped<IAppRoleReadOnlyRepository, AppRoleRepository>();
         services.AddScoped<IAccessEventRepository, AccessEventRepository>();
         services.AddScoped<IEventHistoryReader, EventHistoryReader>();
+        services.AddScoped<IUserListReader, UserListReader>();
 
         services.Configure<LockOptions>(configuration.GetSection(LockOptions.SectionName));
         services.AddSingleton<ILockGateway, SimulatedLockGateway>();

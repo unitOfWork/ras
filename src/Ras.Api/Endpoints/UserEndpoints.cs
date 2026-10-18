@@ -8,6 +8,7 @@ using Ras.Application.Features.Users.Commands.CreateUser;
 using Ras.Application.Features.Users.Commands.DeactivateUser;
 using Ras.Application.Features.Users.Commands.DetachRole;
 using Ras.Application.Features.Users.Models;
+using Ras.Application.Features.Users.Queries.GetUsers;
 
 namespace Ras.Api.Endpoints;
 
@@ -34,6 +35,18 @@ internal static class UserEndpoints
         .ProducesProblem(StatusCodes.Status404NotFound);
 
         // ------ Admins only: managing the tenant's users.
+        group.MapGet("/", async (ISender sender, CancellationToken ct) =>
+        {
+            var result = await sender.Send(new GetUsersQuery(), ct);
+            return result.IsFailure ? result.Error.ToProblem() : TypedResults.Ok(result.Value);
+        })
+        .WithName("GetUsers")
+        .WithSummary("List the company's users")
+        .WithDescription("Admin only (403). The company's users ordered by name, deactivated ones included.")
+        .Produces<IReadOnlyList<UserDto>>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status401Unauthorized)
+        .ProducesProblem(StatusCodes.Status403Forbidden);
+
         group.MapPost("/", async (CreateUserRequest request, HttpRequest http, ISender sender, CancellationToken ct) =>
         {
             var result = await sender.Send(new CreateUserCommand(request.Email, request.Password, request.FirstName, request.LastName, request.SystemRole), ct);

@@ -6,7 +6,9 @@ using Ras.Application.Features.AppRoles.Models;
 using Ras.Application.Features.Doors.Models;
 using Ras.Application.Features.Identity.Models;
 using Ras.Application.Features.Users.Models;
+using Ras.Domain.Tenants.Models;
 using Ras.Domain.Users.Models;
+using Ras.Infrastructure.Identity;
 using Ras.IntegrationTests.Common;
 using Xunit;
 
@@ -16,6 +18,60 @@ namespace Ras.IntegrationTests.Features.Users;
 public class UsersTests(RasApiFactory factory)
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task GetAll_AsEmployee_Returns403()
+    {
+        using var employee = await factory.CreateClientAs("employee@salto-demo.com");
+
+        var response = await employee.GetAsync("/api/v1/users", Ct);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    // Eli Employee, Finn Former, Mia Manager: by last name. Other tests add users, so only these are checked.
+    [Fact]
+    public async Task GetAll_AsAdmin_ListsTheCompanysUsersByNameWithEmailsDeactivatedIncluded()
+    {
+        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+
+        var users = (await admin.GetFromJsonAsync<List<UserDto>>("/api/v1/users", Ct))!;
+
+        var employee = users.FindIndex(user => user.Email == "employee@salto-demo.com");
+        var former = users.FindIndex(user => user.Email == "former@salto-demo.com");
+        var manager = users.FindIndex(user => user.Email == "manager@salto-demo.com");
+        Assert.True(employee >= 0 && employee < former && former < manager);
+        Assert.Equal("Deactivated", users[former].Status);
+    }
+
+    [Fact]
+    public async Task GetAll_NeverListsAUserOfAnotherCompany()
+    {
+        // With credentials, so only the tenant filter can keep them out.
+        var now = DateTimeOffset.UtcNow;
+        var tenant = Tenant.Create($"Other tenant {Guid.CreateVersion7()}", now);
+        var theirUser = User.Create(tenant.Id, "Olga", "Other", SystemRole.Employee, now);
+        var email = UniqueEmail();
+        var credentials = new UserCredentials
+        {
+            Id = theirUser.Id,
+            UserName = email,
+            NormalizedUserName = email.ToUpperInvariant(),
+            Email = email,
+            NormalizedEmail = email.ToUpperInvariant(),
+            SecurityStamp = Guid.NewGuid().ToString(),
+        };
+        await factory.QueryDbAsync(db =>
+        {
+            db.AddRange(tenant, theirUser, credentials);
+            return db.SaveChangesAsync(Ct);
+        });
+        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+
+        var users = await admin.GetFromJsonAsync<List<UserDto>>("/api/v1/users", Ct);
+
+        Assert.DoesNotContain(users!, user => user.Id == theirUser.Id);
+    }
 
     [Fact]
     public async Task Create_AsEmployee_Returns403()
