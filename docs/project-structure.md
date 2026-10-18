@@ -1,7 +1,7 @@
 ```text
 ras/
 ├── src/
-│   ├── Ras.Domain/                       # per aggregate: Models/ (entities, errors, Enums.cs), Repositories/, Policies/
+│   ├── Ras.Domain/                       # per aggregate: Models/ (entities, errors, Enums.cs), Repositories/
 │   │   ├── Tenants/
 │   │   │   └── Models/                   # Tenant
 │   │   ├── Users/
@@ -12,7 +12,6 @@ ras/
 │   │   │   └── Repositories/             # IAppRoleReadOnlyRepository (queries, AsNoTracking), IAppRoleRepository : IAppRoleReadOnlyRepository
 │   │   ├── Doors/
 │   │   │   ├── Models/                   # Door, DoorErrors
-│   │   │   ├── Policies/                 # DoorAccessPolicy
 │   │   │   └── Repositories/             # IDoorReadOnlyRepository (queries, AsNoTracking), IDoorRepository : IDoorReadOnlyRepository
 │   │   ├── Events/
 │   │   │   ├── Models/                   # AccessEvent, Enums.cs (EventOutcome)

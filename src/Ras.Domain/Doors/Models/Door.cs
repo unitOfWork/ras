@@ -1,4 +1,6 @@
+using Ras.Domain.AppRoles.Models;
 using Ras.Domain.Common;
+using Ras.Domain.Users.Models;
 
 namespace Ras.Domain.Doors.Models;
 
@@ -65,6 +67,31 @@ public sealed class Door : Entity
         }
 
         return LockId is null ? Result.Failure(DoorErrors.NoLockInstalled) : Result.Success();
+    }
+
+    // The access rule, checked in this order: user active → same tenant → door openable → one of the user's roles grants it.
+    public Result CanBeOpenedBy(User user, IEnumerable<AppRole> userRoles)
+    {
+        var userActive = user.EnsureActive();
+        if (userActive.IsFailure)
+        {
+            return userActive;
+        }
+
+        if (user.TenantId != TenantId)
+        {
+            return Result.Failure(DoorErrors.NotFound);
+        }
+
+        var openable = EnsureCanBeOpened();
+        if (openable.IsFailure)
+        {
+            return openable;
+        }
+
+        // Only count roles that are really the user's, so a caller passing the wrong roles can't grant access.
+        var granted = userRoles.Any(role => role.TenantId == user.TenantId && user.AppRoleIds.Contains(role.Id) && role.DoorIds.Contains(Id));
+        return granted ? Result.Success() : Result.Failure(DoorErrors.AccessNotGranted);
     }
 
     private static void EnsureValid(string name, string? lockId)

@@ -140,8 +140,7 @@ public class OpenDoorHandlerTests
             gateway,
             _unitOfWork,
             new FixedTimeProvider(_fixedTime),
-            _mapper,
-            NullLogger<OpenDoorHandler>.Instance);
+            _mapper);
 
         return handler.Handle(new OpenDoorCommand(doorId), CancellationToken.None);
     }
