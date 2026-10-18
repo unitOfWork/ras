@@ -1,4 +1,4 @@
-namespace Ras.Infrastructure.Locks;
+namespace Ras.Infrastructure.LockVendor;
 
 /// <summary>
 /// Settings for <see cref="SimulatedLockGateway"/>, bound from the <c>Locks</c> configuration section.

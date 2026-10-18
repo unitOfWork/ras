@@ -2,9 +2,10 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using Ras.Infrastructure.Identity.Credentials;
 using Ras.Infrastructure.Persistence;
 
-namespace Ras.Infrastructure.Identity;
+namespace Ras.Infrastructure.Identity.Claims;
 
 /// <summary>
 /// Adds the domain User's tenant and system role to the claims Identity puts in the token.
@@ -17,7 +18,6 @@ internal sealed class RasClaimsPrincipalFactory(UserManager<UserCredentials> use
     {
         var identity = await base.GenerateClaimsAsync(user);
 
-        // Credentials and User share the same Id (1:1), so the User always exists.
         var domainUser = await dbContext.AppUsers
             .AsNoTracking()
             .Where(domainUser => domainUser.Id == user.Id)

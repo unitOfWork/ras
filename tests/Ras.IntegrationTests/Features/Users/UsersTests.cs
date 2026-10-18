@@ -7,7 +7,7 @@ using Ras.Application.Features.Doors.Models;
 using Ras.Application.Features.Users.Models;
 using Ras.Domain.Tenants.Models;
 using Ras.Domain.Users.Models;
-using Ras.Infrastructure.Identity;
+using Ras.Infrastructure.Identity.Credentials;
 using Ras.IntegrationTests.Common;
 using Xunit;
 

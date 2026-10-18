@@ -3,11 +3,11 @@ using Ras.Application.Features.Doors.Models;
 using Ras.Application.Features.Doors.Ports;
 using Ras.Domain.Common;
 
-namespace Ras.Infrastructure.Locks;
+namespace Ras.Infrastructure.LockVendor;
 
 /// <summary>
-/// Stands in for the vendor's lock API: simulates the network delay, and a lock whose id starts with
-/// <c>lock-offline</c> never answers (the demo's server room uses one to produce a <c>failed</c> event).
+/// Simulates the behavior of a lock vendor's API.
+/// Used in unit tests.
 /// </summary>
 internal sealed class SimulatedLockGateway(IOptions<LockOptions> options) : ILockGateway
 {
@@ -15,13 +15,13 @@ internal sealed class SimulatedLockGateway(IOptions<LockOptions> options) : ILoc
 
     private readonly LockOptions _options = options.Value;
 
-    // No retry and no Polly on purpose: opening a door isn't safe to repeat (see ILockGateway).
     public async Task<Result> OpenAsync(string lockId, CancellationToken ct)
     {
+        // Cancellation happens after timeout.
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(TimeSpan.FromSeconds(_options.TimeoutSeconds));
 
-        // An offline lock never answers: only the timeout ends the wait.
+        // Simulated latency for online locks, infinite latency for offline locks.
         var latency = lockId.StartsWith(OfflineLockPrefix, StringComparison.Ordinal)
             ? Timeout.InfiniteTimeSpan
             : TimeSpan.FromMilliseconds(_options.SimulatedLatencyMs);

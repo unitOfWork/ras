@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Ras.Application.Common.Ports;
 using Ras.Domain.Users.Models;
 
-namespace Ras.Infrastructure.Identity;
+namespace Ras.Infrastructure.Identity.Claims;
 
 /// <summary>
 /// Reads the claims from the current authenticated user in the HTTP context.

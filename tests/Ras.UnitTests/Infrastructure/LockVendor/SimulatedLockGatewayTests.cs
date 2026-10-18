@@ -1,9 +1,9 @@
 using Microsoft.Extensions.Options;
 using Ras.Application.Features.Doors.Models;
-using Ras.Infrastructure.Locks;
+using Ras.Infrastructure.LockVendor;
 using Xunit;
 
-namespace Ras.UnitTests.Infrastructure.Locks;
+namespace Ras.UnitTests.Infrastructure.LockVendor;
 
 public class SimulatedLockGatewayTests
 {

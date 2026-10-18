@@ -6,7 +6,7 @@ using Ras.Application.Features.Identity.Ports;
 using Ras.Domain.Common;
 using Ras.Domain.Users.Models;
 
-namespace Ras.Infrastructure.Identity;
+namespace Ras.Infrastructure.Identity.Credentials;
 
 /// <summary>
 /// ASP.NET Core Identity behind <see cref="ICredentialsService"/>: UserManager checks the credentials, SignInManager issues

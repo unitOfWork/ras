@@ -1,4 +1,4 @@
-namespace Ras.Infrastructure.Identity;
+namespace Ras.Infrastructure.Identity.Claims;
 
 /// <summary>
 /// Custom claim types carried in the access token.

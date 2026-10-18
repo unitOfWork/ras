@@ -6,7 +6,7 @@ using Ras.Domain.Doors.Models;
 using Ras.Domain.Events.Models;
 using Ras.Domain.Tenants.Models;
 using Ras.Domain.Users.Models;
-using Ras.Infrastructure.Identity;
+using Ras.Infrastructure.Identity.Credentials;
 
 namespace Ras.Infrastructure.Persistence.Data.Seeders;
 
