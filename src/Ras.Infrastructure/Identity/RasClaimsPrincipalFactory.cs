@@ -2,7 +2,6 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using Ras.Application.Security;
 using Ras.Domain.Users.Models;
 using Ras.Infrastructure.Persistence;
 

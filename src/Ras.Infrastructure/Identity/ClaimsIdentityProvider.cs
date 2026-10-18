@@ -1,7 +1,6 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 using Ras.Application.Common.Ports;
-using Ras.Application.Security;
 using Ras.Domain.Users.Models;
 
 namespace Ras.Infrastructure.Identity;
