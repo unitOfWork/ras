@@ -5,8 +5,8 @@ ras/
 │   │   ├── Tenants/
 │   │   │   └── Models/                   # Tenant
 │   │   ├── Users/
-│   │   │   ├── Models/                   # User, UserAppRole, UserErrors, Enums.cs (SystemRole, UserStatus)
-│   │   │   └── Repositories/             # IUserRepository (GetByIdAsync: tenant-scoped; GetByCredentialsIdAsync: not, login/refresh only)
+│   │   │   ├── Models/                   # User, UserAppRole, UserErrors, Enums.cs (SystemRole, UserStatus), UserDetails (users list query)
+│   │   │   └── Repositories/             # IUserReadOnlyRepository (GetAllAsync: users + their credentials' email, AsNoTracking), IUserRepository : IUserReadOnlyRepository (GetByIdAsync: tenant-scoped; GetByCredentialsIdAsync: not, login/refresh only)
 │   │   ├── AppRoles/
 │   │   │   ├── Models/                   # AppRole, AppRoleDoor, AppRoleErrors
 │   │   │   └── Repositories/             # IAppRoleReadOnlyRepository (queries, AsNoTracking), IAppRoleRepository : IAppRoleReadOnlyRepository
@@ -57,8 +57,7 @@ ras/
 │   │   │   │   │   ├── GetUsers/         # admin only: the tenant's users by name, deactivated included
 │   │   │   │   │   └── GetMyProfile/     # the caller's own profile (GET /users/me)
 │   │   │   │   ├── Models/               # UserDto, MyProfileDto
-│   │   │   │   ├── Mappings/             # UsersMappingProfile (User → UserDto, MyProfileDto)
-│   │   │   │   └── Ports/                # IUserListReader (read model: users + their credentials' email)
+│   │   │   │   └── Mappings/             # UsersMappingProfile (UserDetails → UserDto, User → MyProfileDto)
 │   │   │   └── Events/                   # admin only
 │   │   │       ├── Queries/
 │   │   │       │   └── GetEventHistory/  # query, handler, validator, EventHistoryCursor (keyset cursor, base64url)
@@ -72,7 +71,7 @@ ras/
 │   │   │   └── Security/                 # IRequiresSystemRole: marks a request with the system role it needs
 │   │
 │   ├── Ras.Infrastructure/               # adapters
-│   │   ├── Persistence/                  # DbContext (unique/xmin violations → ConflictException, UniqueIndexErrors, ConcurrencyErrors), EF Core configurations, migrations, Partitioning (monthly partitions), Seeding (demo data), repository implementations, Readers (UserListReader)
+│   │   ├── Persistence/                  # DbContext (unique/xmin violations → ConflictException, UniqueIndexErrors, ConcurrencyErrors), EF Core configurations, migrations, Partitioning (monthly partitions), Seeding (demo data), repository implementations
 │   │   ├── Locks/                        # SimulatedLockGateway
 │   │   └── Identity/                     # ASP.NET Core Identity: UserCredentials, CredentialsService; the token's claims: RasClaims (claim names), RasClaimsPrincipalFactory writes them, ClaimsIdentityProvider (IIdentityProvider) reads them
 │   │

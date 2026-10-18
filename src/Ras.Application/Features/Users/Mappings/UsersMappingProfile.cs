@@ -14,5 +14,6 @@ internal sealed class UsersMappingProfile : Profile
     {
         CreateMap<User, UserDto>().ForCtorParam(nameof(UserDto.Email), options => options.MapFrom(_ => string.Empty));
         CreateMap<User, MyProfileDto>().ForCtorParam(nameof(MyProfileDto.Email), options => options.MapFrom(_ => string.Empty));
+        CreateMap<UserDetails, UserDto>();
     }
 }

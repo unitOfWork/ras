@@ -6,7 +6,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Ras.Application.Common.Ports;
 using Ras.Application.Features.Doors.Ports;
 using Ras.Application.Features.Identity.Ports;
-using Ras.Application.Features.Users.Ports;
 using Ras.Domain.AppRoles.Repositories;
 using Ras.Domain.Doors.Repositories;
 using Ras.Domain.Events.Repositories;
@@ -14,7 +13,6 @@ using Ras.Domain.Users.Repositories;
 using Ras.Infrastructure.Identity;
 using Ras.Infrastructure.Locks;
 using Ras.Infrastructure.Persistence;
-using Ras.Infrastructure.Persistence.Readers;
 using Ras.Infrastructure.Persistence.Repositories;
 using Ras.Infrastructure.Persistence.Seeding;
 
@@ -49,13 +47,13 @@ public static class InfrastructureServiceExtensions
         // Same scoped instance as AppDbContext, so a save commits everything tracked in the request.
         services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<AppDbContext>());
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IUserReadOnlyRepository, UserRepository>();
         services.AddScoped<IDoorRepository, DoorRepository>();
         services.AddScoped<IDoorReadOnlyRepository, DoorRepository>();
         services.AddScoped<IAppRoleRepository, AppRoleRepository>();
         services.AddScoped<IAppRoleReadOnlyRepository, AppRoleRepository>();
         services.AddScoped<IAccessEventRepository, AccessEventRepository>();
         services.AddScoped<IAccessEventReadOnlyRepository, AccessEventRepository>();
-        services.AddScoped<IUserListReader, UserListReader>();
 
         services.Configure<LockOptions>(configuration.GetSection(LockOptions.SectionName));
         services.AddSingleton<ILockGateway, SimulatedLockGateway>();
