@@ -8,8 +8,7 @@ using Ras.Domain.Common;
 namespace Ras.Application.Common.Behaviors;
 
 /// <summary>
-/// Stops a request marked <see cref="IRequiresSystemRole"/> when the caller doesn't have the required system role:
-/// the handler is not called and the result is a 403 <see cref="AuthorizationErrors.SystemRoleRequired"/>.
+/// MediatR middleware : Checks if the current user has the required system role to execute the request.
 /// </summary>
 internal sealed class SystemRoleBehavior<TRequest, TResponse>(IIdentityProvider identityProvider) : IPipelineBehavior<TRequest, TResponse>
     where TRequest : notnull, IRequiresSystemRole

@@ -7,13 +7,10 @@ using Ras.Domain.Common;
 namespace Ras.Application.Common.Behaviors;
 
 /// <summary>
-/// Runs every validator of the request before its handler. Invalid input is returned as a failed result carrying a
-/// <see cref="ValidationError"/>, never thrown, and the handler is not called.
+/// MediatR middleware : Runs every validator before the execution of the handler
 /// </summary>
 internal sealed class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidator<TRequest>> validators)
-    : IPipelineBehavior<TRequest, TResponse>
-    where TRequest : notnull
-    where TResponse : Result
+    : IPipelineBehavior<TRequest, TResponse> where TRequest : notnull where TResponse : Result
 {
     public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken ct)
     {
@@ -22,7 +19,6 @@ internal sealed class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValid
             return await next(ct);
         }
 
-        // Sequential, one call per validator: a shared ValidationContext would make every result carry every failure.
         var failures = new List<ValidationFailure>();
         foreach (var validator in validators)
         {
