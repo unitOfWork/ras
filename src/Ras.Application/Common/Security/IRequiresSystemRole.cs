@@ -1,6 +1,6 @@
 using Ras.Domain.Users.Models;
 
-namespace Ras.Application.Security;
+namespace Ras.Application.Common.Security;
 
 /// <summary>
 /// Marks a request that only callers with a given system role may send. Commands opt in explicitly, e.g.

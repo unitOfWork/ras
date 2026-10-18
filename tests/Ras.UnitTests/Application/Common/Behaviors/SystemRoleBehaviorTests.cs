@@ -5,7 +5,7 @@ using Ras.Application;
 using Ras.Application.Common.Behaviors;
 using Ras.Application.Common.Models;
 using Ras.Application.Common.Ports;
-using Ras.Application.Security;
+using Ras.Application.Common.Security;
 using Ras.Domain.Common;
 using Ras.Domain.Users.Models;
 using Xunit;

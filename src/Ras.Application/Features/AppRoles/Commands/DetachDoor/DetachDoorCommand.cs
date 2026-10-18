@@ -1,5 +1,5 @@
 using MediatR;
-using Ras.Application.Security;
+using Ras.Application.Common.Security;
 using Ras.Domain.Common;
 using Ras.Domain.Users.Models;
 
