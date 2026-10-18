@@ -31,8 +31,6 @@ public sealed class Door : Entity
         return new Door { TenantId = tenantId, Name = name.Trim(), LockId = lockId?.Trim(), CreatedAt = createdAt, UpdatedAt = createdAt };
     }
 
-    // Every editable field in one call (Open/Closed: a new field extends this method, not the API surface).
-    // A null lock keeps the current one: a lock is never removed.
     public Result Update(string name, string? lockId, DateTimeOffset now)
     {
         EnsureValid(name, lockId);
@@ -59,17 +57,6 @@ public sealed class Door : Entity
         UpdatedAt = now;
     }
 
-    public Result EnsureCanBeOpened()
-    {
-        if (IsDeleted)
-        {
-            return Result.Failure(DoorErrors.Deleted);
-        }
-
-        return LockId is null ? Result.Failure(DoorErrors.NoLockInstalled) : Result.Success();
-    }
-
-    // The access rule, checked in this order: user active → same tenant → door openable → one of the user's roles grants it.
     public Result CanBeOpenedBy(User user, IEnumerable<AppRole> userRoles)
     {
         var userActive = user.EnsureActive();
@@ -83,15 +70,18 @@ public sealed class Door : Entity
             return Result.Failure(DoorErrors.NotFound);
         }
 
-        var openable = EnsureCanBeOpened();
-        if (openable.IsFailure)
+        if (IsDeleted)
         {
-            return openable;
+            return Result.Failure(DoorErrors.Deleted);
         }
 
-        // Only count roles that are really the user's, so a caller passing the wrong roles can't grant access.
-        var granted = userRoles.Any(role => role.TenantId == user.TenantId && user.AppRoleIds.Contains(role.Id) && role.DoorIds.Contains(Id));
-        return granted ? Result.Success() : Result.Failure(DoorErrors.AccessNotGranted);
+        if (LockId is null)
+        {
+            return Result.Failure(DoorErrors.NoLockInstalled);
+        }
+
+        var canBeOpened = userRoles.Any(role => role.TenantId == user.TenantId && user.AppRoleIds.Contains(role.Id) && role.DoorIds.Contains(Id));
+        return canBeOpened ? Result.Success() : Result.Failure(DoorErrors.AccessNotGranted);
     }
 
     private static void EnsureValid(string name, string? lockId)
