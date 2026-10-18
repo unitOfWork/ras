@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Ras.Domain.Events.Models;
 using Ras.Domain.Events.Repositories;
-using Ras.Domain.Users.Models;
 
 namespace Ras.Infrastructure.Persistence.Repositories;
 
@@ -55,7 +54,7 @@ internal sealed class AccessEventRepository(AppDbContext dbContext) : IAccessEve
         return await (
             from accessEvent in events
             join door in dbContext.Doors.IgnoreQueryFilters() on accessEvent.DoorId equals door.Id
-            join user in dbContext.Set<User>() on accessEvent.UserId equals user.Id
+            join user in dbContext.AppUsers on accessEvent.UserId equals user.Id
             orderby accessEvent.OccurredAt descending, accessEvent.Id descending
             select new AccessEventDetails(
                 accessEvent.Id, accessEvent.OccurredAt, accessEvent.Outcome, door.Id, door.Name, user.Id, user.FirstName, user.LastName))

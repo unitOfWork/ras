@@ -7,7 +7,6 @@ using Ras.Application.Features.Doors.Models;
 using Ras.Domain.Doors.Models;
 using Ras.Domain.Events.Models;
 using Ras.Domain.Tenants.Models;
-using Ras.Domain.Users.Models;
 using Ras.IntegrationTests.Common;
 using Xunit;
 
@@ -161,7 +160,7 @@ public class AppRolesTests(RasApiFactory factory)
     private Task<int> AttachToEmployeeAsync(Guid roleId) => factory.QueryDbAsync(async db =>
     {
         var employeeId = await db.Users.Where(credentials => credentials.NormalizedEmail == "EMPLOYEE@SALTO-DEMO.COM").Select(credentials => credentials.Id).SingleAsync(Ct);
-        var employee = await db.Set<User>().Include(user => user.AppRoles).SingleAsync(user => user.Id == employeeId, Ct);
+        var employee = await db.AppUsers.Include(user => user.AppRoles).SingleAsync(user => user.Id == employeeId, Ct);
         employee.AttachRole(await db.AppRoles.SingleAsync(role => role.Id == roleId, Ct));
         return await db.SaveChangesAsync(Ct);
     });

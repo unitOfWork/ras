@@ -166,7 +166,7 @@ public class EventsTests(RasApiFactory factory)
     private Task<(Door Door, AccessEvent[] Events)> ArrangeDoorAsync(params EventOutcome[] outcomes) => factory.QueryDbAsync(async db =>
     {
         var employeeId = await db.Users.Where(credentials => credentials.NormalizedEmail == "EMPLOYEE@SALTO-DEMO.COM").Select(credentials => credentials.Id).SingleAsync(Ct);
-        var tenantId = await db.Set<User>().Where(user => user.Id == employeeId).Select(user => user.TenantId).SingleAsync(Ct);
+        var tenantId = await db.AppUsers.Where(user => user.Id == employeeId).Select(user => user.TenantId).SingleAsync(Ct);
         var now = DateTimeOffset.UtcNow;
         var start = new DateTimeOffset(now.Ticks - (now.Ticks % TimeSpan.TicksPerSecond), TimeSpan.Zero).AddHours(-1);
 

@@ -8,6 +8,7 @@ using Ras.Domain.AppRoles.Models;
 using Ras.Domain.Doors.Models;
 using Ras.Domain.Events.Models;
 using Ras.Domain.Tenants.Models;
+using Ras.Domain.Users.Models;
 using Ras.Infrastructure.Identity;
 using Ras.Infrastructure.Persistence.Errors;
 
@@ -22,10 +23,12 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     : IdentityUserContext<UserCredentials, Guid>(options), IUnitOfWork, IDataProtectionKeyContext
 {
     public DbSet<Tenant> Tenants => Set<Tenant>();
+    public DbSet<User> AppUsers => Set<User>();
     public DbSet<AppRole> AppRoles => Set<AppRole>();
     public DbSet<Door> Doors => Set<Door>();
     public DbSet<AccessEvent> Events => Set<AccessEvent>();
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
+
 
     // Interceptor for SaveChangesAsync to catch Concurrency Exceptions  
     public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
@@ -46,7 +49,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
-        base.OnModelCreating(builder);
+        base.OnModelCreating(builder); // Base = IdentityUserContext
         builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
     }
 }
