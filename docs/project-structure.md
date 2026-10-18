@@ -71,8 +71,8 @@ ras/
 │   │   │   ├── Helpers/                  # ResultFailure (builds a failed Result<T>), ValidationKeys (camelCase error keys)
 │   │   │   ├── Exceptions/               # ConflictException: a race lost at save time → 409
 │   │   │   ├── Models/                   # AuthorizationErrors, ConcurrencyErrors, PagedResult<T> (Items + NextCursor, every paged list)
-│   │   │   └── Ports/                    # IUnitOfWork, IIdentityProvider (repositories are in the Domain)
-│   │   └── Security/                     # IRequiresSystemRole: marks a request with the system role it needs
+│   │   │   ├── Ports/                    # IUnitOfWork, IIdentityProvider (repositories are in the Domain)
+│   │   │   └── Security/                 # IRequiresSystemRole: marks a request with the system role it needs
 │   │
 │   ├── Ras.Infrastructure/               # adapters
 │   │   ├── Persistence/                  # DbContext (unique/xmin violations → ConflictException, UniqueIndexErrors), EF Core configurations, migrations, Partitioning (monthly partitions), Seeding (demo data), repository implementations, Readers (UserListReader)

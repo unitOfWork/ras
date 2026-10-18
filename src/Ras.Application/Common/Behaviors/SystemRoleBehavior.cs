@@ -2,7 +2,7 @@ using MediatR;
 using Ras.Application.Common.Helpers;
 using Ras.Application.Common.Models;
 using Ras.Application.Common.Ports;
-using Ras.Application.Security;
+using Ras.Application.Common.Security;
 using Ras.Domain.Common;
 
 namespace Ras.Application.Common.Behaviors;
