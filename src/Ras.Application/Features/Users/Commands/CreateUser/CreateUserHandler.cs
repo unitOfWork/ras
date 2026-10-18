@@ -9,10 +9,6 @@ using Ras.Domain.Users.Repositories;
 
 namespace Ras.Application.Features.Users.Commands.CreateUser;
 
-/// <summary>
-/// Creates the user in the caller's tenant with their credentialsService. Identity saves both rows in one SaveChanges (one
-/// transaction); if it rejects the email or the password, nothing is saved.
-/// </summary>
 internal sealed class CreateUserHandler(IIdentityProvider identity, IUserRepository userRepository, ICredentialsService credentialsService, TimeProvider timeProvider, IMapper mapper)
     : IRequestHandler<CreateUserCommand, Result<UserDto>>
 {

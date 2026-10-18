@@ -8,9 +8,6 @@ using Ras.Domain.Users.Repositories;
 
 namespace Ras.Application.Features.Doors.Queries.GetMyDoors;
 
-/// <summary>
-/// Lists the doors the caller's app roles grant. A deactivated user gets 403, the same rule as opening.
-/// </summary>
 internal sealed class GetMyDoorsHandler(IIdentityProvider identity, IUserRepository userRepository, IDoorReadOnlyRepository doorRepository, IMapper mapper)
     : IRequestHandler<GetMyDoorsQuery, Result<IReadOnlyList<MyDoorDto>>>
 {

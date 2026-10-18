@@ -8,9 +8,6 @@ using Ras.Domain.Events.Models;
 
 namespace Ras.Application.Features.Events.Queries.GetEventHistory;
 
-/// <summary>
-/// Lists the tenant's events, newest first. One row more than the limit is read to know whether another page follows.
-/// </summary>
 internal sealed class GetEventHistoryHandler(IIdentityProvider identity, IEventHistoryReader eventHistoryReader)
     : IRequestHandler<GetEventHistoryQuery, Result<PagedResult<EventHistoryItem>>>
 {

@@ -16,10 +16,6 @@ using Ras.Domain.Users.Repositories;
 
 namespace Ras.Application.Features.Doors.Commands.OpenDoor;
 
-/// <summary>
-/// Opens a door for the caller. Only real attempts on an openable door are recorded: a missing permission as
-/// <c>denied</c>, an unanswered lock as <c>failed</c>, an open as <c>granted</c>. One save per request.
-/// </summary>
 internal sealed partial class OpenDoorHandler(IIdentityProvider identity, IUserRepository userRepository, IDoorRepository doorRepository, IAppRoleRepository appRoleRepository, IAccessEventRepository accessEventRepository,
     ILockGateway lockGateway, IUnitOfWork unitOfWork, TimeProvider timeProvider, IMapper mapper, ILogger<OpenDoorHandler> logger) : IRequestHandler<OpenDoorCommand, Result<OpenDoorResponse>>
 {

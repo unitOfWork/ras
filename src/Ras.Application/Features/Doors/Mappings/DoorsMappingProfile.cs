@@ -12,8 +12,8 @@ internal sealed class DoorsMappingProfile : Profile
 {
     public DoorsMappingProfile()
     {
-        CreateMap<AccessEvent, OpenDoorResponse>();
         CreateMap<Door, DoorDto>();
+        CreateMap<AccessEvent, OpenDoorResponse>();
         CreateMap<Door, MyDoorDto>().ForCtorParam(nameof(MyDoorDto.HasLock), options => options.MapFrom(door => door.LockId != null));
     }
 }

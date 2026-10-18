@@ -6,9 +6,6 @@ using Ras.Domain.Doors.Repositories;
 
 namespace Ras.Application.Features.Doors.Commands.DeleteDoor;
 
-/// <summary>
-/// Soft delete: the door disappears from every list, its event history is kept.
-/// </summary>
 internal sealed class DeleteDoorHandler(IIdentityProvider identity, IDoorRepository doorRepository, IUnitOfWork unitOfWork, TimeProvider timeProvider)
     : IRequestHandler<DeleteDoorCommand, Result>
 {

@@ -6,9 +6,6 @@ using Ras.Domain.Users.Repositories;
 
 namespace Ras.Application.Features.Users.Commands.DeactivateUser;
 
-/// <summary>
-/// Immediate: login, refresh and opening a door all check the status, so tokens issued before stop working too.
-/// </summary>
 internal sealed class DeactivateUserHandler(IIdentityProvider identity, IUserRepository userRepository, IUnitOfWork unitOfWork, TimeProvider timeProvider)
     : IRequestHandler<DeactivateUserCommand, Result>
 {

@@ -12,7 +12,7 @@ internal sealed class GetDoorsHandler(IIdentityProvider identity, IDoorReadOnlyR
 {
     public async Task<Result<IReadOnlyList<DoorDto>>> Handle(GetDoorsQuery request, CancellationToken ct)
     {
-        var all = await doorRepository.GetAllAsync(identity.TenantId, ct);
-        return Result.Success(mapper.Map<IReadOnlyList<DoorDto>>(all));
+        var doors = await doorRepository.GetAllAsync(identity.TenantId, ct);
+        return Result.Success(mapper.Map<IReadOnlyList<DoorDto>>(doors));
     }
 }

@@ -6,9 +6,6 @@ using Ras.Domain.Doors.Repositories;
 
 namespace Ras.Application.Features.Doors.Commands.UpdateDoor;
 
-/// <summary>
-/// Updates a door in one save. The door's own name and lock don't count as taken, so they can be sent back unchanged.
-/// </summary>
 internal sealed class UpdateDoorHandler(IIdentityProvider identity, IDoorRepository doorRepository, IUnitOfWork unitOfWork, TimeProvider timeProvider)
     : IRequestHandler<UpdateDoorCommand, Result>
 {

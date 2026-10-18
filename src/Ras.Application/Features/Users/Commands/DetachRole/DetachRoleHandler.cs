@@ -6,9 +6,6 @@ using Ras.Domain.Users.Repositories;
 
 namespace Ras.Application.Features.Users.Commands.DetachRole;
 
-/// <summary>
-/// Takes effect on the user's next request: access is checked against the database, not the token.
-/// </summary>
 internal sealed class DetachRoleHandler(IIdentityProvider identity, IUserRepository userRepository, IUnitOfWork unitOfWork)
     : IRequestHandler<DetachRoleCommand, Result>
 {
