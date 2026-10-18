@@ -18,7 +18,7 @@ ras/
 │   │   │   └── Repositories/             # IAccessEventReadOnlyRepository (GetEventHistoryPageAsync, AsNoTracking), IAccessEventRepository : IAccessEventReadOnlyRepository (Add)
 │   │   └── Common/                       # base Entity, Result, Error
 │   │
-│   ├── Ras.Application/                  # use cases, grouped by feature (vertical slices, AirLake layout)
+│   ├── Ras.Application/                  # use cases, grouped by feature (vertical slices)
 │   │   ├── Features/
 │   │   │   ├── Identity/
 │   │   │   │   ├── Commands/
