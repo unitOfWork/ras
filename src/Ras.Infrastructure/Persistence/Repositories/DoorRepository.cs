@@ -8,11 +8,6 @@ namespace Ras.Infrastructure.Persistence.Repositories;
 
 internal sealed class DoorRepository(AppDbContext dbContext) : IDoorRepository
 {
-    // Tracked, so a command can change and save it.
-    public Task<Door?> GetByIdAsync(Guid tenantId, Guid doorId, CancellationToken ct) =>
-        dbContext.Doors.SingleOrDefaultAsync(door => door.TenantId == tenantId && door.Id == doorId, ct);
-
-    // door ← app_role_doors ← user_app_roles of the user. Roles are always of the user's tenant, so the door's tenant is enough.
     public async Task<IReadOnlyList<Door>> GetUserDoorsAsync(Guid tenantId, Guid userId, CancellationToken ct) =>
         await dbContext.Doors.AsNoTracking()
             .Where(door => door.TenantId == tenantId && door.DeletedAt == null
@@ -21,14 +16,15 @@ internal sealed class DoorRepository(AppDbContext dbContext) : IDoorRepository
             .OrderBy(door => door.Name)
             .ToListAsync(ct);
 
-    // The query filter already hides deleted doors.
     public async Task<IReadOnlyList<Door>> GetAllAsync(Guid tenantId, CancellationToken ct) =>
         await dbContext.Doors.AsNoTracking().Where(door => door.TenantId == tenantId).OrderBy(door => door.Name).ToListAsync(ct);
+
+    public Task<Door?> GetByIdAsync(Guid tenantId, Guid doorId, CancellationToken ct) =>
+        dbContext.Doors.SingleOrDefaultAsync(door => door.TenantId == tenantId && door.Id == doorId, ct);
 
     public Task<bool> NameExistsAsync(Guid tenantId, string name, Guid? excludeDoorId, CancellationToken ct) =>
         dbContext.Doors.AnyAsync(door => door.TenantId == tenantId && door.Name == name && door.Id != excludeDoorId, ct);
 
-    // Past the query filter, like the unique index on lock_id: otherwise a deleted door's lock passes the check and the insert fails.
     public Task<bool> LockIdExistsAsync(string lockId, Guid? excludeDoorId, CancellationToken ct) =>
         dbContext.Doors.IgnoreQueryFilters().AnyAsync(door => door.LockId == lockId && door.Id != excludeDoorId, ct);
 
