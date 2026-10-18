@@ -3,7 +3,6 @@ using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Ras.Application;
 using Ras.Application.Common.Behaviors;
-using Ras.Application.Common.Models;
 using Ras.Application.Common.Ports;
 using Ras.Application.Common.Security;
 using Ras.Domain.Common;

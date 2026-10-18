@@ -1,12 +1,12 @@
 using Ras.Domain.Common;
 using Ras.Domain.Users.Models;
 
-namespace Ras.Application.Common.Models;
+namespace Ras.Application.Common.Behaviors;
 
 /// <summary>
-/// Errors raised when the caller isn't allowed to send a request.
+/// Errors raised when the caller isn't allowed to send a request. Used in MediatR pipeline behaviors. 
 /// </summary>
-public static class AuthorizationErrors
+internal static class AuthorizationErrors
 {
     public const string SystemRoleRequiredCode = "Authorization.SystemRoleRequired";
 
