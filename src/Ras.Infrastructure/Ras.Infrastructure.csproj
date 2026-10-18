@@ -17,6 +17,7 @@
 
 	<ItemGroup>
 		<InternalsVisibleTo Include="Ras.UnitTests" />
+		<InternalsVisibleTo Include="Ras.IntegrationTests" />
 	</ItemGroup>
 
 </Project>

@@ -1,4 +1,3 @@
-using Ras.Application.Common.Models;
 using Ras.Domain.AppRoles.Models;
 using Ras.Domain.Common;
 using Ras.Domain.Doors.Models;

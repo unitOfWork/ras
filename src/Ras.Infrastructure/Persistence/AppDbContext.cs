@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Ras.Application.Common.Exceptions;
-using Ras.Application.Common.Models;
 using Ras.Application.Common.Ports;
 using Ras.Domain.AppRoles.Models;
 using Ras.Domain.Doors.Models;

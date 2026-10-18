@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Ras.Api.Models;
 using Ras.Application.Common.Exceptions;
-using Ras.Application.Common.Models;
 using Ras.Application.Features.Doors.Models;
 using Ras.Domain.Doors.Models;
 using Ras.Domain.Events.Models;
