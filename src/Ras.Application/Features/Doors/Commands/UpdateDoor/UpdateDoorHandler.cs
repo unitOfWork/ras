@@ -9,25 +9,25 @@ namespace Ras.Application.Features.Doors.Commands.UpdateDoor;
 /// <summary>
 /// Updates a door in one save. The door's own name and lock don't count as taken, so they can be sent back unchanged.
 /// </summary>
-internal sealed class UpdateDoorHandler(IIdentityProvider identity, IDoorRepository doors, IUnitOfWork unitOfWork, TimeProvider timeProvider)
+internal sealed class UpdateDoorHandler(IIdentityProvider identity, IDoorRepository doorRepository, IUnitOfWork unitOfWork, TimeProvider timeProvider)
     : IRequestHandler<UpdateDoorCommand, Result>
 {
     public async Task<Result> Handle(UpdateDoorCommand request, CancellationToken ct)
     {
-        var door = await doors.GetByIdAsync(identity.TenantId, request.DoorId, ct);
+        var door = await doorRepository.GetByIdAsync(identity.TenantId, request.DoorId, ct);
         if (door is null)
         {
             return Result.Failure(DoorErrors.NotFound);
         }
 
         var name = request.Name.Trim();
-        if (await doors.NameExistsAsync(door.TenantId, name, door.Id, ct))
+        if (await doorRepository.NameExistsAsync(door.TenantId, name, door.Id, ct))
         {
             return Result.Failure(DoorErrors.NameTaken);
         }
 
         var lockId = request.LockId?.Trim();
-        if (lockId is not null && await doors.LockIdExistsAsync(lockId, door.Id, ct))
+        if (lockId is not null && await doorRepository.LockIdExistsAsync(lockId, door.Id, ct))
         {
             return Result.Failure(DoorErrors.LockInUse);
         }

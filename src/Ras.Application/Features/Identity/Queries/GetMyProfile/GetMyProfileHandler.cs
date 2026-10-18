@@ -8,11 +8,11 @@ using Ras.Domain.Users.Repositories;
 
 namespace Ras.Application.Features.Identity.Queries.GetMyProfile;
 
-internal sealed class GetMyProfileHandler(IIdentityProvider identity, IUserRepository users, IMapper mapper) : IRequestHandler<GetMyProfileQuery, Result<MyProfileDto>>
+internal sealed class GetMyProfileHandler(IIdentityProvider identity, IUserRepository userRepository, IMapper mapper) : IRequestHandler<GetMyProfileQuery, Result<MyProfileDto>>
 {
     public async Task<Result<MyProfileDto>> Handle(GetMyProfileQuery request, CancellationToken ct)
     {
-        var user = await users.GetByIdAsync(identity.TenantId, identity.UserId, ct);
+        var user = await userRepository.GetByIdAsync(identity.TenantId, identity.UserId, ct);
         if (user is null)
         {
             return Result.Failure<MyProfileDto>(UserErrors.NotFound);

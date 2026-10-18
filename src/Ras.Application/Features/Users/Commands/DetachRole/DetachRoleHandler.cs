@@ -9,12 +9,12 @@ namespace Ras.Application.Features.Users.Commands.DetachRole;
 /// <summary>
 /// Takes effect on the user's next request: access is checked against the database, not the token.
 /// </summary>
-internal sealed class DetachRoleHandler(IIdentityProvider identity, IUserRepository users, IUnitOfWork unitOfWork)
+internal sealed class DetachRoleHandler(IIdentityProvider identity, IUserRepository userRepository, IUnitOfWork unitOfWork)
     : IRequestHandler<DetachRoleCommand, Result>
 {
     public async Task<Result> Handle(DetachRoleCommand request, CancellationToken ct)
     {
-        var user = await users.GetByIdAsync(identity.TenantId, request.UserId, ct);
+        var user = await userRepository.GetByIdAsync(identity.TenantId, request.UserId, ct);
         if (user is null)
         {
             return Result.Failure(UserErrors.NotFound);

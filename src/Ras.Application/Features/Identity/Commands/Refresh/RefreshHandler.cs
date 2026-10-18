@@ -6,7 +6,7 @@ using Ras.Domain.Users.Repositories;
 
 namespace Ras.Application.Features.Identity.Commands.Refresh;
 
-internal sealed class RefreshHandler(ICredentialsService credentialsService, IUserRepository users) : IRequestHandler<RefreshCommand, Result<Guid>>
+internal sealed class RefreshHandler(ICredentialsService credentialsService, IUserRepository userRepository) : IRequestHandler<RefreshCommand, Result<Guid>>
 {
     public async Task<Result<Guid>> Handle(RefreshCommand request, CancellationToken ct)
     {
@@ -16,7 +16,7 @@ internal sealed class RefreshHandler(ICredentialsService credentialsService, IUs
             return credentials;
         }
 
-        var user = await users.GetByCredentialsIdAsync(credentials.Value, ct) ?? throw new InvalidOperationException($"Credentials {credentials.Value} have no matching user.");
+        var user = await userRepository.GetByCredentialsIdAsync(credentials.Value, ct) ?? throw new InvalidOperationException($"Credentials {credentials.Value} have no matching user.");
 
         if (user.EnsureActive().IsFailure)
         {

@@ -20,7 +20,7 @@ namespace Ras.Application.Features.Doors.Commands.OpenDoor;
 /// Opens a door for the caller. Only real attempts on an openable door are recorded: a missing permission as
 /// <c>denied</c>, an unanswered lock as <c>failed</c>, an open as <c>granted</c>. One save per request.
 /// </summary>
-internal sealed partial class OpenDoorHandler(IIdentityProvider identity, IUserRepository users, IDoorRepository doors, IAppRoleRepository appRoles, IAccessEventRepository events,
+internal sealed partial class OpenDoorHandler(IIdentityProvider identity, IUserRepository userRepository, IDoorRepository doorRepository, IAppRoleRepository appRoleRepository, IAccessEventRepository accessEventRepository,
     ILockGateway lockGateway, IUnitOfWork unitOfWork, TimeProvider timeProvider, IMapper mapper, ILogger<OpenDoorHandler> logger) : IRequestHandler<OpenDoorCommand, Result<OpenDoorResponse>>
 {
     public async Task<Result<OpenDoorResponse>> Handle(OpenDoorCommand request, CancellationToken ct)
@@ -30,16 +30,16 @@ internal sealed partial class OpenDoorHandler(IIdentityProvider identity, IUserR
         var now = timeProvider.GetUtcNow();
 
         // The token proved this user exists in this tenant: not finding them is a bug.
-        var user = await users.GetByIdAsync(tenantId, userId, ct)
+        var user = await userRepository.GetByIdAsync(tenantId, userId, ct)
             ?? throw new InvalidOperationException($"Authenticated user {userId} was not found in tenant {tenantId}.");
 
-        var door = await doors.GetByIdAsync(tenantId, request.DoorId, ct);
+        var door = await doorRepository.GetByIdAsync(tenantId, request.DoorId, ct);
         if (door is null)
         {
             return Result.Failure<OpenDoorResponse>(DoorErrors.NotFound);
         }
 
-        var roles = await appRoles.GetByIdsAsync(tenantId, user.AppRoleIds, ct);
+        var roles = await appRoleRepository.GetByIdsAsync(tenantId, user.AppRoleIds, ct);
 
         var access = DoorAccessPolicy.CanOpen(user, door, roles);
         if (access.IsFailure)
@@ -72,7 +72,7 @@ internal sealed partial class OpenDoorHandler(IIdentityProvider identity, IUserR
 
     private async Task RecordAsync(AccessEvent accessEvent, CancellationToken ct)
     {
-        events.Add(accessEvent);
+        accessEventRepository.Add(accessEvent);
         await unitOfWork.SaveChangesAsync(ct);
     }
 

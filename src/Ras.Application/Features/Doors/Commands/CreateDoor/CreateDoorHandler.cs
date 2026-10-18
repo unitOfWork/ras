@@ -8,7 +8,7 @@ using Ras.Domain.Doors.Repositories;
 
 namespace Ras.Application.Features.Doors.Commands.CreateDoor;
 
-internal sealed class CreateDoorHandler(IIdentityProvider identity, IDoorRepository doors, IUnitOfWork unitOfWork, TimeProvider timeProvider, IMapper mapper)
+internal sealed class CreateDoorHandler(IIdentityProvider identity, IDoorRepository doorRepository, IUnitOfWork unitOfWork, TimeProvider timeProvider, IMapper mapper)
     : IRequestHandler<CreateDoorCommand, Result<DoorDto>>
 {
     public async Task<Result<DoorDto>> Handle(CreateDoorCommand request, CancellationToken ct)
@@ -17,18 +17,18 @@ internal sealed class CreateDoorHandler(IIdentityProvider identity, IDoorReposit
         var name = request.Name.Trim();
         var lockId = request.LockId?.Trim();
 
-        if (await doors.NameExistsAsync(tenantId, name, excludeDoorId: null, ct))
+        if (await doorRepository.NameExistsAsync(tenantId, name, excludeDoorId: null, ct))
         {
             return Result.Failure<DoorDto>(DoorErrors.NameTaken);
         }
 
-        if (lockId is not null && await doors.LockIdExistsAsync(lockId, excludeDoorId: null, ct))
+        if (lockId is not null && await doorRepository.LockIdExistsAsync(lockId, excludeDoorId: null, ct))
         {
             return Result.Failure<DoorDto>(DoorErrors.LockInUse);
         }
 
         var door = Door.Create(tenantId, name, timeProvider.GetUtcNow(), lockId);
-        doors.Add(door);
+        doorRepository.Add(door);
         await unitOfWork.SaveChangesAsync(ct);
         return Result.Success(mapper.Map<DoorDto>(door));
     }

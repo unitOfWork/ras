@@ -7,8 +7,7 @@ using Ras.Domain.Users.Models;
 namespace Ras.Infrastructure.Identity;
 
 /// <summary>
-/// Reads the caller from the claims of the current request's access token: the other half of
-/// <see cref="RasClaimsPrincipalFactory"/>, which writes those claims. Another host (e.g. a worker) registers its own provider.
+/// Reads the claims from the current authenticated user in the HTTP context.
 /// </summary>
 internal sealed class ClaimsIdentityProvider(IHttpContextAccessor httpContextAccessor) : IIdentityProvider
 {

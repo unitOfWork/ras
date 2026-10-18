@@ -11,7 +11,7 @@ namespace Ras.Application.Features.Doors.Queries.GetMyDoors;
 /// <summary>
 /// Lists the doors the caller's app roles grant. A deactivated user gets 403, the same rule as opening.
 /// </summary>
-internal sealed class GetMyDoorsHandler(IIdentityProvider identity, IUserRepository users, IDoorReadOnlyRepository doors, IMapper mapper)
+internal sealed class GetMyDoorsHandler(IIdentityProvider identity, IUserRepository userRepository, IDoorReadOnlyRepository doorRepository, IMapper mapper)
     : IRequestHandler<GetMyDoorsQuery, Result<IReadOnlyList<MyDoorDto>>>
 {
     public async Task<Result<IReadOnlyList<MyDoorDto>>> Handle(GetMyDoorsQuery request, CancellationToken ct)
@@ -20,7 +20,7 @@ internal sealed class GetMyDoorsHandler(IIdentityProvider identity, IUserReposit
         var userId = identity.UserId;
 
         // The token proved this user exists in this tenant: not finding them is a bug.
-        var user = await users.GetByIdAsync(tenantId, userId, ct)
+        var user = await userRepository.GetByIdAsync(tenantId, userId, ct)
             ?? throw new InvalidOperationException($"Authenticated user {userId} was not found in tenant {tenantId}.");
 
         var active = user.EnsureActive();
@@ -29,7 +29,7 @@ internal sealed class GetMyDoorsHandler(IIdentityProvider identity, IUserReposit
             return Result.Failure<IReadOnlyList<MyDoorDto>>(active.Error);
         }
 
-        var openable = await doors.GetOpenableByUserAsync(tenantId, userId, ct);
+        var openable = await doorRepository.GetOpenableByUserAsync(tenantId, userId, ct);
         return Result.Success(mapper.Map<IReadOnlyList<MyDoorDto>>(openable));
     }
 }

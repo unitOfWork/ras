@@ -6,12 +6,12 @@ using Ras.Domain.Common;
 
 namespace Ras.Application.Features.AppRoles.Commands.DetachDoor;
 
-internal sealed class DetachDoorHandler(IIdentityProvider identity, IAppRoleRepository appRoles, IUnitOfWork unitOfWork)
+internal sealed class DetachDoorHandler(IIdentityProvider identity, IAppRoleRepository appRoleRepository, IUnitOfWork unitOfWork)
     : IRequestHandler<DetachDoorCommand, Result>
 {
     public async Task<Result> Handle(DetachDoorCommand request, CancellationToken ct)
     {
-        var role = await appRoles.GetByIdAsync(identity.TenantId, request.AppRoleId, ct);
+        var role = await appRoleRepository.GetByIdAsync(identity.TenantId, request.AppRoleId, ct);
         if (role is null)
         {
             return Result.Failure(AppRoleErrors.NotFound);

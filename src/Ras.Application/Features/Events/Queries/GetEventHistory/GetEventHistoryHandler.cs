@@ -11,7 +11,7 @@ namespace Ras.Application.Features.Events.Queries.GetEventHistory;
 /// <summary>
 /// Lists the tenant's events, newest first. One row more than the limit is read to know whether another page follows.
 /// </summary>
-internal sealed class GetEventHistoryHandler(IIdentityProvider identity, IEventHistoryReader reader)
+internal sealed class GetEventHistoryHandler(IIdentityProvider identity, IEventHistoryReader eventHistoryReader)
     : IRequestHandler<GetEventHistoryQuery, Result<PagedResult<EventHistoryItem>>>
 {
     public async Task<Result<PagedResult<EventHistoryItem>>> Handle(GetEventHistoryQuery request, CancellationToken ct)
@@ -21,7 +21,7 @@ internal sealed class GetEventHistoryHandler(IIdentityProvider identity, IEventH
         var filter = new EventHistoryFilter(request.DoorId, request.UserId, outcome, request.From, request.To);
         var after = request.Cursor is null ? null : EventHistoryCursor.Decode(request.Cursor);
 
-        var rows = await reader.GetPageAsync(identity.TenantId, filter, after, request.Limit + 1, ct);
+        var rows = await eventHistoryReader.GetPageAsync(identity.TenantId, filter, after, request.Limit + 1, ct);
         if (rows.Count <= request.Limit)
         {
             return Result.Success(new PagedResult<EventHistoryItem>(rows, null));

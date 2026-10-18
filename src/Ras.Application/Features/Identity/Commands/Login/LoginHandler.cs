@@ -5,7 +5,7 @@ using Ras.Domain.Users.Repositories;
 
 namespace Ras.Application.Features.Identity.Commands.Login;
 
-internal sealed class LoginHandler(ICredentialsService credentialsService, IUserRepository users) : IRequestHandler<LoginCommand, Result<Guid>>
+internal sealed class LoginHandler(ICredentialsService credentialsService, IUserRepository userRepository) : IRequestHandler<LoginCommand, Result<Guid>>
 {
     public async Task<Result<Guid>> Handle(LoginCommand request, CancellationToken ct)
     {
@@ -15,7 +15,7 @@ internal sealed class LoginHandler(ICredentialsService credentialsService, IUser
             return credentials;
         }
 
-        var user = await users.GetByCredentialsIdAsync(credentials.Value, ct) ?? throw new InvalidOperationException($"Credentials {credentials.Value} have no matching user.");
+        var user = await userRepository.GetByCredentialsIdAsync(credentials.Value, ct) ?? throw new InvalidOperationException($"Credentials {credentials.Value} have no matching user.");
 
         var active = user.EnsureActive();
         if (active.IsFailure)

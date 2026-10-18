@@ -10,7 +10,7 @@ using Ras.Domain.Doors.Repositories;
 
 namespace Ras.Application.Features.AppRoles.Commands.CreateAppRole;
 
-internal sealed class CreateAppRoleHandler(IIdentityProvider identity, IAppRoleRepository appRoles, IDoorRepository doors, IUnitOfWork unitOfWork,
+internal sealed class CreateAppRoleHandler(IIdentityProvider identity, IAppRoleRepository appRoleRepository, IDoorRepository doorRepository, IUnitOfWork unitOfWork,
     TimeProvider timeProvider, IMapper mapper) : IRequestHandler<CreateAppRoleCommand, Result<AppRoleDto>>
 {
     public async Task<Result<AppRoleDto>> Handle(CreateAppRoleCommand request, CancellationToken ct)
@@ -18,13 +18,13 @@ internal sealed class CreateAppRoleHandler(IIdentityProvider identity, IAppRoleR
         var tenantId = identity.TenantId;
         var name = request.Name.Trim();
 
-        if (await appRoles.NameExistsAsync(tenantId, name, ct))
+        if (await appRoleRepository.NameExistsAsync(tenantId, name, ct))
         {
             return Result.Failure<AppRoleDto>(AppRoleErrors.NameTaken);
         }
 
         // Unknown, other-company and deleted doors are all simply missing: one of them is enough to save nothing.
-        var granted = await doors.GetByIdsAsync(tenantId, request.DoorIds, ct);
+        var granted = await doorRepository.GetByIdsAsync(tenantId, request.DoorIds, ct);
         if (granted.Count != request.DoorIds.Count)
         {
             return Result.Failure<AppRoleDto>(DoorErrors.NotFound);
@@ -37,7 +37,7 @@ internal sealed class CreateAppRoleHandler(IIdentityProvider identity, IAppRoleR
             role.AttachDoor(door);
         }
 
-        appRoles.Add(role);
+        appRoleRepository.Add(role);
         await unitOfWork.SaveChangesAsync(ct);
         return Result.Success(mapper.Map<AppRoleDto>(role));
     }

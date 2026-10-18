@@ -7,19 +7,19 @@ using Ras.Domain.Users.Repositories;
 
 namespace Ras.Application.Features.Users.Commands.AttachRole;
 
-internal sealed class AttachRoleHandler(IIdentityProvider identity, IUserRepository users, IAppRoleReadOnlyRepository appRoles, IUnitOfWork unitOfWork)
+internal sealed class AttachRoleHandler(IIdentityProvider identity, IUserRepository userRepository, IAppRoleReadOnlyRepository appRoleRepository, IUnitOfWork unitOfWork)
     : IRequestHandler<AttachRoleCommand, Result>
 {
     public async Task<Result> Handle(AttachRoleCommand request, CancellationToken ct)
     {
-        var user = await users.GetByIdAsync(identity.TenantId, request.UserId, ct);
+        var user = await userRepository.GetByIdAsync(identity.TenantId, request.UserId, ct);
         if (user is null)
         {
             return Result.Failure(UserErrors.NotFound);
         }
 
         // Only read: the user, not the role, changes.
-        var role = (await appRoles.GetByIdsAsync(identity.TenantId, [request.AppRoleId], ct)).SingleOrDefault();
+        var role = (await appRoleRepository.GetByIdsAsync(identity.TenantId, [request.AppRoleId], ct)).SingleOrDefault();
         if (role is null)
         {
             return Result.Failure(UserErrors.RoleNotFound);

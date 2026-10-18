@@ -7,12 +7,12 @@ using Ras.Domain.Doors.Repositories;
 
 namespace Ras.Application.Features.Doors.Queries.GetDoors;
 
-internal sealed class GetDoorsHandler(IIdentityProvider identity, IDoorReadOnlyRepository doors, IMapper mapper)
+internal sealed class GetDoorsHandler(IIdentityProvider identity, IDoorReadOnlyRepository doorRepository, IMapper mapper)
     : IRequestHandler<GetDoorsQuery, Result<IReadOnlyList<DoorDto>>>
 {
     public async Task<Result<IReadOnlyList<DoorDto>>> Handle(GetDoorsQuery request, CancellationToken ct)
     {
-        var all = await doors.GetAllAsync(identity.TenantId, ct);
+        var all = await doorRepository.GetAllAsync(identity.TenantId, ct);
         return Result.Success(mapper.Map<IReadOnlyList<DoorDto>>(all));
     }
 }

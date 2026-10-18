@@ -8,18 +8,18 @@ using Ras.Domain.Doors.Repositories;
 
 namespace Ras.Application.Features.AppRoles.Commands.AttachDoor;
 
-internal sealed class AttachDoorHandler(IIdentityProvider identity, IAppRoleRepository appRoles, IDoorRepository doors, IUnitOfWork unitOfWork)
+internal sealed class AttachDoorHandler(IIdentityProvider identity, IAppRoleRepository appRoleRepository, IDoorRepository doorRepository, IUnitOfWork unitOfWork)
     : IRequestHandler<AttachDoorCommand, Result>
 {
     public async Task<Result> Handle(AttachDoorCommand request, CancellationToken ct)
     {
-        var role = await appRoles.GetByIdAsync(identity.TenantId, request.AppRoleId, ct);
+        var role = await appRoleRepository.GetByIdAsync(identity.TenantId, request.AppRoleId, ct);
         if (role is null)
         {
             return Result.Failure(AppRoleErrors.NotFound);
         }
 
-        var door = await doors.GetByIdAsync(identity.TenantId, request.DoorId, ct);
+        var door = await doorRepository.GetByIdAsync(identity.TenantId, request.DoorId, ct);
         if (door is null)
         {
             return Result.Failure(DoorErrors.NotFound);

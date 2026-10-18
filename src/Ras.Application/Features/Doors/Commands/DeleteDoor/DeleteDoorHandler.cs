@@ -9,12 +9,12 @@ namespace Ras.Application.Features.Doors.Commands.DeleteDoor;
 /// <summary>
 /// Soft delete: the door disappears from every list, its event history is kept.
 /// </summary>
-internal sealed class DeleteDoorHandler(IIdentityProvider identity, IDoorRepository doors, IUnitOfWork unitOfWork, TimeProvider timeProvider)
+internal sealed class DeleteDoorHandler(IIdentityProvider identity, IDoorRepository doorRepository, IUnitOfWork unitOfWork, TimeProvider timeProvider)
     : IRequestHandler<DeleteDoorCommand, Result>
 {
     public async Task<Result> Handle(DeleteDoorCommand request, CancellationToken ct)
     {
-        var door = await doors.GetByIdAsync(identity.TenantId, request.DoorId, ct);
+        var door = await doorRepository.GetByIdAsync(identity.TenantId, request.DoorId, ct);
         if (door is null)
         {
             return Result.Failure(DoorErrors.NotFound);
