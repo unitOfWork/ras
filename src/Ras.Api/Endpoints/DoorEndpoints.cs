@@ -76,7 +76,7 @@ internal static class DoorEndpoints
         .ProducesProblem(StatusCodes.Status404NotFound);
 
         // ------ Any user: the doors their app roles grant.
-        group.MapGet("/me/doors", async (ISender sender, CancellationToken ct) =>
+        group.MapGet("/mine", async (ISender sender, CancellationToken ct) =>
         {
             var result = await sender.Send(new GetMyDoorsQuery(), ct);
             return result.IsFailure ? result.Error.ToProblem() : TypedResults.Ok(result.Value);

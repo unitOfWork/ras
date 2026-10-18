@@ -10,6 +10,12 @@ public sealed partial class GlobalExceptionHandler(ILogger<GlobalExceptionHandle
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
+        if (exception is OperationCanceledException && httpContext.RequestAborted.IsCancellationRequested)
+        {
+            LogRequestAborted(httpContext.Request.Method, httpContext.Request.Path);
+            return true;
+        }
+
         if (exception is ConflictException conflict)
         {
             LogConflict(conflict.Error.Code);
@@ -24,6 +30,9 @@ public sealed partial class GlobalExceptionHandler(ILogger<GlobalExceptionHandle
             title: "An unexpected error occurred.").ExecuteAsync(httpContext);
         return true;
     }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Request {Method} {Path} was aborted by the client.")]
+    private partial void LogRequestAborted(string method, PathString path);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "A request lost a race at save time: {Code}.")]
     private partial void LogConflict(string code);
