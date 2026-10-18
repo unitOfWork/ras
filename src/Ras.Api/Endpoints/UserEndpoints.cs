@@ -1,13 +1,12 @@
 using MediatR;
 using Ras.Api.Middleware;
 using Ras.Api.Models;
-using Ras.Application.Features.Identity.Models;
-using Ras.Application.Features.Identity.Queries.GetMyProfile;
 using Ras.Application.Features.Users.Commands.AttachRole;
 using Ras.Application.Features.Users.Commands.CreateUser;
 using Ras.Application.Features.Users.Commands.DeactivateUser;
 using Ras.Application.Features.Users.Commands.DetachRole;
 using Ras.Application.Features.Users.Models;
+using Ras.Application.Features.Users.Queries.GetMyProfile;
 using Ras.Application.Features.Users.Queries.GetUsers;
 
 namespace Ras.Api.Endpoints;

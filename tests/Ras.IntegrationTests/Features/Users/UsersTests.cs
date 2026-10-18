@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Mvc;
 using Ras.Api.Models;
 using Ras.Application.Features.AppRoles.Models;
 using Ras.Application.Features.Doors.Models;
-using Ras.Application.Features.Identity.Models;
 using Ras.Application.Features.Users.Models;
 using Ras.Domain.Tenants.Models;
 using Ras.Domain.Users.Models;

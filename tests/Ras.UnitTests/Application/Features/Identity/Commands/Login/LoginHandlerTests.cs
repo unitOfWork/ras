@@ -57,7 +57,7 @@ public class LoginHandlerTests
     {
         public Guid? TokensIssuedFor { get; private set; }
 
-        public Task<Result<Guid>> ValidateCredentialsAsync(string email, string password, CancellationToken ct) => Task.FromResult(validation);
+        public Task<Result<Guid>> GetCredentialsIdAsync(string email, string password, CancellationToken ct) => Task.FromResult(validation);
 
         public Task<Result<Guid>> ValidateRefreshTokenAsync(string refreshToken, CancellationToken ct) => throw new NotSupportedException();
 

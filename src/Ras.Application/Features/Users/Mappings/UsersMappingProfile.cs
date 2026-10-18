@@ -9,7 +9,10 @@ namespace Ras.Application.Features.Users.Mappings;
 /// </summary>
 internal sealed class UsersMappingProfile : Profile
 {
-    public UsersMappingProfile() =>
-        // The email belongs to the credentials, not the User: the handler sets it.
+    // The email belongs to the credentials, not the User: the handlers set it.
+    public UsersMappingProfile()
+    {
         CreateMap<User, UserDto>().ForCtorParam(nameof(UserDto.Email), options => options.MapFrom(_ => string.Empty));
+        CreateMap<User, MyProfileDto>().ForCtorParam(nameof(MyProfileDto.Email), options => options.MapFrom(_ => string.Empty));
+    }
 }

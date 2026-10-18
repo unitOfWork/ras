@@ -24,10 +24,7 @@ ras/
 │   │   │   │   ├── Commands/
 │   │   │   │   │   ├── Login/            # LoginCommand, LoginHandler, LoginValidator
 │   │   │   │   │   └── Refresh/          # RefreshCommand, RefreshHandler, RefreshValidator
-│   │   │   │   ├── Queries/
-│   │   │   │   │   └── GetMyProfile/     # GetMyProfileQuery, GetMyProfileHandler (served at GET /users/me)
-│   │   │   │   ├── Models/               # IdentityErrors, MyProfileDto
-│   │   │   │   ├── Mappings/             # IdentityMappingProfile (User → MyProfileDto)
+│   │   │   │   ├── Models/               # IdentityErrors
 │   │   │   │   └── Ports/                # ICredentialsService (login, tokens, and creating a user's login)
 │   │   │   ├── Doors/
 │   │   │   │   ├── Commands/
@@ -57,9 +54,10 @@ ras/
 │   │   │   │   │   ├── DetachRole/       # immediate, even for tokens issued before
 │   │   │   │   │   └── DeactivateUser/   # not yourself (409); immediate, like DetachRole
 │   │   │   │   ├── Queries/
-│   │   │   │   │   └── GetUsers/         # admin only: the tenant's users by name, deactivated included
-│   │   │   │   ├── Models/               # UserDto
-│   │   │   │   ├── Mappings/             # UsersMappingProfile (User → UserDto)
+│   │   │   │   │   ├── GetUsers/         # admin only: the tenant's users by name, deactivated included
+│   │   │   │   │   └── GetMyProfile/     # the caller's own profile (GET /users/me)
+│   │   │   │   ├── Models/               # UserDto, MyProfileDto
+│   │   │   │   ├── Mappings/             # UsersMappingProfile (User → UserDto, MyProfileDto)
 │   │   │   │   └── Ports/                # IUserListReader (read model: users + their credentials' email)
 │   │   │   └── Events/                   # admin only
 │   │   │       ├── Queries/

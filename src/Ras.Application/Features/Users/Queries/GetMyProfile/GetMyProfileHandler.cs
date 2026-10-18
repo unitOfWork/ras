@@ -1,12 +1,12 @@
 using AutoMapper;
 using MediatR;
 using Ras.Application.Common.Ports;
-using Ras.Application.Features.Identity.Models;
+using Ras.Application.Features.Users.Models;
 using Ras.Domain.Common;
 using Ras.Domain.Users.Models;
 using Ras.Domain.Users.Repositories;
 
-namespace Ras.Application.Features.Identity.Queries.GetMyProfile;
+namespace Ras.Application.Features.Users.Queries.GetMyProfile;
 
 internal sealed class GetMyProfileHandler(IIdentityProvider identity, IUserRepository userRepository, IMapper mapper) : IRequestHandler<GetMyProfileQuery, Result<MyProfileDto>>
 {

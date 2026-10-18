@@ -23,12 +23,11 @@ internal sealed class CredentialsService(
 
     // Every failure returns the same error, so a caller cannot learn whether an email exists or is locked out.
     // UserManager has no CancellationToken overloads; it uses its own (none).
-    public async Task<Result<Guid>> ValidateCredentialsAsync(string email, string password, CancellationToken ct)
+    public async Task<Result<Guid>> GetCredentialsIdAsync(string email, string password, CancellationToken ct)
     {
         var credentials = await UserManager.FindByEmailAsync(email);
         if (credentials is null)
         {
-            // Hash anyway, so an unknown email takes as long to answer as a wrong password.
             passwordHasher.HashPassword(new UserCredentials(), password);
             return Result.Failure<Guid>(IdentityErrors.InvalidCredentials);
         }
@@ -40,7 +39,6 @@ internal sealed class CredentialsService(
 
         if (!await UserManager.CheckPasswordAsync(credentials, password))
         {
-            // Counts the failure and locks the account once MaxFailedAccessAttempts is reached.
             await UserManager.AccessFailedAsync(credentials);
             return Result.Failure<Guid>(IdentityErrors.InvalidCredentials);
         }

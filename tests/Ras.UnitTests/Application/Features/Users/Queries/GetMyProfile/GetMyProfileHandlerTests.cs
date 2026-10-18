@@ -2,13 +2,13 @@ using AutoMapper;
 using Microsoft.Extensions.Logging.Abstractions;
 using Ras.Application;
 using Ras.Application.Common.Ports;
-using Ras.Application.Features.Identity.Queries.GetMyProfile;
+using Ras.Application.Features.Users.Queries.GetMyProfile;
 using Ras.Domain.Common;
 using Ras.Domain.Users.Models;
 using Ras.Domain.Users.Repositories;
 using Xunit;
 
-namespace Ras.UnitTests.Application.Features.Identity.Queries.GetMyProfile;
+namespace Ras.UnitTests.Application.Features.Users.Queries.GetMyProfile;
 
 public class GetMyProfileHandlerTests
 {

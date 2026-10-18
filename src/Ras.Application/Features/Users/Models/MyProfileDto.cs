@@ -1,4 +1,4 @@
-namespace Ras.Application.Features.Identity.Models;
+namespace Ras.Application.Features.Users.Models;
 
 /// <summary>
 /// The caller's own profile.
