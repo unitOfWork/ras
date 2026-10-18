@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Ras.Infrastructure.Persistence.Partitioning;
+namespace Ras.Infrastructure.Persistence.Data.Partitioning;
 
 /// <summary>
 /// Builds the SQL for monthly range partitions. Boundaries are UTC and every statement is idempotent (<c>IF NOT EXISTS</c>).

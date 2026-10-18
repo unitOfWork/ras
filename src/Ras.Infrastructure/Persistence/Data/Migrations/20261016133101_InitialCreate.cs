@@ -1,7 +1,7 @@
 ﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
-using Ras.Infrastructure.Persistence.Partitioning;
+using Ras.Infrastructure.Persistence.Data.Partitioning;
 
 #nullable disable
 

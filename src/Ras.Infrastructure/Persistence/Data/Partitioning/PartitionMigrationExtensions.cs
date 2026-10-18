@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Migrations.Operations;
 using Microsoft.EntityFrameworkCore.Migrations.Operations.Builders;
 
-namespace Ras.Infrastructure.Persistence.Partitioning;
+namespace Ras.Infrastructure.Persistence.Data.Partitioning;
 
 /// <summary>
 /// Turns a table created with <c>CreateTable</c> into a table range-partitioned by month.

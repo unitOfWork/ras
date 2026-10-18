@@ -1,7 +1,7 @@
-using Ras.Infrastructure.Persistence.Partitioning;
+using Ras.Infrastructure.Persistence.Data.Partitioning;
 using Xunit;
 
-namespace Ras.UnitTests.Infrastructure.Persistence.Partitioning;
+namespace Ras.UnitTests.Infrastructure.Persistence.Data.Partitioning;
 
 public class MonthlyPartitionSqlTests
 {
