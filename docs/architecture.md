@@ -21,10 +21,10 @@
 - **Explicit access**: admins get no implicit door access. If they want to get a role they should add it themselves (admins manage systems.)
 - **Events are append-only**, with three outcomes: `granted`, `denied` (no permission) and `failed` (allowed, but had an external issue, maybe battery issues, physical issues.). 
 - **PostgreSQL**: designed to partition `events` by month on `occurred_at`; `timestamptz` everywhere (instead of partitioning by tenant, imagine having 1000 tenants, that's 1000 partitions.)
-- **EF Core** for data access and migrations; read-only queries use `AsNoTracking` and projections.
+- **EF Core** for data access and migrations; read-only queries use `AsNoTracking`, and the event history and the users list are projected in SQL.
 - **Repositories**: one specific repository per aggregate plus a unit of work, defined in the Domain, next to their aggregate, with domain types only, so Application has no dependency on EF Core or PostgreSQL. No generic repository and no `IQueryable` leaking out of Infrastructure.
 - **Migrations** are not applied by the API: locally with `dotnet ef database update`, in Docker by a one-shot `migrate` service running an EF migration bundle before the API starts, and in production as a CD step. This avoids several instances migrating at once.
-- **Partitioning**: `events` is range-partitioned by month through a migration extension (foreign keys kept, UTC boundaries, idempotent `CREATE TABLE IF NOT EXISTS`), with a DEFAULT partition as a safety net. A background worker keeps upcoming months created ahead of time.
+- **Partitioning**: `events` is range-partitioned by month through a migration extension (foreign keys kept, UTC boundaries, idempotent `CREATE TABLE IF NOT EXISTS`), with a DEFAULT partition as a safety net. The migration creates the current month and the next 12; a background worker keeping months ahead is in the backlog.
 - **UUIDs** as identifiers: not guessable, safe to generate across instances. Version 7 (time-ordered), so new rows go at the end of the index instead of being scattered across it.
 - **Tenant isolation in errors**: a door or role from another tenant is reported as `NotFound`, never `Forbidden`, so its existence is never confirmed.
 - **Soft-deleted doors** can't be updated, attached to a role or opened; their event history is kept. A query filter hides them everywhere, so updating or deleting a deleted door returns 404.
@@ -34,7 +34,7 @@
 ## Security
 - **ASP.NET Core Identity for credentials**: password hashing, lockout (5 attempts, 5 min) and a security stamp. Two tables, 1:1 by id: `users` (who the person is) and `user_credentials` (how they log in).
 - **Identity bearer tokens**: access 15 min, refresh 7 days, opaque and encrypted with Data Protection; the keys are stored in PostgreSQL so every instance shares them.
-- **Refresh tokens are stateless**: revocation is per user via the security stamp (deactivation, password change); there is no per-token rotation, which would need a token store.
+- **Refresh tokens are stateless**: revocation is per user: a password change (security stamp) or a deactivation (checked on every refresh) stops all of a user's refresh tokens; there is no per-token rotation, which would need a token store.
 - **Secure by default**: a fallback policy requires an authenticated user on every endpoint; only login, refresh, the OpenAPI document and Scalar opt out with `AllowAnonymous`.
 
 ## Web & mobile clients
@@ -42,13 +42,14 @@ Both clients consume the same REST API, so there is one back-end to build, test 
 - **Bearer tokens** instead of cookies or server sessions: they work the same in a browser and a native app.
 - **API versioning** (`/api/v1/...`): mobile users don't always update their app, so older versions must keep working while the API evolves. The prefix is one route group in `UseApi`; feature groups (`/identity`, `/doors`) are mapped under it.
 - **Paginated, compact responses** (no overfetching is required here). The event history is keyset-paged: newest first on `(occurred_at, id)`, and an opaque `nextCursor` (base64url of the last item's `occurred_at` and `id`) asks for the rows strictly older, compared as a row value in SQL.
-- **CORS** configured for the web client's origins.
 - **Consistent ProblemDetails errors** and an **OpenAPI** contract, so both clients handle errors the same way and can generate typed API clients.
 
 ## Cross-cutting concerns
 - **MediatR** (v14, commercial license) for command/query dispatch and pipeline behaviors.
 - **FluentValidation** in a validation pipeline behavior: input is validated before reaching the handler. Invalid input is returned as a failed `Result` carrying a `ValidationError` (field → messages), never thrown, and becomes a 400 `ValidationProblem`.
 - **AutoMapper** (v16, commercial license; the last MIT release, v14, has a high-severity DoS advisory) for mapping entities to response DTOs: entity → DTO only; entities are always created through domain factories.
+- **Errors**: a `Result` for expected outcomes (validation, not found, denied); exceptions only for bugs, answered by a global handler with a 500 ProblemDetails (message in Development only). Every error is ProblemDetails with a stable `code` and a `traceId`.
+- **Concurrency**: handlers check first (name taken, lock in use) for a clean 409. Races are caught by the database (unique indexes, PostgreSQL's `xmin` row version) and translated in `AppDbContext` into the same 409.
 
 ## Quality & delivery
 - **Testing**: unit tests only for domain rules and tricky logic (event history cursor, pipeline behaviors, lock timeout, exception handler, and the few handler rules no integration test reaches); everything else is covered end to end; integration tests through the API with `WebApplicationFactory` and **Testcontainers** against a real PostgreSQL, covering EF mappings, queries and migrations. One container (`postgres:18-alpine`) serves the whole run as an xUnit assembly fixture, migrated and seeded with the demo data once; tests don't depend on each other's data.
