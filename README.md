@@ -16,6 +16,7 @@ docker compose -f deploy/docker-compose.yml up --build
 ```
 
 - **API reference (Scalar):** http://localhost:8080/scalar
+- **Health:** http://localhost:8080/health/live and http://localhost:8080/health/ready (database reachable)
 
 Notes:
 - The API runs in `Development` just so Scalar and the OpenAPI document are accessible.

@@ -39,7 +39,7 @@
 - **ASP.NET Core Identity for credentials**: password hashing, lockout (5 attempts, 5 min) and a security stamp. Two tables, 1:1 by id: `users` (who the person is) and `user_credentials` (how they log in).
 - **Identity bearer tokens**: access 15 min, refresh 7 days, opaque and encrypted with Data Protection; the keys are stored in PostgreSQL so every instance shares them.
 - **Refresh tokens are stateless**: revocation is per user: a password change (security stamp) or a deactivation (checked on every refresh) stops all of a user's refresh tokens; there is no per-token rotation, which would need a token store.
-- **Secure by default**: a fallback policy requires an authenticated user on every endpoint; only login, refresh, the OpenAPI document and Scalar opt out with `AllowAnonymous`.
+- **Secure by default**: a fallback policy requires an authenticated user on every endpoint; only login, refresh, the health checks, the OpenAPI document and Scalar opt out with `AllowAnonymous`.
 
 ## Web & mobile clients
 Both clients consume the same REST API, so there is one back-end to build, test and secure.
@@ -53,6 +53,8 @@ Both clients consume the same REST API, so there is one back-end to build, test 
 - **FluentValidation** in a validation pipeline behavior: input is validated before reaching the handler. Invalid input is returned as a failed `Result` carrying a `ValidationError` (field → messages), never thrown, and becomes a 400 `ValidationProblem`.
 - **AutoMapper** (v16, commercial license; the last MIT release, v14, has a high-severity DoS advisory) for mapping entities to response DTOs: entity → DTO only; entities are always created through domain factories.
 - **Errors**: a `Result` for expected outcomes (validation, not found, denied); exceptions only for bugs, answered by a global handler with a 500 ProblemDetails (message in Development only). Every error is ProblemDetails with a stable `code` and a `traceId`.
+- **Logging**: built-in `Microsoft.Extensions.Logging`, no third-party sink. HTTP logging writes one line per request (method, path, status, duration), never headers or bodies, so no token or password is logged; it runs first in the pipeline so it records the final status, including the 500s. JSON console output outside Development, for a log collector; single-line text in Development.
+- **Health checks**: `/health/live` (the process answers, no check) and `/health/ready` (PostgreSQL answers, through `AppDbContext`), anonymous, outside `/api/v1` and left out of the request logs since probes run every few seconds.
 - **Concurrency**: handlers check first (name taken, lock in use) for a clean 409. Races are caught by the database (unique indexes, PostgreSQL's `xmin` row version) and translated in `AppDbContext` into the same 409.
 
 ## Quality & delivery

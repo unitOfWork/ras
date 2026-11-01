@@ -61,6 +61,9 @@ public static class InfrastructureServiceExtensions
 
         services.AddSingleton(TimeProvider.System);
 
+        // Readiness: the API can serve requests only while PostgreSQL answers.
+        services.AddHealthChecks().AddDbContextCheck<AppDbContext>("database");
+
         return services;
     }
 
