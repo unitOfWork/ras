@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc;
 using Ras.Api.Models;
+using Ras.Application.Common.Models;
 using Ras.Application.Features.AppRoles.Models;
 using Ras.Application.Features.Doors.Models;
 using Ras.Application.Features.Users.Models;
@@ -34,13 +35,27 @@ public class UsersTests(RasApiFactory factory)
     {
         using var admin = await factory.CreateClientAs("admin@salto-demo.com");
 
-        var users = (await admin.GetFromJsonAsync<List<UserDto>>("/api/v1/users", Ct))!;
+        var users = (await admin.GetFromJsonAsync<PagedResult<UserDto>>("/api/v1/users?limit=100", Ct))!.Items.ToList();
 
         var employee = users.FindIndex(user => user.Email == "employee@salto-demo.com");
         var former = users.FindIndex(user => user.Email == "former@salto-demo.com");
         var manager = users.FindIndex(user => user.Email == "manager@salto-demo.com");
         Assert.True(employee >= 0 && employee < former && former < manager);
         Assert.Equal("Deactivated", users[former].Status);
+    }
+
+    [Fact]
+    public async Task GetAll_PagedWithNextCursor_ByNameWithoutOverlap()
+    {
+        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+
+        var first = (await admin.GetFromJsonAsync<PagedResult<UserDto>>("/api/v1/users?limit=2", Ct))!;
+        var second = (await admin.GetFromJsonAsync<PagedResult<UserDto>>($"/api/v1/users?limit=2&cursor={first.NextCursor}", Ct))!;
+
+        var items = first.Items.Concat(second.Items).ToList();
+        Assert.Equal(4, items.Count);
+        Assert.Equal(items.OrderBy(user => user.LastName, StringComparer.Ordinal).ThenBy(user => user.FirstName, StringComparer.Ordinal).Select(user => user.Id), items.Select(user => user.Id));
+        Assert.Equal(items.Count, items.Select(user => user.Id).Distinct().Count());
     }
 
     [Fact]
@@ -67,9 +82,9 @@ public class UsersTests(RasApiFactory factory)
         });
         using var admin = await factory.CreateClientAs("admin@salto-demo.com");
 
-        var users = await admin.GetFromJsonAsync<List<UserDto>>("/api/v1/users", Ct);
+        var users = await admin.GetFromJsonAsync<PagedResult<UserDto>>("/api/v1/users?limit=100", Ct);
 
-        Assert.DoesNotContain(users!, user => user.Id == theirUser.Id);
+        Assert.DoesNotContain(users!.Items, user => user.Id == theirUser.Id);
     }
 
     [Fact]

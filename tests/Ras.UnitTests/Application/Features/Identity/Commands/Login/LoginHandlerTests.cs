@@ -51,7 +51,7 @@ public class LoginHandlerTests
     {
         public Task<User?> GetByCredentialsIdAsync(Guid credentialsId, CancellationToken ct) => Task.FromResult<User?>(user);
 
-        public Task<IReadOnlyList<UserDetails>> GetAllAsync(Guid tenantId, CancellationToken ct) => throw new NotSupportedException();
+        public Task<IReadOnlyList<UserDetails>> GetPageAsync(Guid tenantId, (string LastName, string FirstName, Guid Id)? after, int limit, CancellationToken ct) => throw new NotSupportedException();
 
         public Task<User?> GetByIdAsync(Guid tenantId, Guid id, CancellationToken ct) => throw new NotSupportedException();
 

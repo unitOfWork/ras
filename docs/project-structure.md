@@ -6,7 +6,7 @@ ras/
 │   │   │   └── Models/                   # Tenant
 │   │   ├── Users/
 │   │   │   ├── Models/                   # User, UserAppRole, UserErrors, Enums.cs (SystemRole, UserStatus), UserDetails (users list query)
-│   │   │   └── Repositories/             # IUserReadOnlyRepository (GetAllAsync: users + their credentials' email, AsNoTracking), IUserRepository : IUserReadOnlyRepository (GetByIdAsync: tenant-scoped; GetByCredentialsIdAsync: not, login/refresh only)
+│   │   │   └── Repositories/             # IUserReadOnlyRepository (GetPageAsync: users + their credentials' email, keyset-paged, AsNoTracking), IUserRepository : IUserReadOnlyRepository (GetByIdAsync: tenant-scoped; GetByCredentialsIdAsync: not, login/refresh only)
 │   │   ├── AppRoles/
 │   │   │   ├── Models/                   # AppRole, AppRoleDoor, AppRoleErrors
 │   │   │   └── Repositories/             # IAppRoleReadOnlyRepository (queries, AsNoTracking), IAppRoleRepository : IAppRoleReadOnlyRepository
@@ -54,7 +54,7 @@ ras/
 │   │   │   │   │   ├── DetachRole/       # immediate, even for tokens issued before
 │   │   │   │   │   └── DeactivateUser/   # not yourself (409); immediate, like DetachRole
 │   │   │   │   ├── Queries/
-│   │   │   │   │   ├── GetUsers/         # admin only: the tenant's users by name, deactivated included
+│   │   │   │   │   ├── GetUsers/         # admin only: the tenant's users by name, deactivated included; keyset-paged (UsersCursor)
 │   │   │   │   │   └── GetMyProfile/     # the caller's own profile (GET /users/me)
 │   │   │   │   ├── Models/               # UserDto, MyProfileDto
 │   │   │   │   └── Mappings/             # UsersMappingProfile (UserDetails → UserDto, User → MyProfileDto)

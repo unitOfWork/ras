@@ -7,5 +7,5 @@ namespace Ras.Domain.Users.Repositories;
 /// </summary>
 public interface IUserReadOnlyRepository
 {
-    Task<IReadOnlyList<UserDetails>> GetAllAsync(Guid tenantId, CancellationToken ct);
+    Task<IReadOnlyList<UserDetails>> GetPageAsync(Guid tenantId, (string LastName, string FirstName, Guid Id)? after, int limit, CancellationToken ct);
 }

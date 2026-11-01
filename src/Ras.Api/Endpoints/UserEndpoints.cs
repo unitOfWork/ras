@@ -1,6 +1,7 @@
 using MediatR;
 using Ras.Api.Middleware;
 using Ras.Api.Models;
+using Ras.Application.Common.Models;
 using Ras.Application.Features.Users.Commands.AttachRole;
 using Ras.Application.Features.Users.Commands.CreateUser;
 using Ras.Application.Features.Users.Commands.DeactivateUser;
@@ -34,15 +35,16 @@ internal static class UserEndpoints
         .ProducesProblem(StatusCodes.Status404NotFound);
 
         // ------ Admins only: managing the tenant's users.
-        group.MapGet("/", async (ISender sender, CancellationToken ct) =>
+        group.MapGet("/", async (string? cursor, ISender sender, CancellationToken ct, int limit = 50) =>
         {
-            var result = await sender.Send(new GetUsersQuery(), ct);
+            var result = await sender.Send(new GetUsersQuery(cursor, limit), ct);
             return result.IsFailure ? result.Error.ToProblem() : TypedResults.Ok(result.Value);
         })
         .WithName("GetUsers")
         .WithSummary("List the company's users")
-        .WithDescription("Admin only (403). The company's users ordered by name, deactivated ones included.")
-        .Produces<IReadOnlyList<UserDto>>(StatusCodes.Status200OK)
+        .WithDescription("Admin only (403). 400 if the cursor or the limit is invalid.")
+        .Produces<PagedResult<UserDto>>(StatusCodes.Status200OK)
+        .ProducesValidationProblem() // Status 400
         .ProducesProblem(StatusCodes.Status401Unauthorized)
         .ProducesProblem(StatusCodes.Status403Forbidden);
 
