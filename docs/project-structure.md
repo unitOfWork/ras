@@ -89,11 +89,11 @@ ras/
 │   ├── Ras.UnitTests/                    # domain rules and tricky logic only: event history cursor, pipeline behaviors, lock timeout, exception handler, two login/refresh rules
 │   └── Ras.IntegrationTests/             # WebApplicationFactory + Testcontainers (PostgreSQL)
 │       ├── Common/                       # RasApiFactory: one container per run, LoginAsync, CreateClientAs, QueryDbAsync
-│       └── Features/                     # one class per feature (IdentityTests, DoorsTests), mirroring Ras.Application/Features
+│       └── Features/                     # one class per feature (AppRolesTests, DoorsTests, EventsTests, IdentityTests, UsersTests), mirroring Ras.Application/Features
 │
 ├── deploy/
 │   ├── Dockerfile
-│   └── docker-compose.yml                # API + PostgreSQL, one command to run
+│   └── docker-compose.yml                # PostgreSQL, migrate, API; one command to run
 │
 ├── .github/
 │   └── workflows/
@@ -102,6 +102,7 @@ ras/
 ├── docs/
 │   ├── architecture.md                   # architecture and project decisions
 │   ├── project-structure.md              # this file
+│   ├── architecture-decisions.pdf        # one-page summary of the decisions
 │   ├── context-diagram.jpg
 │   └── db-schema-diagram.md              # domain schema (Mermaid)
 │
@@ -114,5 +115,6 @@ ras/
 ├── dotnet-tools.json                     # local tools (dotnet-ef), restored with `dotnet tool restore`
 ├── global.json                           # pins the .NET 10 SDK
 ├── Ras.slnx                              # solution file
+└── README.md
 └── README.md
 ```
