@@ -15,7 +15,7 @@ namespace Ras.Infrastructure.Persistence.Data.Seeders;
 /// </summary>
 internal sealed class DemoSeeder(string demoPassword)
 {
-    public const string TenantName = "Salto Demo Office";
+    public const string TenantName = "RAS Demo Office";
 
     public void Seed(DbContext context, bool storeManagementPerformed)
     {
@@ -67,10 +67,10 @@ internal sealed class DemoSeeder(string demoPassword)
 
         UserCredentials[] credentials =
         [
-            CreateCredentials(admin, "admin@salto-demo.com"),
-            CreateCredentials(manager, "manager@salto-demo.com"),
-            CreateCredentials(employee, "employee@salto-demo.com"),
-            CreateCredentials(former, "former@salto-demo.com"),
+            CreateCredentials(admin, "admin@ras-demo.com"),
+            CreateCredentials(manager, "manager@ras-demo.com"),
+            CreateCredentials(employee, "employee@ras-demo.com"),
+            CreateCredentials(former, "former@ras-demo.com"),
         ];
 
         var monthStart = new DateTimeOffset(now.Year, now.Month, 1, 0, 0, 0, TimeSpan.Zero);

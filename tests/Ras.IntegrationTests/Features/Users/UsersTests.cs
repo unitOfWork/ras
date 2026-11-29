@@ -22,7 +22,7 @@ public class UsersTests(RasApiFactory factory)
     [Fact]
     public async Task GetAll_AsEmployee_Returns403()
     {
-        using var employee = await factory.CreateClientAs("employee@salto-demo.com");
+        using var employee = await factory.CreateClientAs("employee@ras-demo.com");
 
         var response = await employee.GetAsync("/api/v1/users", Ct);
 
@@ -33,13 +33,13 @@ public class UsersTests(RasApiFactory factory)
     [Fact]
     public async Task GetAll_AsAdmin_ListsTheCompanysUsersByNameWithEmailsDeactivatedIncluded()
     {
-        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        using var admin = await factory.CreateClientAs("admin@ras-demo.com");
 
         var users = (await admin.GetFromJsonAsync<PagedResult<UserDto>>("/api/v1/users?limit=100", Ct))!.Items.ToList();
 
-        var employee = users.FindIndex(user => user.Email == "employee@salto-demo.com");
-        var former = users.FindIndex(user => user.Email == "former@salto-demo.com");
-        var manager = users.FindIndex(user => user.Email == "manager@salto-demo.com");
+        var employee = users.FindIndex(user => user.Email == "employee@ras-demo.com");
+        var former = users.FindIndex(user => user.Email == "former@ras-demo.com");
+        var manager = users.FindIndex(user => user.Email == "manager@ras-demo.com");
         Assert.True(employee >= 0 && employee < former && former < manager);
         Assert.Equal("Deactivated", users[former].Status);
     }
@@ -47,7 +47,7 @@ public class UsersTests(RasApiFactory factory)
     [Fact]
     public async Task GetAll_PagedWithNextCursor_ByNameWithoutOverlap()
     {
-        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        using var admin = await factory.CreateClientAs("admin@ras-demo.com");
 
         var first = (await admin.GetFromJsonAsync<PagedResult<UserDto>>("/api/v1/users?limit=2", Ct))!;
         var second = (await admin.GetFromJsonAsync<PagedResult<UserDto>>($"/api/v1/users?limit=2&cursor={first.NextCursor}", Ct))!;
@@ -80,7 +80,7 @@ public class UsersTests(RasApiFactory factory)
             db.AddRange(tenant, theirUser, credentials);
             return db.SaveChangesAsync(Ct);
         });
-        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        using var admin = await factory.CreateClientAs("admin@ras-demo.com");
 
         var users = await admin.GetFromJsonAsync<PagedResult<UserDto>>("/api/v1/users?limit=100", Ct);
 
@@ -90,7 +90,7 @@ public class UsersTests(RasApiFactory factory)
     [Fact]
     public async Task Create_AsEmployee_Returns403()
     {
-        using var employee = await factory.CreateClientAs("employee@salto-demo.com");
+        using var employee = await factory.CreateClientAs("employee@ras-demo.com");
 
         var response = await employee.PostAsJsonAsync("/api/v1/users", NewUser(UniqueEmail()), Ct);
 
@@ -100,7 +100,7 @@ public class UsersTests(RasApiFactory factory)
     [Fact]
     public async Task Create_Employee_Returns201AndTheUserCanLogIn()
     {
-        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        using var admin = await factory.CreateClientAs("admin@ras-demo.com");
         var email = UniqueEmail();
 
         var response = await admin.PostAsJsonAsync("/api/v1/users", NewUser(email), Ct);
@@ -116,7 +116,7 @@ public class UsersTests(RasApiFactory factory)
     [Fact]
     public async Task Create_DuplicateEmail_Returns409()
     {
-        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        using var admin = await factory.CreateClientAs("admin@ras-demo.com");
         var request = NewUser(UniqueEmail());
         await admin.PostAsJsonAsync("/api/v1/users", request, Ct);
 
@@ -128,7 +128,7 @@ public class UsersTests(RasApiFactory factory)
     [Fact]
     public async Task Create_WeakPassword_Returns400UnderPassword()
     {
-        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        using var admin = await factory.CreateClientAs("admin@ras-demo.com");
 
         var response = await admin.PostAsJsonAsync("/api/v1/users", NewUser(UniqueEmail()) with { Password = "short" }, Ct);
 
@@ -140,7 +140,7 @@ public class UsersTests(RasApiFactory factory)
     [Fact]
     public async Task AttachRole_UserCanThenOpenTheRolesDoor()
     {
-        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        using var admin = await factory.CreateClientAs("admin@ras-demo.com");
         var (userId, email) = await CreateUserAsync(admin);
         var doorId = await CreateDoorAsync(admin);
         var roleId = await CreateRoleAsync(admin, doorId);
@@ -156,7 +156,7 @@ public class UsersTests(RasApiFactory factory)
     [Fact]
     public async Task DetachRole_TheSameTokenCanNoLongerOpenTheDoor()
     {
-        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        using var admin = await factory.CreateClientAs("admin@ras-demo.com");
         var (userId, email) = await CreateUserAsync(admin);
         var doorId = await CreateDoorAsync(admin);
         var roleId = await CreateRoleAsync(admin, doorId);
@@ -175,7 +175,7 @@ public class UsersTests(RasApiFactory factory)
     [Fact]
     public async Task Deactivate_UserCanNoLongerLogInNorOpenWithTheOldToken()
     {
-        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        using var admin = await factory.CreateClientAs("admin@ras-demo.com");
         var (userId, email) = await CreateUserAsync(admin);
         var doorId = await CreateDoorAsync(admin);
         await admin.PutAsync($"/api/v1/users/{userId}/app-roles/{await CreateRoleAsync(admin, doorId)}", null, Ct);
@@ -196,7 +196,7 @@ public class UsersTests(RasApiFactory factory)
     [Fact]
     public async Task Deactivate_Yourself_Returns409()
     {
-        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        using var admin = await factory.CreateClientAs("admin@ras-demo.com");
         var profile = await admin.GetFromJsonAsync<MyProfileDto>("/api/v1/users/me", Ct);
 
         var response = await admin.PostAsync($"/api/v1/users/{profile!.Id}/deactivate", null, Ct);
@@ -225,7 +225,7 @@ public class UsersTests(RasApiFactory factory)
         return (await response.Content.ReadFromJsonAsync<AppRoleDto>(Ct))!.Id;
     }
 
-    private static string UniqueEmail() => $"user-{Guid.CreateVersion7()}@salto-demo.com";
+    private static string UniqueEmail() => $"user-{Guid.CreateVersion7()}@ras-demo.com";
 
     // The demo password, so factory.LoginAsync / CreateClientAs work for the new user.
     private static CreateUserRequest NewUser(string email) => new(email, RasApiFactory.DemoPassword, "Test", "User", SystemRole.Employee);

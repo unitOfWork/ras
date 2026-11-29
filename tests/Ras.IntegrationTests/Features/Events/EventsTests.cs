@@ -18,14 +18,14 @@ namespace Ras.IntegrationTests.Features.Events;
 // Events are inserted directly, to choose their times.
 public class EventsTests(RasApiFactory factory)
 {
-    private const string AdminEmail = "admin@salto-demo.com";
+    private const string AdminEmail = "admin@ras-demo.com";
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     [Fact]
     public async Task GetHistory_AsEmployee_Returns403()
     {
-        using var employee = await factory.CreateClientAs("employee@salto-demo.com");
+        using var employee = await factory.CreateClientAs("employee@ras-demo.com");
 
         var response = await employee.GetAsync("/api/v1/events", Ct);
 
@@ -165,7 +165,7 @@ public class EventsTests(RasApiFactory factory)
     // seconds: distinct times that PostgreSQL stores exactly.
     private Task<(Door Door, AccessEvent[] Events)> ArrangeDoorAsync(params EventOutcome[] outcomes) => factory.QueryDbAsync(async db =>
     {
-        var employeeId = await db.Users.Where(credentials => credentials.NormalizedEmail == "EMPLOYEE@SALTO-DEMO.COM").Select(credentials => credentials.Id).SingleAsync(Ct);
+        var employeeId = await db.Users.Where(credentials => credentials.NormalizedEmail == "EMPLOYEE@RAS-DEMO.COM").Select(credentials => credentials.Id).SingleAsync(Ct);
         var tenantId = await db.AppUsers.Where(user => user.Id == employeeId).Select(user => user.TenantId).SingleAsync(Ct);
         var now = DateTimeOffset.UtcNow;
         var start = new DateTimeOffset(now.Ticks - (now.Ticks % TimeSpan.TicksPerSecond), TimeSpan.Zero).AddHours(-1);

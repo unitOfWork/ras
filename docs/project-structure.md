@@ -102,8 +102,6 @@ ras/
 ├── docs/
 │   ├── architecture.md                   # architecture and project decisions
 │   ├── project-structure.md              # this file
-│   ├── architecture-decisions.pdf        # one-page summary of the decisions
-│   ├── context-diagram.jpg
 │   └── db-schema-diagram.md              # domain schema (Mermaid)
 │
 ├── .dockerignore                         # ignored files with running docker build

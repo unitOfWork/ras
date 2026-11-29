@@ -20,7 +20,7 @@ public class AppRolesTests(RasApiFactory factory)
     [Fact]
     public async Task GetAll_AsAdmin_ReturnsTheTenantRoles()
     {
-        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        using var admin = await factory.CreateClientAs("admin@ras-demo.com");
 
         var roles = await admin.GetFromJsonAsync<List<AppRoleDto>>("/api/v1/app-roles", Ct);
 
@@ -30,7 +30,7 @@ public class AppRolesTests(RasApiFactory factory)
     [Fact]
     public async Task GetAll_AsEmployee_Returns403()
     {
-        using var employee = await factory.CreateClientAs("employee@salto-demo.com");
+        using var employee = await factory.CreateClientAs("employee@ras-demo.com");
 
         var response = await employee.GetAsync("/api/v1/app-roles", Ct);
 
@@ -40,7 +40,7 @@ public class AppRolesTests(RasApiFactory factory)
     [Fact]
     public async Task Create_AsEmployee_Returns403()
     {
-        using var employee = await factory.CreateClientAs("employee@salto-demo.com");
+        using var employee = await factory.CreateClientAs("employee@ras-demo.com");
 
         var response = await employee.PostAsJsonAsync("/api/v1/app-roles", new CreateAppRoleRequest(UniqueName(), null, []), Ct);
 
@@ -50,7 +50,7 @@ public class AppRolesTests(RasApiFactory factory)
     [Fact]
     public async Task Create_WithADoor_Returns201AndTheRoleIsListedWithIt()
     {
-        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        using var admin = await factory.CreateClientAs("admin@ras-demo.com");
         var doorId = await CreateDoorAsync(admin);
 
         var response = await admin.PostAsJsonAsync("/api/v1/app-roles", new CreateAppRoleRequest(UniqueName(), null, [doorId]), Ct);
@@ -65,7 +65,7 @@ public class AppRolesTests(RasApiFactory factory)
     [Fact]
     public async Task Create_WithoutDoorIds_Returns201WithNoDoors()
     {
-        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        using var admin = await factory.CreateClientAs("admin@ras-demo.com");
 
         var response = await admin.PostAsJsonAsync("/api/v1/app-roles", new { name = UniqueName() }, Ct);
 
@@ -77,7 +77,7 @@ public class AppRolesTests(RasApiFactory factory)
     [Fact]
     public async Task Create_DuplicateName_Returns409()
     {
-        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        using var admin = await factory.CreateClientAs("admin@ras-demo.com");
         var request = new CreateAppRoleRequest(UniqueName(), null, []);
         await admin.PostAsJsonAsync("/api/v1/app-roles", request, Ct);
 
@@ -97,7 +97,7 @@ public class AppRolesTests(RasApiFactory factory)
             db.AddRange(otherTenant, theirDoor);
             return db.SaveChangesAsync(Ct);
         });
-        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        using var admin = await factory.CreateClientAs("admin@ras-demo.com");
         var name = UniqueName();
 
         var response = await admin.PostAsJsonAsync("/api/v1/app-roles", new CreateAppRoleRequest(name, null, [theirDoor.Id]), Ct);
@@ -110,7 +110,7 @@ public class AppRolesTests(RasApiFactory factory)
     [Fact]
     public async Task AttachDoor_MemberCanThenOpenIt()
     {
-        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        using var admin = await factory.CreateClientAs("admin@ras-demo.com");
         var doorId = await CreateDoorAsync(admin, lockId: $"lock-{Guid.CreateVersion7()}");
         var roleId = await CreateRoleAsync(admin, []);
         await AttachToEmployeeAsync(roleId);
@@ -118,7 +118,7 @@ public class AppRolesTests(RasApiFactory factory)
         var response = await admin.PutAsync($"/api/v1/app-roles/{roleId}/doors/{doorId}", null, Ct);
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        using var employee = await factory.CreateClientAs("employee@salto-demo.com");
+        using var employee = await factory.CreateClientAs("employee@ras-demo.com");
         var opened = await employee.PostAsync($"/api/v1/doors/{doorId}/open", null, Ct);
         Assert.Equal(HttpStatusCode.OK, opened.StatusCode);
     }
@@ -126,11 +126,11 @@ public class AppRolesTests(RasApiFactory factory)
     [Fact]
     public async Task DetachDoor_MemberCanNoLongerOpenItAndTheAttemptIsDenied()
     {
-        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        using var admin = await factory.CreateClientAs("admin@ras-demo.com");
         var doorId = await CreateDoorAsync(admin, lockId: $"lock-{Guid.CreateVersion7()}");
         var roleId = await CreateRoleAsync(admin, [doorId]);
         await AttachToEmployeeAsync(roleId);
-        using var employee = await factory.CreateClientAs("employee@salto-demo.com");
+        using var employee = await factory.CreateClientAs("employee@ras-demo.com");
         Assert.Equal(HttpStatusCode.OK, (await employee.PostAsync($"/api/v1/doors/{doorId}/open", null, Ct)).StatusCode);
 
         var response = await admin.DeleteAsync($"/api/v1/app-roles/{roleId}/doors/{doorId}", Ct);
@@ -159,7 +159,7 @@ public class AppRolesTests(RasApiFactory factory)
     // Attached directly in the database, so these tests don't depend on the users API. The role only grants doors created by the test, so other tests don't see it.
     private Task<int> AttachToEmployeeAsync(Guid roleId) => factory.QueryDbAsync(async db =>
     {
-        var employeeId = await db.Users.Where(credentials => credentials.NormalizedEmail == "EMPLOYEE@SALTO-DEMO.COM").Select(credentials => credentials.Id).SingleAsync(Ct);
+        var employeeId = await db.Users.Where(credentials => credentials.NormalizedEmail == "EMPLOYEE@RAS-DEMO.COM").Select(credentials => credentials.Id).SingleAsync(Ct);
         var employee = await db.AppUsers.Include(user => user.AppRoles).SingleAsync(user => user.Id == employeeId, Ct);
         employee.AttachRole(await db.AppRoles.SingleAsync(role => role.Id == roleId, Ct));
         return await db.SaveChangesAsync(Ct);

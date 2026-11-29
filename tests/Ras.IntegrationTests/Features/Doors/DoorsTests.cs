@@ -24,16 +24,16 @@ public class DoorsTests(RasApiFactory factory)
 
     [Fact]
     public Task Open_GrantedDoor_Returns200AndSavesGrantedEvent() =>
-        AssertOpenAsync("employee@salto-demo.com", "Main entrance", HttpStatusCode.OK, EventOutcome.Granted);
+        AssertOpenAsync("employee@ras-demo.com", "Main entrance", HttpStatusCode.OK, EventOutcome.Granted);
 
     [Fact]
     public Task Open_DoorNotGranted_Returns403AndSavesDeniedEvent() =>
-        AssertOpenAsync("employee@salto-demo.com", "Storage room", HttpStatusCode.Forbidden, EventOutcome.Denied);
+        AssertOpenAsync("employee@ras-demo.com", "Storage room", HttpStatusCode.Forbidden, EventOutcome.Denied);
 
     // The server room's lock is offline; the factory sets a 1 s lock timeout.
     [Fact]
     public Task Open_LockUnreachable_Returns503AndSavesFailedEvent() =>
-        AssertOpenAsync("manager@salto-demo.com", "Server room", HttpStatusCode.ServiceUnavailable, EventOutcome.Failed);
+        AssertOpenAsync("manager@ras-demo.com", "Server room", HttpStatusCode.ServiceUnavailable, EventOutcome.Failed);
 
     [Fact]
     public async Task Open_DoorOfAnotherTenant_Returns404WithoutEvent()
@@ -47,15 +47,15 @@ public class DoorsTests(RasApiFactory factory)
             return db.SaveChangesAsync(Ct);
         });
 
-        var response = await OpenAsync("manager@salto-demo.com", theirDoor.Id);
+        var response = await OpenAsync("manager@ras-demo.com", theirDoor.Id);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.False(await factory.QueryDbAsync(db => db.Events.AnyAsync(accessEvent => accessEvent.DoorId == theirDoor.Id, Ct)));
     }
 
     [Theory]
-    [InlineData("manager@salto-demo.com", new[] { "Main entrance", "Server room", "Storage room" })]
-    [InlineData("admin@salto-demo.com", new string[0])]
+    [InlineData("manager@ras-demo.com", new[] { "Main entrance", "Server room", "Storage room" })]
+    [InlineData("admin@ras-demo.com", new string[0])]
     public async Task GetMine_ReturnsGrantedDoorsByName(string email, string[] expected)
     {
         using var client = await factory.CreateClientAs(email);
@@ -78,7 +78,7 @@ public class DoorsTests(RasApiFactory factory)
     [Fact]
     public async Task GetAll_AsAdmin_ReturnsTheTenantDoors()
     {
-        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        using var admin = await factory.CreateClientAs("admin@ras-demo.com");
 
         var doors = await admin.GetFromJsonAsync<List<DoorDto>>("/api/v1/doors", Ct);
 
@@ -88,7 +88,7 @@ public class DoorsTests(RasApiFactory factory)
     [Fact]
     public async Task GetAll_AsEmployee_Returns403()
     {
-        using var employee = await factory.CreateClientAs("employee@salto-demo.com");
+        using var employee = await factory.CreateClientAs("employee@ras-demo.com");
 
         var response = await employee.GetAsync("/api/v1/doors", Ct);
 
@@ -98,7 +98,7 @@ public class DoorsTests(RasApiFactory factory)
     [Fact]
     public async Task Create_AsAdmin_Returns201AndTheDoorIsListed()
     {
-        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        using var admin = await factory.CreateClientAs("admin@ras-demo.com");
 
         var created = await CreateDoorAsync(admin);
 
@@ -109,7 +109,7 @@ public class DoorsTests(RasApiFactory factory)
     [Fact]
     public async Task Create_AsEmployee_Returns403()
     {
-        using var employee = await factory.CreateClientAs("employee@salto-demo.com");
+        using var employee = await factory.CreateClientAs("employee@ras-demo.com");
 
         var response = await employee.PostAsJsonAsync("/api/v1/doors", new CreateDoorRequest($"Door {Guid.CreateVersion7()}", null), Ct);
 
@@ -119,7 +119,7 @@ public class DoorsTests(RasApiFactory factory)
     [Fact]
     public async Task Create_DuplicateName_Returns409()
     {
-        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        using var admin = await factory.CreateClientAs("admin@ras-demo.com");
         var created = await CreateDoorAsync(admin);
 
         var response = await admin.PostAsJsonAsync("/api/v1/doors", new CreateDoorRequest(created.Name, null), Ct);
@@ -130,7 +130,7 @@ public class DoorsTests(RasApiFactory factory)
     [Fact]
     public async Task Update_Returns204AndTheNewNameAndLockAreListed()
     {
-        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        using var admin = await factory.CreateClientAs("admin@ras-demo.com");
         var created = await CreateDoorAsync(admin);
         var request = new UpdateDoorRequest($"Door {Guid.CreateVersion7()}", $"lock-{Guid.CreateVersion7()}");
 
@@ -146,7 +146,7 @@ public class DoorsTests(RasApiFactory factory)
     [Fact]
     public async Task Update_SentBackUnchanged_Returns204()
     {
-        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        using var admin = await factory.CreateClientAs("admin@ras-demo.com");
         var created = await CreateDoorAsync(admin);
         var request = new UpdateDoorRequest(created.Name, $"lock-{Guid.CreateVersion7()}");
         await admin.PutAsJsonAsync($"/api/v1/doors/{created.Id}", request, Ct);
@@ -159,7 +159,7 @@ public class DoorsTests(RasApiFactory factory)
     [Fact]
     public async Task Update_ToAnotherDoorsName_Returns409()
     {
-        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        using var admin = await factory.CreateClientAs("admin@ras-demo.com");
         var first = await CreateDoorAsync(admin);
         var second = await CreateDoorAsync(admin);
 
@@ -171,7 +171,7 @@ public class DoorsTests(RasApiFactory factory)
     [Fact]
     public async Task Update_LockInstalledOnAnotherDoor_Returns409()
     {
-        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        using var admin = await factory.CreateClientAs("admin@ras-demo.com");
         var first = await CreateDoorAsync(admin);
         var second = await CreateDoorAsync(admin);
         var lockId = $"lock-{Guid.CreateVersion7()}";
@@ -185,7 +185,7 @@ public class DoorsTests(RasApiFactory factory)
     [Fact]
     public async Task Delete_Returns204_HidesTheDoorAndKeepsItsEvents()
     {
-        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        using var admin = await factory.CreateClientAs("admin@ras-demo.com");
         var created = await CreateDoorAsync(admin);
         await admin.PutAsJsonAsync($"/api/v1/doors/{created.Id}", new UpdateDoorRequest(created.Name, $"lock-{Guid.CreateVersion7()}"), Ct);
         // Granted to the manager's role (no API for that yet) and opened once: it is in /mine and has an event.
@@ -195,14 +195,14 @@ public class DoorsTests(RasApiFactory factory)
             management.AttachDoor(await db.Doors.SingleAsync(door => door.Id == created.Id, Ct));
             return await db.SaveChangesAsync(Ct);
         });
-        Assert.Equal(HttpStatusCode.OK, (await OpenAsync("manager@salto-demo.com", created.Id)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await OpenAsync("manager@ras-demo.com", created.Id)).StatusCode);
 
         var response = await admin.DeleteAsync($"/api/v1/doors/{created.Id}", Ct);
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         var doors = await admin.GetFromJsonAsync<List<DoorDto>>("/api/v1/doors", Ct);
         Assert.DoesNotContain(doors!, door => door.Id == created.Id);
-        using var manager = await factory.CreateClientAs("manager@salto-demo.com");
+        using var manager = await factory.CreateClientAs("manager@ras-demo.com");
         var mine = await manager.GetFromJsonAsync<List<MyDoorDto>>("/api/v1/doors/mine", Ct);
         Assert.DoesNotContain(mine!, door => door.Id == created.Id);
         Assert.True(await factory.QueryDbAsync(db => db.Events.AnyAsync(accessEvent => accessEvent.DoorId == created.Id, Ct)));
@@ -213,7 +213,7 @@ public class DoorsTests(RasApiFactory factory)
     [Fact]
     public async Task Create_SameNameInParallel_OneIs201AndTheOthers409()
     {
-        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        using var admin = await factory.CreateClientAs("admin@ras-demo.com");
         var request = new CreateDoorRequest($"Door {Guid.CreateVersion7()}", null);
 
         var responses = await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => admin.PostAsJsonAsync("/api/v1/doors", request, Ct)));
@@ -230,7 +230,7 @@ public class DoorsTests(RasApiFactory factory)
     [Fact]
     public async Task Update_SameDoorInTwoContexts_SecondSaveThrowsConcurrencyConflict()
     {
-        using var admin = await factory.CreateClientAs("admin@salto-demo.com");
+        using var admin = await factory.CreateClientAs("admin@ras-demo.com");
         var created = await CreateDoorAsync(admin);
         using var firstScope = factory.Services.CreateScope();
         using var secondScope = factory.Services.CreateScope();

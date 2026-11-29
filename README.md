@@ -26,14 +26,14 @@ Notes:
 - *(Optional)* To change the API port, credentials or environment, copy [deploy/.env.example](deploy/.env.example) to `deploy/.env` (git-ignored) and change the values.
 
 ### Demo data
-The Docker setup seeds a demo tenant ("Salto Demo Office"). All demo users share the password `Demo123!` (local only).
+The Docker setup seeds a demo tenant ("RAS Demo Office"). All demo users share the password `Demo123!` (local only).
 
 | User | Role | Can open |
 |---|---|---|
-| admin@salto-demo.com | Admin | no doors (least privilege) |
-| manager@salto-demo.com | Employee, Management | Main entrance, Storage room, Server room (offline lock) |
-| employee@salto-demo.com | Employee, Staff | Main entrance |
-| former@salto-demo.com | Employee, Staff, **deactivated** | none |
+| admin@ras-demo.com | Admin | no doors (least privilege) |
+| manager@ras-demo.com | Employee, Management | Main entrance, Storage room, Server room (offline lock) |
+| employee@ras-demo.com | Employee, Staff | Main entrance |
+| former@ras-demo.com | Employee, Staff, **deactivated** | none |
 
 ### Build & test locally
 Requires the .NET SDK pinned in [global.json](global.json). Tests run on Microsoft.Testing.Platform (opted in via `global.json`). The integration tests also need Docker running: they start a throwaway PostgreSQL container (Testcontainers).
@@ -56,7 +56,6 @@ A new push to the same branch or pull request cancels the run already in progres
 
 ## Analysis
 
-- **Context diagram:** initial understanding of the problem: [docs/context-diagram.jpg](docs/context-diagram.jpg)
 - **Backlog:** epics and user stories with acceptance criteria on the [project board](https://github.com/users/amraze/projects/5/views/1)
 
 ## Design
